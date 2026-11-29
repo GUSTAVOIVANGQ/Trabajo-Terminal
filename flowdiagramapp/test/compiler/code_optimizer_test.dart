@@ -5,7 +5,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flowdiagramapp/compiler/code_optimizer.dart';
 import 'package:flowdiagramapp/compiler/ast_nodes.dart';
-import 'package:flowdiagramapp/compiler/symbol_table.dart';
 
 void main() {
   group('DiagramCodeOptimizer - Basic Tests', () {

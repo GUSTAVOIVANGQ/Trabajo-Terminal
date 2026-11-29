@@ -64,7 +64,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '345911525401',
     projectId: 'flowdiagram-app',
     storageBucket: 'flowdiagram-app.firebasestorage.app',
-    iosClientId: '345911525401-cds5k3hhihkga63nv1j1o0ls22um47g9.apps.googleusercontent.com',
+    iosClientId:
+        '345911525401-cds5k3hhihkga63nv1j1o0ls22um47g9.apps.googleusercontent.com',
     iosBundleId: 'mx.ipn.escom.flowcode',
   );
 
@@ -74,7 +75,8 @@ class DefaultFirebaseOptions {
     messagingSenderId: '345911525401',
     projectId: 'flowdiagram-app',
     storageBucket: 'flowdiagram-app.firebasestorage.app',
-    iosClientId: '345911525401-cds5k3hhihkga63nv1j1o0ls22um47g9.apps.googleusercontent.com',
+    iosClientId:
+        '345911525401-cds5k3hhihkga63nv1j1o0ls22um47g9.apps.googleusercontent.com',
     iosBundleId: 'mx.ipn.escom.flowcode',
   );
 
@@ -87,5 +89,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'flowdiagram-app.firebasestorage.app',
     measurementId: 'G-7EQY4EYNDD',
   );
-
 }

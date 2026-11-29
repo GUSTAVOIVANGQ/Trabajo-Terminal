@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../widgets/theme_selector_widget.dart';
-import '../services/theme_service.dart';
 import '../widgets/gradient_scaffold.dart';
 
 class ThemeSettingsScreen extends StatelessWidget {
@@ -8,126 +7,129 @@ class ThemeSettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GradientScaffold(
       title: 'Configuración de Tema',
       body: Container(
         child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Información sobre los temas
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Sobre los temas',
-                          style:
-                              Theme.of(context).textTheme.titleLarge?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Los temas cambian la apariencia de toda la aplicación, incluyendo:',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    _buildFeatureItem(
-                      context,
-                      Icons.palette,
-                      'Colores de fondo y elementos',
-                    ),
-                    _buildFeatureItem(
-                      context,
-                      Icons.account_tree,
-                      'Colores de nodos en diagramas',
-                    ),
-                    _buildFeatureItem(
-                      context,
-                      Icons.bar_chart,
-                      'Colores de gráficos y métricas',
-                    ),
-                    _buildFeatureItem(
-                      context,
-                      Icons.text_fields,
-                      'Colores de texto y bordes',
-                    ),
-                  ],
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Información sobre los temas
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Sobre los temas',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        'Los temas cambian la apariencia de toda la aplicación, incluyendo:',
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 8),
+                      _buildFeatureItem(
+                        context,
+                        Icons.palette,
+                        'Colores de fondo y elementos',
+                      ),
+                      _buildFeatureItem(
+                        context,
+                        Icons.account_tree,
+                        'Colores de nodos en diagramas',
+                      ),
+                      _buildFeatureItem(
+                        context,
+                        Icons.bar_chart,
+                        'Colores de gráficos y métricas',
+                      ),
+                      _buildFeatureItem(
+                        context,
+                        Icons.text_fields,
+                        'Colores de texto y bordes',
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Selector de temas
-            const ThemeSelectorWidget(),
+              // Selector de temas
+              const ThemeSelectorWidget(),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Preview de los temas
-            _buildThemePreview(context),
+              // Preview de los temas
+              _buildThemePreview(context),
 
-            const SizedBox(height: 16),
+              const SizedBox(height: 16),
 
-            // Información adicional
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.tips_and_updates_outlined,
-                          color: Theme.of(context).colorScheme.secondary,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Consejos',
-                          style:
-                              Theme.of(context).textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-                    _buildTipItem(
-                      context,
-                      'El modo "Seguir sistema" cambia automáticamente entre claro y oscuro según la configuración de tu dispositivo.',
-                    ),
-                    const SizedBox(height: 8),
-                    _buildTipItem(
-                      context,
-                      'El modo oscuro puede ser más cómodo para trabajar en ambientes con poca luz.',
-                    ),
-                    const SizedBox(height: 8),
-                    _buildTipItem(
-                      context,
-                      'Tu preferencia de tema se guardará automáticamente.',
-                    ),
-                  ],
+              // Información adicional
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.tips_and_updates_outlined,
+                            color: Theme.of(context).colorScheme.secondary,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Consejos',
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      _buildTipItem(
+                        context,
+                        'El modo "Seguir sistema" cambia automáticamente entre claro y oscuro según la configuración de tu dispositivo.',
+                      ),
+                      const SizedBox(height: 8),
+                      _buildTipItem(
+                        context,
+                        'El modo oscuro puede ser más cómodo para trabajar en ambientes con poca luz.',
+                      ),
+                      const SizedBox(height: 8),
+                      _buildTipItem(
+                        context,
+                        'Tu preferencia de tema se guardará automáticamente.',
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }

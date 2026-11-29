@@ -248,9 +248,8 @@ class MetricsService {
     try {
       // Consulta directa a Firestore (getAllUsers() fue eliminado de AuthService)
       final snapshot = await _firestore.collection('users').get();
-      final users = snapshot.docs
-          .map((doc) => UserModel.fromSnapshot(doc))
-          .toList();
+      final users =
+          snapshot.docs.map((doc) => UserModel.fromSnapshot(doc)).toList();
 
       return users.map((user) {
         final summary = MetricsSummary.fromUserMetrics(user.metrics);
@@ -353,9 +352,8 @@ class MetricsService {
     try {
       // Consulta directa a Firestore (getAllUsers() fue eliminado de AuthService)
       final snapshot = await _firestore.collection('users').get();
-      final users = snapshot.docs
-          .map((doc) => UserModel.fromSnapshot(doc))
-          .toList();
+      final users =
+          snapshot.docs.map((doc) => UserModel.fromSnapshot(doc)).toList();
 
       int totalDiagrams = 0;
       int totalValidations = 0;

@@ -37,8 +37,8 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
 
   static const _compOps = ['>', '<', '>=', '<=', '==', '!='];
   static const _compOpLabels = {
-    '>':  'mayor que  ( > )',
-    '<':  'menor que  ( < )',
+    '>': 'mayor que  ( > )',
+    '<': 'menor que  ( < )',
     '>=': 'mayor o igual  ( >= )',
     '<=': 'menor o igual  ( <= )',
     '==': 'igual a  ( == )',
@@ -48,34 +48,32 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
   @override
   void initState() {
     super.initState();
-    _simpleLeftCtrl  = TextEditingController();
+    _simpleLeftCtrl = TextEditingController();
     _simpleRightCtrl = TextEditingController();
-    _compLeft1Ctrl   = TextEditingController();
-    _compRight1Ctrl  = TextEditingController();
-    _compLeft2Ctrl   = TextEditingController();
-    _compRight2Ctrl  = TextEditingController();
-    _checkVarCtrl    = TextEditingController();
-    _freeCtrl        = TextEditingController();
+    _compLeft1Ctrl = TextEditingController();
+    _compRight1Ctrl = TextEditingController();
+    _compLeft2Ctrl = TextEditingController();
+    _compRight2Ctrl = TextEditingController();
+    _checkVarCtrl = TextEditingController();
+    _freeCtrl = TextEditingController();
     _parseExistingText();
   }
 
   void _parseExistingText() {
-    String text = widget.node.text
-        .replaceAll('¿', '')
-        .replaceAll('?', '')
-        .trim();
+    String text =
+        widget.node.text.replaceAll('¿', '').replaceAll('?', '').trim();
     if (text.isEmpty) return;
 
     // Detectar condición compuesta: expr1 && expr2  ó  expr1 || expr2
     final compoundPattern = RegExp(r'^(.+?)\s*(&&|\|\|)\s*(.+)$');
     final mc = compoundPattern.firstMatch(text);
     if (mc != null) {
-      _mode    = 'compound';
+      _mode = 'compound';
       _logicOp = mc.group(2)!;
       _parseSimplePart(mc.group(1)!.trim(), _compLeft1Ctrl, _compRight1Ctrl,
-              (op) => _compOp1 = op);
+          (op) => _compOp1 = op);
       _parseSimplePart(mc.group(3)!.trim(), _compLeft2Ctrl, _compRight2Ctrl,
-              (op) => _compOp2 = op);
+          (op) => _compOp2 = op);
       return;
     }
 
@@ -83,17 +81,17 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
     final simplePattern = RegExp(r'^(.+?)\s*(>=|<=|!=|>|<|==)\s*(.+)$');
     final ms = simplePattern.firstMatch(text);
     if (ms != null) {
-      _mode                = 'simple';
-      _simpleLeftCtrl.text  = ms.group(1)!.trim();
-      _simpleOp             = ms.group(2)!;
+      _mode = 'simple';
+      _simpleLeftCtrl.text = ms.group(1)!.trim();
+      _simpleOp = ms.group(2)!;
       _simpleRightCtrl.text = ms.group(3)!.trim();
       return;
     }
 
     // Detectar negación
     if (text.startsWith('!') || text.toLowerCase().startsWith('no ')) {
-      _mode             = 'check';
-      _checkNegated     = true;
+      _mode = 'check';
+      _checkNegated = true;
       _checkVarCtrl.text = text
           .replaceFirst(RegExp(r'^(!|no\s+)', caseSensitive: false), '')
           .trim();
@@ -102,26 +100,25 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
 
     // Verificación simple (pocas palabras, sin operador)
     if (text.split(' ').length <= 3) {
-      _mode              = 'check';
+      _mode = 'check';
       _checkVarCtrl.text = text;
       return;
     }
 
     // Resto → libre
-    _mode         = 'free';
+    _mode = 'free';
     _freeCtrl.text = text;
   }
 
   void _parseSimplePart(
-      String part,
-      TextEditingController leftCtrl,
-      TextEditingController rightCtrl,
-      void Function(String) setOp,
-      ) {
-    final p =
-    RegExp(r'^(.+?)\s*(>=|<=|!=|>|<|==)\s*(.+)$').firstMatch(part);
+    String part,
+    TextEditingController leftCtrl,
+    TextEditingController rightCtrl,
+    void Function(String) setOp,
+  ) {
+    final p = RegExp(r'^(.+?)\s*(>=|<=|!=|>|<|==)\s*(.+)$').firstMatch(part);
     if (p != null) {
-      leftCtrl.text  = p.group(1)!.trim();
+      leftCtrl.text = p.group(1)!.trim();
       setOp(p.group(2)!);
       rightCtrl.text = p.group(3)!.trim();
     } else {
@@ -205,13 +202,14 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline, size: 18, color: Colors.orange[700]),
+                    Icon(Icons.info_outline,
+                        size: 18, color: Colors.orange[700]),
                     const SizedBox(width: 8),
                     const Expanded(
                       child: Text(
                         'Evalúa una condición y dirige el flujo por una de '
-                            'sus salidas. Las salidas se etiquetan con '
-                            'Sí / No o Verdadero / Falso.',
+                        'sus salidas. Las salidas se etiquetan con '
+                        'Sí / No o Verdadero / Falso.',
                         style: TextStyle(fontSize: 13),
                       ),
                     ),
@@ -274,10 +272,10 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
               const SizedBox(height: 20),
 
               // Campos según el modo
-              if (_mode == 'simple')   ..._buildSimpleFields(),
+              if (_mode == 'simple') ..._buildSimpleFields(),
               if (_mode == 'compound') ..._buildCompoundFields(),
-              if (_mode == 'check')    ..._buildCheckFields(),
-              if (_mode == 'free')     ..._buildFreeFields(),
+              if (_mode == 'check') ..._buildCheckFields(),
+              if (_mode == 'free') ..._buildFreeFields(),
 
               const SizedBox(height: 20),
 
@@ -302,12 +300,11 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                     Expanded(
                       child: Text(
                         'Recuerda etiquetar las salidas (Sí / No) '
-                            'en las flechas que salen del rombo.',
+                        'en las flechas que salen del rombo.',
                         style: TextStyle(
                             fontSize: 12,
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurfaceVariant),
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant),
                       ),
                     ),
                   ],
@@ -325,8 +322,8 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         FilledButton(
           onPressed: preview.isEmpty
               ? null
-              : () => Navigator.of(context)
-              .pop(NodeDialogResult.simple(preview)),
+              : () =>
+                  Navigator.of(context).pop(NodeDialogResult.simple(preview)),
           child: const Text('Guardar'),
         ),
       ],
@@ -357,9 +354,9 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         ),
         items: _compOps
             .map((op) => DropdownMenuItem(
-          value: op,
-          child: Text(_compOpLabels[op] ?? op),
-        ))
+                  value: op,
+                  child: Text(_compOpLabels[op] ?? op),
+                ))
             .toList(),
         onChanged: (v) => setState(() => _simpleOp = v!),
       ),
@@ -390,9 +387,9 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
       ),
       const SizedBox(height: 12),
       _buildInlineComparison(
-        leftCtrl:   _compLeft1Ctrl,
-        rightCtrl:  _compRight1Ctrl,
-        currentOp:  _compOp1,
+        leftCtrl: _compLeft1Ctrl,
+        rightCtrl: _compRight1Ctrl,
+        currentOp: _compOp1,
         onOpChanged: (v) => setState(() => _compOp1 = v),
         label: 'Primera condición',
       ),
@@ -416,9 +413,9 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
       ),
       const SizedBox(height: 10),
       _buildInlineComparison(
-        leftCtrl:   _compLeft2Ctrl,
-        rightCtrl:  _compRight2Ctrl,
-        currentOp:  _compOp2,
+        leftCtrl: _compLeft2Ctrl,
+        rightCtrl: _compRight2Ctrl,
+        currentOp: _compOp2,
         onOpChanged: (v) => setState(() => _compOp2 = v),
         label: 'Segunda condición',
       ),
@@ -436,8 +433,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(label,
-            style:
-            const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500)),
         const SizedBox(height: 6),
         Row(
           children: [
@@ -466,11 +462,11 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                   isDense: true,
                   items: _compOps
                       .map((op) => DropdownMenuItem(
-                    value: op,
-                    child: Text(op,
-                        style: const TextStyle(
-                            fontFamily: 'monospace', fontSize: 14)),
-                  ))
+                            value: op,
+                            child: Text(op,
+                                style: const TextStyle(
+                                    fontFamily: 'monospace', fontSize: 14)),
+                          ))
                       .toList(),
                   onChanged: (v) => onOpChanged(v!),
                 ),
@@ -612,7 +608,7 @@ class _ModeCard extends StatelessWidget {
     final borderColor = selected
         ? Theme.of(context).colorScheme.primary
         : Theme.of(context).colorScheme.outline;
-        
+
     final contentColor = selected
         ? Theme.of(context).colorScheme.onPrimaryContainer
         : Theme.of(context).colorScheme.onSurfaceVariant;
@@ -636,7 +632,9 @@ class _ModeCard extends StatelessWidget {
             Text(label,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontWeight: FontWeight.bold, color: contentColor, fontSize: 12)),
+                    fontWeight: FontWeight.bold,
+                    color: contentColor,
+                    fontSize: 12)),
             const SizedBox(height: 2),
             Text(example,
                 textAlign: TextAlign.center,

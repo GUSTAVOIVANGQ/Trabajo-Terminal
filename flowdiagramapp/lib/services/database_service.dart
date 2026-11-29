@@ -137,7 +137,8 @@ class DatabaseService {
     for (final templateName in expectedTemplates) {
       final isBenchmark = templateName.startsWith('BM-');
       if (!existingNames.contains(templateName) || isBenchmark) {
-        print('${isBenchmark ? "Actualizando" : "Cargando"} plantilla: $templateName');
+        print(
+            '${isBenchmark ? "Actualizando" : "Cargando"} plantilla: $templateName');
         final template =
             await TemplateDefinitions.getTemplateByName(templateName);
 

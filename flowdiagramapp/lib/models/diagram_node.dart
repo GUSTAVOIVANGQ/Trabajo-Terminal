@@ -742,14 +742,17 @@ class Connection {
     final targetCenter =
         target.position + Offset(target.size.width / 2, target.size.height / 2);
 
-    final sourcePoint = _getAnchorPoint(source, sourceAnchor, targetCenter, offset: sourceOffset);
-    final targetPoint = _getAnchorPoint(target, targetAnchor, sourceCenter, offset: targetOffset);
+    final sourcePoint = _getAnchorPoint(source, sourceAnchor, targetCenter,
+        offset: sourceOffset);
+    final targetPoint = _getAnchorPoint(target, targetAnchor, sourceCenter,
+        offset: targetOffset);
 
     return [sourcePoint, targetPoint];
   }
 
   Offset _getAnchorPoint(
-      DiagramNode node, ConnectionAnchor anchor, Offset otherCenter, {double offset = 0.0}) {
+      DiagramNode node, ConnectionAnchor anchor, Offset otherCenter,
+      {double offset = 0.0}) {
     final hw = (node.size.width / 2) - 10.0;
     final hh = (node.size.height / 2) - 10.0;
     double clampOffset(double off, double maxOff) => off.clamp(-maxOff, maxOff);
@@ -757,21 +760,29 @@ class Connection {
     ConnectionAnchor effectiveAnchor = anchor;
     if (anchor == ConnectionAnchor.auto) {
       final nearest = node.getNearestConnectionPoint(otherCenter);
-      if (nearest == node.getInputPoint()) effectiveAnchor = ConnectionAnchor.top;
-      else if (nearest == node.getOutputPoint()) effectiveAnchor = ConnectionAnchor.bottom;
-      else if (nearest == node.getLeftPoint()) effectiveAnchor = ConnectionAnchor.left;
-      else if (nearest == node.getRightPoint()) effectiveAnchor = ConnectionAnchor.right;
+      if (nearest == node.getInputPoint())
+        effectiveAnchor = ConnectionAnchor.top;
+      else if (nearest == node.getOutputPoint())
+        effectiveAnchor = ConnectionAnchor.bottom;
+      else if (nearest == node.getLeftPoint())
+        effectiveAnchor = ConnectionAnchor.left;
+      else if (nearest == node.getRightPoint())
+        effectiveAnchor = ConnectionAnchor.right;
     }
 
     switch (effectiveAnchor) {
       case ConnectionAnchor.top:
-        return Offset(node.getInputPoint().dx + clampOffset(offset, hw), node.getInputPoint().dy);
+        return Offset(node.getInputPoint().dx + clampOffset(offset, hw),
+            node.getInputPoint().dy);
       case ConnectionAnchor.bottom:
-        return Offset(node.getOutputPoint().dx + clampOffset(offset, hw), node.getOutputPoint().dy);
+        return Offset(node.getOutputPoint().dx + clampOffset(offset, hw),
+            node.getOutputPoint().dy);
       case ConnectionAnchor.left:
-        return Offset(node.getLeftPoint().dx, node.getLeftPoint().dy + clampOffset(offset, hh));
+        return Offset(node.getLeftPoint().dx,
+            node.getLeftPoint().dy + clampOffset(offset, hh));
       case ConnectionAnchor.right:
-        return Offset(node.getRightPoint().dx, node.getRightPoint().dy + clampOffset(offset, hh));
+        return Offset(node.getRightPoint().dx,
+            node.getRightPoint().dy + clampOffset(offset, hh));
       case ConnectionAnchor.auto:
         return node.getNearestConnectionPoint(otherCenter);
     }
