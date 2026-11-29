@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../lib/widgets/process_node_dialog.dart';
 import '../lib/models/diagram_node.dart';
 
 /// Ejemplo para probar el nuevo diálogo del nodo de proceso

@@ -12,101 +12,101 @@ class HelpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     const supportEmail = 'soporte.flowcode.app@gmail.com';
 
     return GradientScaffold(
       title: 'Ayuda',
       body: Container(
         child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          const Card(
-            child: Padding(
-              padding: EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Centro de ayuda',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  ),
-                  SizedBox(height: 8),
-                  Text(
-                    'Desde esta sección puedes revisar cómo usar la pantalla de carga y qué acciones te conviene realizar antes de editar o crear un diagrama.',
-                  ),
-                ],
+          padding: const EdgeInsets.all(16),
+          children: [
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Centro de ayuda',
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    SizedBox(height: 8),
+                    Text(
+                      'Desde esta sección puedes revisar cómo usar la pantalla de carga y qué acciones te conviene realizar antes de editar o crear un diagrama.',
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          const _HelpCard(
-            title: '¿Qué puedes hacer en esta pantalla?',
-            icon: Icons.dashboard_customize_outlined,
-            items: [
-              'Mis diagramas: abre, edita o elimina tus diagramas guardados.',
-              'Plantillas: inicia más rápido a partir de una estructura base.',
-              'Crear nuevo: abre el editor visual para construir un diagrama desde cero.',
-              'Mi perfil: revisa tu cuenta y opciones personales.',
-            ],
-          ),
-          const SizedBox(height: 12),
-          const _HelpCard(
-            title: 'Sugerencias de uso',
-            icon: Icons.tips_and_updates_outlined,
-            items: [
-              'Usa una plantilla cuando necesites avanzar rápido en una estructura común.',
-              'Nombra tus diagramas con un título claro para encontrarlos fácilmente.',
-              'Guarda cambios con frecuencia mientras ajustas nodos y conexiones.',
-              'Antes de compilar, revisa que el flujo tenga inicio y fin válidos.',
-            ],
-          ),
-          const SizedBox(height: 12),
-          const _FaqSection(),
-          const SizedBox(height: 12),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
-                    children: [
-                      Icon(Icons.menu_book_outlined),
-                      SizedBox(width: 8),
-                      Text(
-                        '¿Necesitas guía paso a paso?',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
+            const SizedBox(height: 12),
+            const _HelpCard(
+              title: '¿Qué puedes hacer en esta pantalla?',
+              icon: Icons.dashboard_customize_outlined,
+              items: [
+                'Mis diagramas: abre, edita o elimina tus diagramas guardados.',
+                'Plantillas: inicia más rápido a partir de una estructura base.',
+                'Crear nuevo: abre el editor visual para construir un diagrama desde cero.',
+                'Mi perfil: revisa tu cuenta y opciones personales.',
+              ],
+            ),
+            const SizedBox(height: 12),
+            const _HelpCard(
+              title: 'Sugerencias de uso',
+              icon: Icons.tips_and_updates_outlined,
+              items: [
+                'Usa una plantilla cuando necesites avanzar rápido en una estructura común.',
+                'Nombra tus diagramas con un título claro para encontrarlos fácilmente.',
+                'Guarda cambios con frecuencia mientras ajustas nodos y conexiones.',
+                'Antes de compilar, revisa que el flujo tenga inicio y fin válidos.',
+              ],
+            ),
+            const SizedBox(height: 12),
+            const _FaqSection(),
+            const SizedBox(height: 12),
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.menu_book_outlined),
+                        SizedBox(width: 8),
+                        Text(
+                          '¿Necesitas guía paso a paso?',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Abre la sección de tutoriales para consultar instrucciones detalladas y ejemplos listos para usar.',
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (context) => const TutorialListScreen(),
-                        ),
-                      );
-                    },
-                    icon: const Icon(Icons.quiz_outlined),
-                    label: const Text('Abrir tutoriales'),
-                  ),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Abre la sección de tutoriales para consultar instrucciones detalladas y ejemplos listos para usar.',
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const TutorialListScreen(),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.quiz_outlined),
+                      label: const Text('Abrir tutoriales'),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 12),
-          const _ContactSection(supportEmail: supportEmail),
-        ],
-      ),
+            const SizedBox(height: 12),
+            const _ContactSection(supportEmail: supportEmail),
+          ],
+        ),
       ),
     );
   }

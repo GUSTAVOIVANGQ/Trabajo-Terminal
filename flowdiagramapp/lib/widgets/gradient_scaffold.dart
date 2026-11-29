@@ -18,7 +18,9 @@ class GradientScaffold extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(title, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        title: Text(title,
+            style: const TextStyle(
+                color: Colors.white, fontWeight: FontWeight.bold)),
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
         flexibleSpace: Container(
@@ -39,9 +41,17 @@ class GradientScaffold extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: isDark 
-              ? const [Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF020617)]
-              : const [Color(0xFFD8F2EE), Color(0xFFF3E7FC), Color(0xFFF0F6FF)],
+            colors: isDark
+                ? const [
+                    Color(0xFF0F172A),
+                    Color(0xFF1E1B4B),
+                    Color(0xFF020617)
+                  ]
+                : const [
+                    Color(0xFFD8F2EE),
+                    Color(0xFFF3E7FC),
+                    Color(0xFFF0F6FF)
+                  ],
             stops: const [0.1, 0.6, 0.9],
           ),
         ),

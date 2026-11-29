@@ -17,7 +17,8 @@ class InteractiveTutorialsScreen extends StatelessWidget {
     );
   }
 
-  void _launchTutorial(BuildContext context, AutoTutorialDefinition definition) {
+  void _launchTutorial(
+      BuildContext context, AutoTutorialDefinition definition) {
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => EditorScreen(autoTutorial: definition),

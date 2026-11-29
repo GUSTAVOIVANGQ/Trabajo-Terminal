@@ -423,7 +423,7 @@ class _ModeCard extends StatelessWidget {
     final borderColor = selected
         ? Theme.of(context).colorScheme.primary
         : Theme.of(context).colorScheme.outline;
-        
+
     final contentColor = selected
         ? Theme.of(context).colorScheme.onPrimaryContainer
         : Theme.of(context).colorScheme.onSurfaceVariant;
@@ -446,7 +446,9 @@ class _ModeCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(label,
                 style: TextStyle(
-                    fontWeight: FontWeight.bold, color: contentColor, fontSize: 12)),
+                    fontWeight: FontWeight.bold,
+                    color: contentColor,
+                    fontSize: 12)),
             const SizedBox(height: 2),
             Text(example,
                 textAlign: TextAlign.center,

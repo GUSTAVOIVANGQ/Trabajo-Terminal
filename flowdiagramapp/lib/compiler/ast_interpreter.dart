@@ -456,7 +456,8 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
         }
         final cur = _variables[name];
         if (cur is double || value is double) {
-          _variables[name] = (cur as num).toDouble() / (value as num).toDouble();
+          _variables[name] =
+              (cur as num).toDouble() / (value as num).toDouble();
         } else {
           _variables[name] = (cur as int) ~/ (value as int);
         }
@@ -526,8 +527,9 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
         final arg = await node.arguments[0].accept(this);
         return (arg as String).length;
       case 'exit':
-        final arg =
-            node.arguments.isNotEmpty ? await node.arguments[0].accept(this) : 0;
+        final arg = node.arguments.isNotEmpty
+            ? await node.arguments[0].accept(this)
+            : 0;
         throw _ReturnSignal(arg);
       default:
         throw InterpreterError(
@@ -600,8 +602,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       if (node.initializer != null) {
         _variables[name] = await node.initializer!.accept(this);
       } else {
-        _variables[name] =
-            List.filled(node.arraySize!, _defaultValue(type));
+        _variables[name] = List.filled(node.arraySize!, _defaultValue(type));
       }
     } else if (node.initializer != null) {
       final val = await node.initializer!.accept(this);

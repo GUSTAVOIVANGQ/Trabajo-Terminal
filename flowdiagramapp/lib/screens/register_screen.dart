@@ -175,10 +175,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ).createShader(bounds),
                     child: Text(
                       'Únete a FlowCode',
-                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
+                      style:
+                          Theme.of(context).textTheme.headlineMedium?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: Colors.white,
+                              ),
                     ),
                   ),
 
@@ -200,8 +201,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       labelText: 'Nombre completo',
                       prefixIcon: const Icon(Icons.person_outlined),
                       filled: true,
-                      fillColor: Theme.of(context).brightness == Brightness.dark 
-                          ? Colors.grey[900] 
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.grey[900]
                           : Colors.grey[100],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -229,8 +230,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       labelText: 'Correo electrónico',
                       prefixIcon: const Icon(Icons.email_outlined),
                       filled: true,
-                      fillColor: Theme.of(context).brightness == Brightness.dark 
-                          ? Colors.grey[900] 
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.grey[900]
                           : Colors.grey[100],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -316,8 +317,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       labelText: 'Contraseña',
                       prefixIcon: const Icon(Icons.lock_outlined),
                       filled: true,
-                      fillColor: Theme.of(context).brightness == Brightness.dark 
-                          ? Colors.grey[900] 
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.grey[900]
                           : Colors.grey[100],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
@@ -358,8 +359,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       labelText: 'Confirmar contraseña',
                       prefixIcon: const Icon(Icons.lock_outlined),
                       filled: true,
-                      fillColor: Theme.of(context).brightness == Brightness.dark 
-                          ? Colors.grey[900] 
+                      fillColor: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.grey[900]
                           : Colors.grey[100],
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),

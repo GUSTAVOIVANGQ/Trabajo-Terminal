@@ -3,7 +3,7 @@ description: "Flow diagram generator application"
 
 publish_to: 'none'
 
-version: 1.0.0+2
+version: 1.0.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -17,7 +17,6 @@ dependencies:
   path: ^1.8.3
   path_provider: ^2.1.1
   image_picker: ^1.1.2
-  provider: ^6.1.1
   intl: ^0.18.1
 
   # ── Firebase ────────────────────────────────────────────────────────────────
@@ -35,11 +34,8 @@ dependencies:
   connectivity_plus: ^5.0.2
 
   # ── UI / UX ─────────────────────────────────────────────────────────────────
-  fl_chart: ^0.68.0
-  confetti: ^0.7.0
   tutorial_coach_mark: ^1.2.11
   flutter_animate: ^4.5.0
-  lottie: ^3.1.2
   cupertino_icons: ^1.0.2
 
   # ── Exportación ─────────────────────────────────────────────────────────────

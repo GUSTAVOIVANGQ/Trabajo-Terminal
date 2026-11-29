@@ -45,7 +45,6 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GradientScaffold(
       title: 'Guías de Uso',
       actions: [
@@ -57,55 +56,55 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
       ],
       body: Container(
         child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _buildWelcomeCard(),
-          const SizedBox(height: 16),
-          _buildAppTourCard(),
-          const SizedBox(height: 24),
-          _buildCategorySection(
-            'Comenzar',
-            TutorialCategory.welcome,
-            Icons.waving_hand,
-            Colors.blue,
-          ),
-          const SizedBox(height: 16),
-          _buildCategorySection(
-            'Funcionalidades Principales',
-            TutorialCategory.basics,
-            Icons.explore,
-            Colors.green,
-          ),
-          const SizedBox(height: 16),
-          _buildCategorySection(
-            'Símbolos de Nodos',
-            TutorialCategory.nodes,
-            Icons.account_tree,
-            Colors.purple,
-          ),
-          const SizedBox(height: 16),
-          _buildCategorySection(
-            'Conexiones',
-            TutorialCategory.connections,
-            Icons.share,
-            Colors.orange,
-          ),
-          const SizedBox(height: 16),
-          _buildCategorySection(
-            'Validación',
-            TutorialCategory.validation,
-            Icons.check_circle_outline,
-            Colors.teal,
-          ),
-          const SizedBox(height: 16),
-          _buildCategorySection(
-            'Generación de Código',
-            TutorialCategory.codeGeneration,
-            Icons.code,
-            Colors.indigo,
-          ),
-        ],
-      ),
+          padding: const EdgeInsets.all(16),
+          children: [
+            _buildWelcomeCard(),
+            const SizedBox(height: 16),
+            _buildAppTourCard(),
+            const SizedBox(height: 24),
+            _buildCategorySection(
+              'Comenzar',
+              TutorialCategory.welcome,
+              Icons.waving_hand,
+              Colors.blue,
+            ),
+            const SizedBox(height: 16),
+            _buildCategorySection(
+              'Funcionalidades Principales',
+              TutorialCategory.basics,
+              Icons.explore,
+              Colors.green,
+            ),
+            const SizedBox(height: 16),
+            _buildCategorySection(
+              'Símbolos de Nodos',
+              TutorialCategory.nodes,
+              Icons.account_tree,
+              Colors.purple,
+            ),
+            const SizedBox(height: 16),
+            _buildCategorySection(
+              'Conexiones',
+              TutorialCategory.connections,
+              Icons.share,
+              Colors.orange,
+            ),
+            const SizedBox(height: 16),
+            _buildCategorySection(
+              'Validación',
+              TutorialCategory.validation,
+              Icons.check_circle_outline,
+              Colors.teal,
+            ),
+            const SizedBox(height: 16),
+            _buildCategorySection(
+              'Generación de Código',
+              TutorialCategory.codeGeneration,
+              Icons.code,
+              Colors.indigo,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -223,7 +222,10 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
                       'Un recorrido rápido por las áreas principales de la aplicación.',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7),
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withOpacity(0.7),
                       ),
                     ),
                   ],

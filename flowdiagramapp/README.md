@@ -482,6 +482,7 @@ lib/
 - [ ] Implementar validación semántica avanzada (tipos de datos, uso de variables, rutas no alcanzables)
 - [ ] Extender el sistema de plantillas con más ejemplos y categorías
 - [ ] Agregar soporte para exportar a otros lenguajes (Python, Java)
+- [ ] La primera release pública de FlowCode esta en 6ba2a02b0a9dabea7ea90cb0e8483a20c8382f1d y se podria retomar.
 
 ## 📄 Licencia
 

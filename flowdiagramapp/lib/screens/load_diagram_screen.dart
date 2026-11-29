@@ -6,7 +6,6 @@ import '../services/auth_service.dart';
 import '../services/metrics_service.dart';
 import '../services/tutorial_service.dart';
 import 'editor_screen.dart';
-import 'help_screen.dart';
 import 'profile_screen.dart';
 import 'tutorial_list_screen.dart';
 import 'interactive_tutorials_screen.dart';
@@ -23,7 +22,7 @@ class LoadDiagramScreen extends StatefulWidget {
 }
 
 class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
-  int _currentIndex = 0; // 0: Home (Mis diagramas), 1: Plantillas
+  int _currentIndex = 0; // 0: Mis Diagramas, 1: Plantillas, 2: Ajustes
   final DatabaseService _databaseService = DatabaseService();
   final MetricsService _metricsService = MetricsService();
   final TutorialService _tutorialService = TutorialService();
@@ -59,7 +58,9 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
   }
 
   Future<void> _loadData() async {
-    setState(() { _isLoading = true; });
+    setState(() {
+      _isLoading = true;
+    });
     try {
       final userId = _getCurrentUserId();
       final diagrams = await _databaseService.getAllDiagrams(userId: userId);
@@ -70,7 +71,9 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      setState(() { _isLoading = false; });
+      setState(() {
+        _isLoading = false;
+      });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error cargando diagramas: ${e.toString()}')),
@@ -81,7 +84,8 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
 
   Future<void> _checkFirstTime() async {
     final tutorialUserKey = _getTutorialUserKey();
-    final isFirstTime = await _tutorialService.isFirstTime(userId: tutorialUserKey);
+    final isFirstTime =
+        await _tutorialService.isFirstTime(userId: tutorialUserKey);
     if (isFirstTime && mounted && !_hasShownWelcome) {
       _hasShownWelcome = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -106,105 +110,118 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
 
   void _showAppTour() {
     List<TargetFocus> targets = [];
-    
-    targets.add(
-      TargetFocus(
-        identify: "bottomNav",
-        keyTarget: _bottomNavKey,
-        alignSkip: Alignment.topRight,
-        shape: ShapeLightFocus.RRect,
-        contents: [
-          TargetContent(
-            align: ContentAlign.top,
-            builder: (context, controller) {
-              return const Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Navegación Principal", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
-                  Text("Alterna entre tus diagramas y las plantillas disponibles.", style: TextStyle(color: Colors.white, fontSize: 16)),
-                ],
-              );
-            },
-          )
-        ],
-      )
-    );
 
-    targets.add(
-      TargetFocus(
-        identify: "createBtn",
-        keyTarget: _createBtnKey,
-        alignSkip: Alignment.topRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 16,
-        contents: [
-          TargetContent(
-            align: ContentAlign.bottom,
-            builder: (context, controller) {
-              return const Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Nuevo Diagrama", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
-                  Text("Toca aquí para abrir el editor y comenzar a crear.", style: TextStyle(color: Colors.white, fontSize: 16)),
-                ],
-              );
-            },
-          )
-        ],
-      )
-    );
+    targets.add(TargetFocus(
+      identify: "bottomNav",
+      keyTarget: _bottomNavKey,
+      alignSkip: Alignment.topRight,
+      shape: ShapeLightFocus.RRect,
+      contents: [
+        TargetContent(
+          align: ContentAlign.top,
+          builder: (context, controller) {
+            return const Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Navegación Principal",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold)),
+                SizedBox(height: 10),
+                Text(
+                    "Alterna entre tus diagramas y las plantillas disponibles.",
+                    style: TextStyle(color: Colors.white, fontSize: 16)),
+              ],
+            );
+          },
+        )
+      ],
+    ));
 
-    targets.add(
-      TargetFocus(
-        identify: "tutorialsFab",
-        keyTarget: _tutorialsFabKey,
-        alignSkip: Alignment.topRight,
-        contents: [
-          TargetContent(
-            align: ContentAlign.top,
-            builder: (context, controller) {
-              return const Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Guías de Uso", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
-                  Text("Aquí puedes leer sobre cómo funciona la aplicación.", style: TextStyle(color: Colors.white, fontSize: 16)),
-                ],
-              );
-            },
-          )
-        ],
-      )
-    );
+    targets.add(TargetFocus(
+      identify: "createBtn",
+      keyTarget: _createBtnKey,
+      alignSkip: Alignment.topRight,
+      shape: ShapeLightFocus.RRect,
+      radius: 16,
+      contents: [
+        TargetContent(
+          align: ContentAlign.bottom,
+          builder: (context, controller) {
+            return const Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Nuevo Diagrama",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold)),
+                SizedBox(height: 10),
+                Text("Toca aquí para abrir el editor y comenzar a crear.",
+                    style: TextStyle(color: Colors.white, fontSize: 16)),
+              ],
+            );
+          },
+        )
+      ],
+    ));
 
-    targets.add(
-      TargetFocus(
-        identify: "interactiveTutorialsFab",
-        keyTarget: _interactiveTutorialsFabKey,
-        alignSkip: Alignment.topRight,
-        contents: [
-          TargetContent(
-            align: ContentAlign.top,
-            builder: (context, controller) {
-              return const Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text("Tutoriales Interactivos", style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
-                  Text("Guías interactivas paso a paso para dominar el editor.", style: TextStyle(color: Colors.white, fontSize: 16)),
-                ],
-              );
-            },
-          )
-        ],
-      )
-    );
+    targets.add(TargetFocus(
+      identify: "tutorialsFab",
+      keyTarget: _tutorialsFabKey,
+      alignSkip: Alignment.topRight,
+      contents: [
+        TargetContent(
+          align: ContentAlign.top,
+          builder: (context, controller) {
+            return const Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Guías de Uso",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold)),
+                SizedBox(height: 10),
+                Text("Aquí puedes leer sobre cómo funciona la aplicación.",
+                    style: TextStyle(color: Colors.white, fontSize: 16)),
+              ],
+            );
+          },
+        )
+      ],
+    ));
+
+    targets.add(TargetFocus(
+      identify: "interactiveTutorialsFab",
+      keyTarget: _interactiveTutorialsFabKey,
+      alignSkip: Alignment.topRight,
+      contents: [
+        TargetContent(
+          align: ContentAlign.top,
+          builder: (context, controller) {
+            return const Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text("Tutoriales Interactivos",
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold)),
+                SizedBox(height: 10),
+                Text("Guías interactivas paso a paso para dominar el editor.",
+                    style: TextStyle(color: Colors.white, fontSize: 16)),
+              ],
+            );
+          },
+        )
+      ],
+    ));
 
     TutorialCoachMark(
       targets: targets,
@@ -219,72 +236,88 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark 
-              ? const [Color(0xFF0F172A), Color(0xFF1E1B4B), Color(0xFF020617)]
-              : const [Color(0xFFD8F2EE), Color(0xFFF3E7FC), Color(0xFFF0F6FF)],
-            stops: const [0.1, 0.6, 0.9],
-          ),
-        ),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Column(
-                children: [
-                  _buildHeader(),
-                  Expanded(
-                    child: _buildBodyContent(),
-                  ),
-                ],
+      body: _currentIndex == 2
+          ? const SettingsScreen(embedded: true)
+          : Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: isDark
+                      ? const [
+                          Color(0xFF0F172A),
+                          Color(0xFF1E1B4B),
+                          Color(0xFF020617)
+                        ]
+                      : const [
+                          Color(0xFFD8F2EE),
+                          Color(0xFFF3E7FC),
+                          Color(0xFFF0F6FF)
+                        ],
+                  stops: const [0.1, 0.6, 0.9],
+                ),
               ),
-              // Floating Action Buttons for tutorials
-              Positioned(
-                bottom: 16,
-                right: 16,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
+              child: SafeArea(
+                child: Stack(
                   children: [
-                    FloatingActionButton.small(
-                      key: _interactiveTutorialsFabKey,
-                      heroTag: 'interactive_tutorials_fab',
-                      backgroundColor: Colors.teal,
-                      child: const Icon(Icons.play_lesson, color: Colors.white),
-                      onPressed: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => const InteractiveTutorialsScreen()),
-                        );
-                      },
-                      tooltip: 'Tutoriales interactivos',
+                    Column(
+                      children: [
+                        _buildHeader(),
+                        Expanded(
+                          child: _buildBodyContent(),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 8),
-                    FloatingActionButton.small(
-                      key: _tutorialsFabKey,
-                      heroTag: 'tutorials_fab',
-                      backgroundColor: Colors.deepPurple,
-                      child: const Icon(Icons.quiz, color: Colors.white),
-                      onPressed: () async {
-                        final result = await Navigator.of(context).push(
-                          MaterialPageRoute(builder: (context) => const TutorialListScreen()),
-                        );
-                        if (result == 'start_tour' && mounted) {
-                          Future.delayed(const Duration(milliseconds: 300), () {
-                            if (mounted) _showAppTour();
-                          });
-                        }
-                      },
-                      tooltip: 'Guías de Uso',
+                    // Floating Action Buttons for tutorials
+                    Positioned(
+                      bottom: 16,
+                      right: 16,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          FloatingActionButton.small(
+                            key: _interactiveTutorialsFabKey,
+                            heroTag: 'interactive_tutorials_fab',
+                            backgroundColor: Colors.teal,
+                            child: const Icon(Icons.play_lesson,
+                                color: Colors.white),
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        const InteractiveTutorialsScreen()),
+                              );
+                            },
+                            tooltip: 'Tutoriales interactivos',
+                          ),
+                          const SizedBox(height: 8),
+                          FloatingActionButton.small(
+                            key: _tutorialsFabKey,
+                            heroTag: 'tutorials_fab',
+                            backgroundColor: Colors.deepPurple,
+                            child: const Icon(Icons.quiz, color: Colors.white),
+                            onPressed: () async {
+                              final result = await Navigator.of(context).push(
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        const TutorialListScreen()),
+                              );
+                              if (result == 'start_tour' && mounted) {
+                                Future.delayed(
+                                    const Duration(milliseconds: 300), () {
+                                  if (mounted) _showAppTour();
+                                });
+                              }
+                            },
+                            tooltip: 'Guías de Uso',
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
+            ),
       bottomNavigationBar: Container(
         key: _bottomNavKey,
         decoration: BoxDecoration(
@@ -299,15 +332,13 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         ),
         child: BottomNavigationBar(
           currentIndex: _currentIndex,
-          onTap: (index) async {
-            if (index == 2) {
-              await Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const SettingsScreen()),
-              );
-              if (mounted) _loadData();
-            } else {
-              setState(() { _currentIndex = index; });
-            }
+          onTap: (index) {
+            if (index == _currentIndex) return;
+            final leavingSettings = _currentIndex == 2;
+            setState(() {
+              _currentIndex = index;
+            });
+            if (leavingSettings) _loadData();
           },
           backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
           elevation: 0,
@@ -362,14 +393,17 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                     key: _profileKey,
                     onTap: () async {
                       await Navigator.of(context).push(
-                        MaterialPageRoute(builder: (context) => const ProfileScreen()),
+                        MaterialPageRoute(
+                            builder: (context) => const ProfileScreen()),
                       );
                       if (mounted) _loadData();
                     },
                     child: CircleAvatar(
                       radius: 18,
-                      backgroundColor: isDark ? Colors.grey[800] : Colors.black54,
-                      child: const Icon(Icons.person, color: Colors.white, size: 20),
+                      backgroundColor:
+                          isDark ? Colors.grey[800] : Colors.black54,
+                      child: const Icon(Icons.person,
+                          color: Colors.white, size: 20),
                     ),
                   ),
                 ],
@@ -380,7 +414,9 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
           // Search Bar
           Container(
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF1E293B).withOpacity(0.9) : Colors.white.withOpacity(0.9),
+              color: isDark
+                  ? const Color(0xFF1E293B).withOpacity(0.9)
+                  : Colors.white.withOpacity(0.9),
               borderRadius: BorderRadius.circular(12),
               boxShadow: [
                 BoxShadow(
@@ -394,10 +430,13 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
               style: TextStyle(color: isDark ? Colors.white : Colors.black87),
               decoration: InputDecoration(
                 hintText: 'Search',
-                hintStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey),
-                prefixIcon: Icon(Icons.search, color: isDark ? Colors.grey[400] : Colors.grey),
+                hintStyle:
+                    TextStyle(color: isDark ? Colors.grey[400] : Colors.grey),
+                prefixIcon: Icon(Icons.search,
+                    color: isDark ? Colors.grey[400] : Colors.grey),
                 border: InputBorder.none,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                contentPadding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               ),
             ),
           ),
@@ -417,7 +456,10 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(16),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF20B2AA), Color(0xFF9370DB)], // Teal a Morado
+                  colors: [
+                    Color(0xFF20B2AA),
+                    Color(0xFF9370DB)
+                  ], // Teal a Morado
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
@@ -478,12 +520,16 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
           child: items.isEmpty
               ? Center(
                   child: Text(
-                    isHome ? 'No hay diagramas guardados' : 'No hay plantillas disponibles',
-                    style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[700]),
+                    isHome
+                        ? 'No hay diagramas guardados'
+                        : 'No hay plantillas disponibles',
+                    style: TextStyle(
+                        color: isDark ? Colors.grey[400] : Colors.grey[700]),
                   ),
                 )
               : GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 80), // 80 bottom padding for FABs
+                  padding: const EdgeInsets.fromLTRB(
+                      20, 0, 20, 80), // 80 bottom padding for FABs
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: 2,
                     crossAxisSpacing: 16,
@@ -515,13 +561,16 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
           );
         }
         await Navigator.of(context).push(
-          MaterialPageRoute(builder: (context) => EditorScreen(initialDiagram: item)),
+          MaterialPageRoute(
+              builder: (context) => EditorScreen(initialDiagram: item)),
         );
         if (mounted) _loadData();
       },
       child: Container(
         decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF1E293B).withOpacity(0.9) : Colors.white.withOpacity(0.9),
+          color: isDark
+              ? const Color(0xFF1E293B).withOpacity(0.9)
+              : Colors.white.withOpacity(0.9),
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
@@ -539,7 +588,8 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
               child: Container(
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF334155) : Colors.grey[100],
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(16)),
                 ),
                 child: Stack(
                   children: [
@@ -547,7 +597,9 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                       child: Icon(
                         item.isTemplate ? Icons.article : Icons.account_tree,
                         size: 48,
-                        color: item.isTemplate ? Colors.amber[300] : const Color(0xFF9370DB).withOpacity(0.5),
+                        color: item.isTemplate
+                            ? Colors.amber[300]
+                            : const Color(0xFF9370DB).withOpacity(0.5),
                       ),
                     ),
                     if (canDelete)
@@ -615,7 +667,8 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.delete, color: Colors.red),
-                title: const Text('Eliminar diagrama', style: TextStyle(color: Colors.red)),
+                title: const Text('Eliminar diagrama',
+                    style: TextStyle(color: Colors.red)),
                 onTap: () {
                   Navigator.pop(context);
                   _confirmDeleteDiagram(diagram);
@@ -633,7 +686,8 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Eliminar diagrama'),
-        content: Text('¿Estás seguro de que deseas eliminar "${diagram.name}"?'),
+        content:
+            Text('¿Estás seguro de que deseas eliminar "${diagram.name}"?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
@@ -654,7 +708,8 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         setState(() {
           _diagrams.removeWhere((d) => d.id == diagram.id);
         });
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Diagrama eliminado')));
+        ScaffoldMessenger.of(context)
+            .showSnackBar(const SnackBar(content: Text('Diagrama eliminado')));
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error eliminando diagrama: ${e.toString()}')),

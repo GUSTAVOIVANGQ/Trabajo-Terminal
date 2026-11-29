@@ -31,34 +31,34 @@ class AutoTutorialCatalogPage extends StatelessWidget {
       title: 'Demostración',
       body: Container(
         child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
-            child: Text(
-              'Observa cómo FlowCode construye diagramas automáticamente y genera código C paso a paso.',
-              style: TextStyle(
-                color: theme.colorScheme.onSurface.withOpacity(0.55),
-                fontSize: 13,
-                height: 1.5,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
+              child: Text(
+                'Observa cómo FlowCode construye diagramas automáticamente y genera código C paso a paso.',
+                style: TextStyle(
+                  color: theme.colorScheme.onSurface.withOpacity(0.55),
+                  fontSize: 13,
+                  height: 1.5,
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: ListView.separated(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
-              itemCount: tutorials.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 12),
-              itemBuilder: (context, index) {
-                return AutoTutorialCard(
-                  definition: tutorials[index],
-                  onStart: () => onStart(tutorials[index]),
-                );
-              },
+            Expanded(
+              child: ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                itemCount: tutorials.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  return AutoTutorialCard(
+                    definition: tutorials[index],
+                    onStart: () => onStart(tutorials[index]),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        ),
       ),
     );
   }
@@ -85,9 +85,7 @@ class AutoTutorialCard extends StatelessWidget {
     final level = definition.level;
     final minutes = (definition.estimatedSeconds / 60).ceil();
 
-    final cardBg = isDark
-        ? const Color(0xFF1E293B)
-        : Colors.white;
+    final cardBg = isDark ? const Color(0xFF1E293B) : Colors.white;
     final cardBorder = definition.enabled
         ? level.color.withOpacity(isDark ? 0.35 : 0.45)
         : (isDark ? Colors.white12 : Colors.black12);
@@ -144,7 +142,8 @@ class AutoTutorialCard extends StatelessWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: level.color.withOpacity(isDark ? 0.15 : 0.12),
+                              color:
+                                  level.color.withOpacity(isDark ? 0.15 : 0.12),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -158,8 +157,7 @@ class AutoTutorialCard extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Icon(Icons.timer_outlined,
-                              size: 13,
-                              color: metaColor),
+                              size: 13, color: metaColor),
                           const SizedBox(width: 3),
                           Text(
                             '~$minutes min',

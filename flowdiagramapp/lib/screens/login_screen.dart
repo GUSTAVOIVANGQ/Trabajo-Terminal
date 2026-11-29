@@ -88,7 +88,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (user != null && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Bienvenido de vuelta, ${user.displayName} (offline)'),
+            content:
+                Text('Bienvenido de vuelta, ${user.displayName} (offline)'),
             backgroundColor: Colors.orange[700],
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
@@ -216,9 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Text(
                       'Diseña algoritmos con diagramas de flujo',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: isDark
-                                ? Colors.grey[400]
-                                : Colors.grey[700],
+                            color: isDark ? Colors.grey[400] : Colors.grey[700],
                           ),
                       textAlign: TextAlign.center,
                     ),
@@ -349,10 +348,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: double.infinity,
                         height: 54,
                         child: OutlinedButton.icon(
-                          onPressed:
-                              _isLoading ? null : _continueLastSession,
+                          onPressed: _isLoading ? null : _continueLastSession,
                           icon: const Icon(Icons.wifi_off),
-                          label: const Text('Continuar última sesión (offline)'),
+                          label:
+                              const Text('Continuar última sesión (offline)'),
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
                               color: Colors.orange[700]!,
@@ -368,11 +367,10 @@ class _LoginScreenState extends State<LoginScreen> {
                       const SizedBox(height: 4),
                       Text(
                         'Continúa sin internet con tu sesión anterior guardada',
-                        style:
-                            Theme.of(context).textTheme.bodySmall?.copyWith(
-                                  color: Colors.grey[600],
-                                  fontStyle: FontStyle.italic,
-                                ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Colors.grey[600],
+                              fontStyle: FontStyle.italic,
+                            ),
                         textAlign: TextAlign.center,
                       ),
                     ],
@@ -384,8 +382,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         const Expanded(child: Divider()),
                         Padding(
-                          padding:
-                              const EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
                             'o',
                             style: TextStyle(color: Colors.grey[600]),
@@ -402,8 +399,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: double.infinity,
                       height: 54,
                       child: OutlinedButton.icon(
-                        onPressed:
-                            _isLoading ? null : _continueAsGuest,
+                        onPressed: _isLoading ? null : _continueAsGuest,
                         icon: const Icon(Icons.person_outline),
                         label: const Text('Continuar como Invitado'),
                         style: OutlinedButton.styleFrom(

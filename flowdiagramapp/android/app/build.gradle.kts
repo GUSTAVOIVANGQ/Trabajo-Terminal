@@ -19,7 +19,9 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     namespace = "mx.ipn.escom.flowcode"
-    compileSdk = flutter.compileSdkVersion
+    // Google Play exige API 36 (Android 16) desde el 31 de agosto de 2026.
+    // Flutter 3.32 usa 35 por defecto, así que se fija aquí de forma explícita.
+    compileSdk = 36
     ndkVersion = "27.0.12077973"
 
     signingConfigs {
@@ -48,14 +50,17 @@ android {
         applicationId = "mx.ipn.escom.flowcode"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        minSdk = 21  // Firebase requires minimum SDK 21
-        targetSdk = flutter.targetSdkVersion
+        minSdk = 24  // La protección automática de Google Play exige API 24 o superior
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
         externalNativeBuild {
             cmake {
-                arguments += listOf("-DANDROID_STL=none")
+                // PicoC incluye un FILE por valor (interpreter.h), y Bionic oculta esa
+                // estructura a partir de API 24. La biblioteca nativa se sigue compilando
+                // contra API 21 (funciona en versiones posteriores) aunque minSdk sea 24.
+                arguments += listOf("-DANDROID_STL=none", "-DANDROID_PLATFORM=android-21")
             }
         }
         ndk {

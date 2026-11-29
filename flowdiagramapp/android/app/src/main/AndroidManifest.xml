@@ -12,10 +12,6 @@
     <!-- Permisos para Android 13+ (API 33+) - Permisos granulares para medios -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     
-    <!-- Permiso para Android 11+ para acceder a almacenamiento externo (opcional) -->
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" 
-        android:minSdkVersion="30" />
-    
     <application
         android:label="FlowCode"
         android:name="${applicationName}"

@@ -270,10 +270,7 @@ class AuthService {
         },
       );
 
-      await _firestore
-          .collection('users')
-          .doc(user.uid)
-          .set(userModel.toMap());
+      await _firestore.collection('users').doc(user.uid).set(userModel.toMap());
 
       _currentUser = userModel;
       await _saveUserToCache(userModel);
@@ -416,7 +413,8 @@ class AuthService {
   Future<void> updateDisplayName(String newName) async {
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
-      throw Exception('Se requiere conexión a internet para actualizar tu nombre.');
+      throw Exception(
+          'Se requiere conexión a internet para actualizar tu nombre.');
     }
 
     final authUser = _auth.currentUser;
@@ -428,7 +426,7 @@ class AuthService {
     try {
       await authUser.updateDisplayName(newName);
       await authUser.reload();
-      
+
       // Actualizar en Firestore
       await _firestore.collection('users').doc(authUser.uid).update({
         'displayName': newName,

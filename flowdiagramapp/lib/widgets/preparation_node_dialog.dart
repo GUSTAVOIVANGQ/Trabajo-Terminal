@@ -334,7 +334,7 @@ class _OptionCard extends StatelessWidget {
     final borderColor = selected
         ? Theme.of(context).colorScheme.primary
         : Theme.of(context).colorScheme.outline;
-        
+
     final contentColor = selected
         ? Theme.of(context).colorScheme.onPrimaryContainer
         : Theme.of(context).colorScheme.onSurfaceVariant;
@@ -357,11 +357,14 @@ class _OptionCard extends StatelessWidget {
             const SizedBox(height: 6),
             Text(label,
                 style: TextStyle(
-                    fontWeight: FontWeight.bold, color: contentColor, fontSize: 13)),
+                    fontWeight: FontWeight.bold,
+                    color: contentColor,
+                    fontSize: 13)),
             const SizedBox(height: 4),
             Text(description,
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: contentColor.withOpacity(0.8))),
+                style: TextStyle(
+                    fontSize: 11, color: contentColor.withOpacity(0.8))),
           ],
         ),
       ),

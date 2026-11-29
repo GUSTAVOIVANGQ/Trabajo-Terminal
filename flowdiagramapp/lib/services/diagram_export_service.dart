@@ -291,8 +291,7 @@ class DiagramExportService {
 
       const JsonEncoder encoder = JsonEncoder.withIndent('  ');
       final String jsonString = encoder.convert(projectJson);
-      final Uint8List jsonBytes =
-          Uint8List.fromList(utf8.encode(jsonString));
+      final Uint8List jsonBytes = Uint8List.fromList(utf8.encode(jsonString));
 
       final String timestamp =
           DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
@@ -308,24 +307,26 @@ class DiagramExportService {
   /// Importa un proyecto desde un archivo .json exportado por FlowCode.
   /// Devuelve un registro con la lista de nodos y conexiones deserializados.
   /// Lanza [Exception] si el archivo no es un proyecto válido de FlowCode.
-  static ({List<DiagramNode> nodes, List<Connection> connections, String name, String description})
-      importProjectFromJSON(String jsonString) {
+  static ({
+    List<DiagramNode> nodes,
+    List<Connection> connections,
+    String name,
+    String description
+  }) importProjectFromJSON(String jsonString) {
     try {
       final Map<String, dynamic> data =
           jsonDecode(jsonString) as Map<String, dynamic>;
 
       // Validar que sea un archivo FlowCode
       if (data['flowcode_version'] == null && data['nodes'] == null) {
-        throw Exception(
-            'El archivo no es un proyecto válido de FlowCode.');
+        throw Exception('El archivo no es un proyecto válido de FlowCode.');
       }
 
       final String name = (data['name'] as String?) ?? 'Proyecto importado';
       final String description = (data['description'] as String?) ?? '';
 
       // Deserializar nodos
-      final List<dynamic> nodesData =
-          (data['nodes'] as List<dynamic>?) ?? [];
+      final List<dynamic> nodesData = (data['nodes'] as List<dynamic>?) ?? [];
       final List<DiagramNode> nodes = nodesData.map((nodeData) {
         final map = nodeData as Map<String, dynamic>;
         return DiagramNode(
@@ -350,8 +351,8 @@ class DiagramExportService {
         final map = connData as Map<String, dynamic>;
         final sourceNode = nodes.firstWhere(
           (n) => n.id == map['source_id'],
-          orElse: () => throw Exception(
-              'Nodo fuente no encontrado: ${map["source_id"]}'),
+          orElse: () =>
+              throw Exception('Nodo fuente no encontrado: ${map["source_id"]}'),
         );
         final targetNode = nodes.firstWhere(
           (n) => n.id == map['target_id'],
@@ -371,7 +372,12 @@ class DiagramExportService {
         );
       }).toList();
 
-      return (nodes: nodes, connections: connections, name: name, description: description);
+      return (
+        nodes: nodes,
+        connections: connections,
+        name: name,
+        description: description
+      );
     } catch (e) {
       throw Exception('Error al importar proyecto: $e');
     }
@@ -552,7 +558,7 @@ class DiagramExportService {
       final result = await Permission.photos.request();
       // Intentamos pedir también el de almacenamiento general por si acaso para Downloads
       await Permission.storage.request();
-      
+
       return result.isGranted || result.isLimited || result.isDenied;
     }
     // Android 10-12 (API 29-32):
@@ -560,7 +566,7 @@ class DiagramExportService {
       final status = await Permission.storage.status;
       if (status.isGranted) return true;
       await Permission.storage.request();
-      return true; 
+      return true;
     }
     // Android 9 y anteriores (API < 29): Permisos legacy
     else {

@@ -84,3 +84,11 @@ target_link_libraries(flowcode_runner
     m          # libm — needed by cstdlib/math.c
     # NOTE: sem_init/sem_timedwait/sem_post are in libc on Android (no -lrt)
 )
+
+# ── Compatibilidad con páginas de memoria de 16 KB (Android 15+) ──────────
+# Sin esta opción el NDK enlaza la biblioteca con segmentos LOAD alineados a
+# 4 KB y Android muestra el aviso "This app isn't 16 KB compatible".
+# Alinear a 16 KB también funciona en dispositivos con páginas de 4 KB.
+target_link_options(flowcode_runner PRIVATE
+    "-Wl,-z,max-page-size=16384"
+)

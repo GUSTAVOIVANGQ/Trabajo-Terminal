@@ -1,6 +1,8 @@
 /// Test para validar la generación de código de los conceptos de programación
 /// Fase 1: Nodos simples (scanf, printf, declareInt, assignment, function, struct, pointer)
 
+import 'dart:ui';
+
 import '../lib/models/diagram_node.dart';
 import '../lib/models/code_generator.dart';
 

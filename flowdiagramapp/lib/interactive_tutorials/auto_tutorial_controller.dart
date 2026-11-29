@@ -190,11 +190,6 @@ class AutoTutorialController extends ChangeNotifier {
     );
   }
 
-  Offset _centerOfScreen(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return Offset(size.width / 2, size.height / 2);
-  }
-
   /// Called when user taps on the target or overlay.
   /// Cancels any pending auto-advance and manually advances.
   void _onUserInteraction() {
@@ -389,18 +384,14 @@ class _StepTooltip extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    final bgColor = isDark
-        ? const Color(0xFF1E293B)
-        : Colors.white;
+    final bgColor = isDark ? const Color(0xFF1E293B) : Colors.white;
     final borderColor = theme.colorScheme.primary.withOpacity(0.6);
     final shadowColor = theme.colorScheme.primary.withOpacity(0.25);
     final titleColor = isDark ? Colors.white : const Color(0xFF1F2937);
-    final descColor = isDark
-        ? Colors.white.withOpacity(0.75)
-        : const Color(0xFF4B5563);
-    final stepCountColor = isDark
-        ? Colors.white.withOpacity(0.45)
-        : const Color(0xFF9CA3AF);
+    final descColor =
+        isDark ? Colors.white.withOpacity(0.75) : const Color(0xFF4B5563);
+    final stepCountColor =
+        isDark ? Colors.white.withOpacity(0.45) : const Color(0xFF9CA3AF);
     final accentColor = theme.colorScheme.primary;
 
     final progressFraction =
@@ -571,15 +562,13 @@ class AutoTutorialControlBar extends StatelessWidget {
         final borderColor = theme.colorScheme.primary.withOpacity(0.4);
         final textColor = isDark ? Colors.white70 : const Color(0xFF6B7280);
         final iconColor = isDark ? Colors.white : const Color(0xFF374151);
-        final closeColor = isDark
-            ? Colors.white.withOpacity(0.6)
-            : const Color(0xFF9CA3AF);
+        final closeColor =
+            isDark ? Colors.white.withOpacity(0.6) : const Color(0xFF9CA3AF);
 
         return SafeArea(
           child: Container(
             margin: const EdgeInsets.only(bottom: 12),
-            padding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(40),
@@ -604,8 +593,7 @@ class AutoTutorialControlBar extends StatelessWidget {
                 ),
                 const SizedBox(width: 12),
                 GestureDetector(
-                  onTap:
-                      state.isPaused ? controller.resume : controller.pause,
+                  onTap: state.isPaused ? controller.resume : controller.pause,
                   child: Icon(
                     state.isPaused
                         ? Icons.play_arrow_rounded

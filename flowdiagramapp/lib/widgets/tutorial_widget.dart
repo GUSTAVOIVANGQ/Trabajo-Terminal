@@ -140,8 +140,6 @@ class _TutorialWidgetState extends State<TutorialWidget>
   }
 
   Widget _buildContent() {
-    final step = widget.tutorial.steps[_currentStepIndex];
-
     return Container(
       constraints: const BoxConstraints(maxHeight: 700),
       child: Column(

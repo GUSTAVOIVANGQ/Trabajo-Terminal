@@ -58,7 +58,8 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
         _hasInternet = result != ConnectivityResult.none;
       });
     }
-    _connectivitySubscription = Connectivity().onConnectivityChanged.listen((result) {
+    _connectivitySubscription =
+        Connectivity().onConnectivityChanged.listen((result) {
       if (mounted) {
         setState(() {
           _hasInternet = result != ConnectivityResult.none;
@@ -270,13 +271,12 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
       return _buildCompileErrorState(isDark);
     }
 
-    final bool isDisconnected = !_hasInternet || 
-        (_loadError != null && (
-          _loadError!.toUpperCase().contains('INTERNET_DISCONNECTED') ||
-          _loadError!.toUpperCase().contains('NAME_NOT_RESOLVED') ||
-          _loadError!.toUpperCase().contains('ADDRESS_UNREACHABLE') ||
-          _loadError!.toUpperCase().contains('CONNECTION_REFUSED')
-        ));
+    final bool isDisconnected = !_hasInternet ||
+        (_loadError != null &&
+            (_loadError!.toUpperCase().contains('INTERNET_DISCONNECTED') ||
+                _loadError!.toUpperCase().contains('NAME_NOT_RESOLVED') ||
+                _loadError!.toUpperCase().contains('ADDRESS_UNREACHABLE') ||
+                _loadError!.toUpperCase().contains('CONNECTION_REFUSED')));
 
     return Stack(
       children: [
@@ -289,9 +289,9 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
           },
         ),
         if (_isLoading && !isDisconnected) _buildLoadingOverlay(isDark),
-        if (isDisconnected) 
+        if (isDisconnected)
           _buildNoInternetOverlay(isDark)
-        else if (_loadError != null) 
+        else if (_loadError != null)
           _buildErrorOverlay(isDark),
       ],
     );
@@ -367,12 +367,11 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   size: 72,
                   color: Colors.redAccent,
                 ),
-              ).animate()
-               .scale(duration: 500.ms, curve: Curves.easeOutBack)
-               .fadeIn(duration: 500.ms),
-              
+              )
+                  .animate()
+                  .scale(duration: 500.ms, curve: Curves.easeOutBack)
+                  .fadeIn(duration: 500.ms),
               const SizedBox(height: 32),
-              
               Text(
                 '¡Vaya! Sin conexión',
                 style: TextStyle(
@@ -381,12 +380,15 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   color: textColor,
                   letterSpacing: -0.5,
                 ),
-              ).animate(delay: 100.ms)
-               .slideY(begin: 0.3, end: 0, duration: 400.ms, curve: Curves.easeOutQuart)
-               .fadeIn(duration: 400.ms),
-               
+              )
+                  .animate(delay: 100.ms)
+                  .slideY(
+                      begin: 0.3,
+                      end: 0,
+                      duration: 400.ms,
+                      curve: Curves.easeOutQuart)
+                  .fadeIn(duration: 400.ms),
               const SizedBox(height: 16),
-              
               Text(
                 'Parece que perdiste la conexión a internet.\nConéctate para ejecutar tu código en OnlineGDB.',
                 textAlign: TextAlign.center,
@@ -395,12 +397,15 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   color: subtitleColor,
                   height: 1.5,
                 ),
-              ).animate(delay: 200.ms)
-               .slideY(begin: 0.3, end: 0, duration: 400.ms, curve: Curves.easeOutQuart)
-               .fadeIn(duration: 400.ms),
-               
+              )
+                  .animate(delay: 200.ms)
+                  .slideY(
+                      begin: 0.3,
+                      end: 0,
+                      duration: 400.ms,
+                      curve: Curves.easeOutQuart)
+                  .fadeIn(duration: 400.ms),
               const SizedBox(height: 40),
-              
               FilledButton.icon(
                 onPressed: () {
                   setState(() {
@@ -413,18 +418,25 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.blueAccent,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Reintentar conexión', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              ).animate(delay: 300.ms)
-               .slideY(begin: 0.3, end: 0, duration: 400.ms, curve: Curves.easeOutQuart)
-               .fadeIn(duration: 400.ms),
-              
+                label: const Text('Reintentar conexión',
+                    style:
+                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+              )
+                  .animate(delay: 300.ms)
+                  .slideY(
+                      begin: 0.3,
+                      end: 0,
+                      duration: 400.ms,
+                      curve: Curves.easeOutQuart)
+                  .fadeIn(duration: 400.ms),
               if (widget.cCode.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 OutlinedButton.icon(
@@ -441,17 +453,26 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   },
                   style: OutlinedButton.styleFrom(
                     foregroundColor: textColor,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24, vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
-                    side: BorderSide(color: isDark ? Colors.grey[700]! : Colors.grey[300]!, width: 2),
+                    side: BorderSide(
+                        color: isDark ? Colors.grey[700]! : Colors.grey[300]!,
+                        width: 2),
                   ),
                   icon: const Icon(Icons.copy_rounded, size: 20),
-                  label: const Text('Copiar código C en su lugar', style: TextStyle(fontWeight: FontWeight.w600)),
-                ).animate(delay: 400.ms)
-                 .slideY(begin: 0.3, end: 0, duration: 400.ms, curve: Curves.easeOutQuart)
-                 .fadeIn(duration: 400.ms),
+                  label: const Text('Copiar código C en su lugar',
+                      style: TextStyle(fontWeight: FontWeight.w600)),
+                )
+                    .animate(delay: 400.ms)
+                    .slideY(
+                        begin: 0.3,
+                        end: 0,
+                        duration: 400.ms,
+                        curve: Curves.easeOutQuart)
+                    .fadeIn(duration: 400.ms),
               ]
             ],
           ),
@@ -536,7 +557,8 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
               FilledButton.icon(
                 onPressed: () =>
                     Clipboard.setData(ClipboardData(text: widget.cCode)),
-                style: FilledButton.styleFrom(backgroundColor: Colors.grey[800]),
+                style:
+                    FilledButton.styleFrom(backgroundColor: Colors.grey[800]),
                 icon: const Icon(Icons.copy_rounded, size: 16),
                 label: const Text('Copiar código C'),
               ),
