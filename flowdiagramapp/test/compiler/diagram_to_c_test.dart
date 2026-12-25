@@ -270,6 +270,84 @@ void main() {
           greaterThan(code.indexOf('printf("%d\\n", n);')));
     });
 
+    group('con firma elegida', () {
+      _Diagram program(String signature, String body, String call) => _Diagram({
+            't0': 'Inicio', 'p0': 'int a = 7, b = 2', 'p1': call,
+            't1': 'Fin', //
+            'ta': signature, 'da': body, 'tb': 'Fin F',
+          }, 't0>p0 p0>p1 p1>t1 ta>da da>tb');
+
+      String errors(_Diagram diagram) {
+        final result = diagram.compile();
+        expect(result.success, isFalse);
+        return result.errors.all.map((e) => e.message).join('\n');
+      }
+
+      test('el tipo elegido manda sobre el deducido', () {
+        final code = program('Inicio float F(int x, int y)', 'Retornar x / y',
+                'float r = F(a, b)')
+            .code();
+        expect(code, contains('float F(int x, int y) {\nreturn x / y;\n}'));
+        expect(code, contains('r = F(a, b);'));
+      });
+
+      test('funciones en minúsculas, sin parámetros y en inglés', () {
+        final code =
+            program('Start double f()', 'Return 2.5', 'float r = f()').code();
+        expect(code, contains('double f() {'));
+      });
+
+      test('una palabra que no es un tipo no crea una función', () {
+        final diagram = _Diagram({
+          't0': 'Inicio del F(x)', 'p': 'int x = 1', 't1': 'Fin', //
+        }, 't0>p p>t1');
+        expect(diagram.code(), isNot(contains('F(')));
+      });
+
+      test('avisa si falta el retorno o sobra', () {
+        expect(errors(program('Inicio int F(int x)', 'Mostrar x', 'F(a)')),
+            contains('debe devolver un valor'));
+        expect(errors(program('Inicio void F(int x)', 'Retornar x', 'F(a)')),
+            contains('no devuelve nada, pero'));
+      });
+
+      test('avisa si la llamada no coincide con la función', () {
+        expect(
+            errors(program(
+                'Inicio int F(int x, int y)', 'Retornar x', 'a = F(b)')),
+            contains('recibe 2 datos, pero "a = F(b)" le envía 1 dato'));
+        expect(errors(program('Inicio void F(int x)', 'Mostrar x', 'a = F(b)')),
+            contains('no se puede usar su resultado'));
+      });
+
+      test('cuenta bien los datos de llamadas anidadas y textos', () {
+        final code = program('Inicio int F(int x, int y)', 'Retornar x + y',
+                'a = F(F(a, b), (a + b) * 2)')
+            .code();
+        expect(code, contains('a = F(F(a, b), (a + b) * 2);'));
+        final text = _Diagram({
+          't0': 'Inicio', 'd': 'Mostrar "F(1, 2, 3)"', 't1': 'Fin', //
+          'ta': 'Inicio int F(int x)', 'da': 'Retornar x', 'tb': 'Fin F',
+        }, 't0>d d>t1 ta>da da>tb');
+        expect(text.code(), contains('printf("F(1, 2, 3)\\n");'));
+      });
+
+      test('un texto leído dentro de la función se puede devolver', () {
+        final code = _Diagram(
+            {
+              't0': 'Inicio', 'd0': 'Mostrar F()', 't1': 'Fin', //
+              'ta': 'Inicio string F()', 'da': 'Leer s', 'db': 'Retornar s',
+              'tb': 'Fin F',
+            },
+            't0>d0 d0>t1 ta>da da>db db>tb',
+            metadata: {
+              'da': {'inputType': 'string'},
+            }).code();
+        expect(code, contains('char* F() {\nstatic char s[100];'));
+        expect(code, contains('printf("%s\\n", F());'));
+      });
+    });
+
     test('"Inicio definir datos" sigue siendo el programa principal', () {
       final code = _Diagram({
         't0': 'Inicio definir datos', 'p': 'int x = 1', 't1': 'Fin', //

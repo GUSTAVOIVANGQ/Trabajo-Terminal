@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Tarjeta para elegir una de dos opciones en los diálogos de nodos
+/// Tarjeta para elegir una de varias opciones en los diálogos de nodos
 class OptionCard extends StatelessWidget {
   final String label;
   final String description;

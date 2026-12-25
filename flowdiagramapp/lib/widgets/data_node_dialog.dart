@@ -15,11 +15,12 @@ class DataNodeDialog extends StatefulWidget {
 }
 
 class _DataNodeDialogState extends State<DataNodeDialog> {
-  bool _isInput = true;
+  DataVerb _action = DataVerb.read;
   String _selectedDataType = 'auto';
   late TextEditingController _inputController;
   late TextEditingController _messageController;
   late TextEditingController _variablesController;
+  late TextEditingController _returnController;
 
   @override
   void initState() {
@@ -32,11 +33,14 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
     _inputController = TextEditingController();
     _messageController = TextEditingController();
     _variablesController = TextEditingController();
+    _returnController = TextEditingController();
     _selectedDataType = widget.node.metadata['inputType'] as String? ?? 'auto';
 
     final cleaned = FlowKeywords.withoutDataVerb(text);
-    if (FlowKeywords.dataVerb(text) == DataVerb.write) {
-      _isInput = false;
+    _action = FlowKeywords.dataVerb(text) ?? DataVerb.read;
+    if (_action == DataVerb.returns) {
+      _returnController.text = cleaned.replaceFirst(RegExp(r'\s*;$'), '');
+    } else if (_action == DataVerb.write) {
       final stringMatch =
           RegExp(r'^"([^"]*)"(?:,\s*(.*))?$').firstMatch(cleaned);
       if (stringMatch != null) {
@@ -48,7 +52,6 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
         _variablesController.text = cleaned;
       }
     } else {
-      _isInput = true;
       _inputController.text = cleaned;
     }
   }
@@ -58,12 +61,16 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
     _inputController.dispose();
     _messageController.dispose();
     _variablesController.dispose();
+    _returnController.dispose();
     super.dispose();
   }
 
   String _generateText() {
     final words = DiagramLanguageService().words;
-    if (_isInput) {
+    if (_action == DataVerb.returns) {
+      final value = _returnController.text.trim();
+      return value.isEmpty ? '' : '${words.returnLabel} $value';
+    } else if (_action == DataVerb.read) {
       final content = _inputController.text.trim();
       if (content.isEmpty) return '';
       return '${words.readLabel} $content';
@@ -83,6 +90,24 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
     }
   }
 
+  static const Map<DataVerb, IconData> _icons = {
+    DataVerb.read: Icons.input,
+    DataVerb.write: Icons.output,
+    DataVerb.returns: Icons.keyboard_return,
+  };
+
+  Widget _buildAction(DataVerb action, String label, String description) {
+    return Expanded(
+      child: OptionCard(
+        label: label,
+        description: description,
+        icon: _icons[action]!,
+        selected: _action == action,
+        onTap: () => setState(() => _action = action),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final preview = _generateText();
@@ -91,7 +116,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
       title: Row(
         children: [
           Icon(
-            _isInput ? Icons.input : Icons.output,
+            _icons[_action],
             color: Theme.of(context).colorScheme.primary,
           ),
           const SizedBox(width: 8),
@@ -105,37 +130,43 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Selector Entrada / Salida
+              // Selector Entrada / Salida / Retorno
               const Text('Tipo de operación',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: OptionCard(
-                      label: 'Entrada',
-                      description: 'El usuario ingresa un dato',
-                      icon: Icons.input,
-                      selected: _isInput,
-                      onTap: () => setState(() => _isInput = true),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: OptionCard(
-                      label: 'Salida',
-                      description: 'El programa muestra un dato',
-                      icon: Icons.output,
-                      selected: !_isInput,
-                      onTap: () => setState(() => _isInput = false),
-                    ),
-                  ),
-                ],
+              // Las tres tarjetas toman la altura de la más alta.
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildAction(DataVerb.read, 'Entrada', 'Pide un dato'),
+                    const SizedBox(width: 8),
+                    _buildAction(DataVerb.write, 'Salida', 'Muestra un dato'),
+                    const SizedBox(width: 8),
+                    _buildAction(
+                        DataVerb.returns, 'Retorno', 'Devuelve un dato'),
+                  ],
+                ),
               ),
               const SizedBox(height: 20),
 
               // Campo de dato/variable
-              if (_isInput) ...[
+              if (_action == DataVerb.returns) ...[
+                const Text(
+                  'Valor que devuelve la función',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                ),
+                const SizedBox(height: 8),
+                TextField(
+                  controller: _returnController,
+                  decoration: const InputDecoration(
+                    hintText: 'Ej: resultado, a + b',
+                    border: OutlineInputBorder(),
+                  ),
+                  autocorrect: false,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ] else if (_action == DataVerb.read) ...[
                 const Text(
                   'Variable donde se guarda',
                   style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
@@ -259,7 +290,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
           onPressed: preview.isEmpty
               ? null
               : () {
-                  if (_isInput) {
+                  if (_action == DataVerb.read) {
                     if (_selectedDataType == 'auto') {
                       widget.node.metadata.remove('inputType');
                     } else {

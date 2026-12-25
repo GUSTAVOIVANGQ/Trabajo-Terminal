@@ -15,6 +15,7 @@ import 'source_text.dart';
 
 part 'code_generation/codegen_options.dart';
 part 'code_generation/flow_analysis.dart';
+part 'code_generation/function_checks.dart';
 part 'code_generation/node_code.dart';
 part 'code_generation/control_flow_code.dart';
 part 'code_generation/loop_code.dart';
@@ -81,9 +82,15 @@ class AdvancedCodeGenerator {
     _emittedNodes = 0;
     _graph = _FlowGraph(connections);
 
-    _checkRepeatedFunctions(units);
     final scopes = _createScopes(units);
     final functions = scopes.skip(1).toList();
+    _checkFunctions(functions);
+    final functionsByName = {
+      for (final scope in functions) scope.flow.functionName!: scope,
+    };
+    for (final scope in scopes) {
+      _checkCalls(scope, functionsByName);
+    }
     final body = StringBuffer();
 
     // Con varias funciones, una puede llamar a otra definida más abajo.
@@ -120,28 +127,18 @@ class AdvancedCodeGenerator {
     );
   }
 
-  void _checkRepeatedFunctions(List<FlowUnit> units) {
-    final names = <String>{};
-    for (final flow in units.skip(1).map((unit) => unit.flow)) {
-      if (names.add(flow.functionName!)) continue;
-      _reportError(
-        flow.start!,
-        'Hay dos funciones llamadas "${flow.functionName}". '
-        'Cambia el nombre de una.',
-      );
-    }
-  }
-
-  /// Tipo que devuelve cada función de [functions], según sus "return".
+  /// Tipo que devuelve cada función de [functions]: el elegido por el usuario
+  /// o, si no eligió, el que se deduce de sus "return".
   static Map<String, DataType> inferReturnTypes(List<FlowUnit> functions) {
     final returnTypes = <String, DataType>{
-      for (final unit in functions) unit.flow.functionName!: DataType.integer,
+      for (final unit in functions)
+        unit.flow.functionName!: unit.flow.returnType ?? DataType.integer,
     };
     // El tipo de una función puede depender del de otra: con tantas pasadas
     // como funciones, el dato llega a todas.
     for (var pass = 0; pass < functions.length; pass++) {
       for (final unit in functions) {
-        returnTypes[unit.flow.functionName!] =
+        returnTypes[unit.flow.functionName!] = unit.flow.returnType ??
             _returnTypeOf(unit.flow, _typesOf(unit, returnTypes));
       }
     }
@@ -208,18 +205,23 @@ class AdvancedCodeGenerator {
 
   /// Tipo que devuelve una función según sus nodos "return".
   static DataType _returnTypeOf(ProgramFlow flow, ExpressionTypes types) {
-    for (final node in flow.nodes) {
-      if (node.type != NodeType.data && node.type != NodeType.process) {
-        continue;
-      }
-      for (final statement in splitStatements(node.text)) {
-        if (FlowKeywords.dataVerb(statement) != DataVerb.returns) continue;
-        final value = FlowKeywords.withoutDataVerb(statement);
-        if (value.isNotEmpty) return types.typeOf(value);
-      }
-    }
-    return DataType.void_;
+    final returned = _returnedValues(flow);
+    return returned.isEmpty
+        ? DataType.void_
+        : types.typeOf(returned.first.value);
   }
+
+  /// Valores que devuelve una función y el nodo donde lo hace.
+  static List<MapEntry<DiagramNode, String>> _returnedValues(
+          ProgramFlow flow) =>
+      [
+        for (final node in flow.nodes)
+          if (node.type == NodeType.data || node.type == NodeType.process)
+            for (final statement in splitStatements(node.text))
+              if (FlowKeywords.dataVerb(statement) == DataVerb.returns &&
+                  FlowKeywords.withoutDataVerb(statement).isNotEmpty)
+                MapEntry(node, FlowKeywords.withoutDataVerb(statement)),
+      ];
 
   String _signature(_FunctionScope scope) {
     if (scope.flow.isMain) return 'int main()';
@@ -285,7 +287,10 @@ class AdvancedCodeGenerator {
           .split('\n')
           .where((line) => line.trim().isNotEmpty),
       for (final pointer in pointers.values) '${pointer.declaration};',
-      for (final name in scope.textBuffers) 'char $name[$textBufferSize];',
+      // "static": un texto que se devuelve debe seguir existiendo al salir.
+      for (final name in scope.textBuffers)
+        '${scope.returnType == DataType.string ? 'static ' : ''}'
+            'char $name[$textBufferSize];',
     ];
   }
 

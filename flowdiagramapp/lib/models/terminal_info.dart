@@ -1,3 +1,4 @@
+import '../compiler/symbol_table.dart';
 import 'diagram_node.dart';
 import 'flow_keywords.dart';
 
@@ -18,14 +19,20 @@ class TerminalInfo {
   /// Parámetros tal como se escribieron, sin paréntesis.
   final String parameters;
 
+  /// Tipo de retorno tal como se escribió ("Inicio float Suma(x)"), o vacío
+  /// si se deduce de lo que devuelve la función.
+  final String returnTypeName;
+
   const TerminalInfo({
     required this.role,
     this.functionName,
     this.parameters = '',
+    this.returnTypeName = '',
   });
 
   bool get isStart => role == TerminalRole.start;
   bool get isEnd => role == TerminalRole.end;
+  DataType? get returnType => dataTypeFromName(returnTypeName);
   bool get isFunction => functionName != null;
   bool get isMainStart => isStart && !isFunction;
   bool get isMainEnd => isEnd && !isFunction;
@@ -44,6 +51,7 @@ class TerminalInfo {
           role: role,
           functionName: parsed.functionName,
           parameters: parsed.parameters,
+          returnTypeName: parsed.returnTypeName,
         );
       }
     }
@@ -56,7 +64,7 @@ class TerminalInfo {
       dotAll: true);
 
   static final RegExp _function =
-      RegExp(r'^([A-Za-z_]\w*)\s*(\(([^)]*)\))?\s*$');
+      RegExp(r'^(?:([A-Za-z]+)\s+)?([A-Za-z_]\w*)\s*(\(([^)]*)\))?\s*$');
 
   /// Interpreta el texto de un nodo terminal.
   factory TerminalInfo.parse(String text) {
@@ -70,17 +78,21 @@ class TerminalInfo {
       final role = _roleOf(word);
       if (role != TerminalRole.unknown) {
         final function = _function.firstMatch(first.group(2)!);
-        final name = function?.group(1);
-        final hasParentheses = function?.group(2) != null;
+        final typeName = function?.group(1) ?? '';
+        final name = function?.group(2);
+        final hasParentheses = function?.group(3) != null;
         // Sin paréntesis solo es función si empieza con mayúscula, para no
         // confundir "Inicio suma" con una función llamada "suma".
         final isFunction = name != null &&
             !FlowKeywords.mainProgramWords.contains(FlowKeywords.fold(name)) &&
-            (hasParentheses || RegExp(r'^[A-Z]').hasMatch(name));
+            (typeName.isEmpty
+                ? hasParentheses || RegExp(r'^[A-Z]').hasMatch(name)
+                : hasParentheses && dataTypeFromName(typeName) != null);
         return TerminalInfo(
           role: role,
           functionName: isFunction ? name : null,
-          parameters: isFunction ? (function!.group(3) ?? '').trim() : '',
+          parameters: isFunction ? (function!.group(4) ?? '').trim() : '',
+          returnTypeName: isFunction ? typeName : '',
         );
       }
     }
@@ -111,7 +123,7 @@ class TerminalInfo {
   }
 
   /// Texto con el que se escribe un nodo terminal. [function] es la firma
-  /// opcional de la función, por ejemplo "Suma(x, y)".
+  /// opcional de la función, por ejemplo "float Suma(int x)".
   static String textFor(
     TerminalRole role, {
     String function = '',

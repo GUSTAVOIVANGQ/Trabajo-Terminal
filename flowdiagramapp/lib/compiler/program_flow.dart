@@ -9,39 +9,16 @@ import '../models/terminal_info.dart';
 import 'symbol_table.dart';
 import 'source_text.dart';
 
-/// Tipo de dato a partir de su nombre en C o en español, o null.
-DataType? dataTypeFromName(String name) {
-  switch (name.toLowerCase()) {
-    case 'int':
-    case 'entero':
-      return DataType.integer;
-    case 'float':
-    case 'real':
-      return DataType.float;
-    case 'double':
-      return DataType.double_;
-    case 'char':
-    case 'caracter':
-      return DataType.char;
-    case 'bool':
-    case 'booleano':
-      return DataType.boolean;
-    case 'string':
-    case 'cadena':
-      return DataType.string;
-    case 'void':
-      return DataType.void_;
-    default:
-      return null;
-  }
-}
-
 /// Parámetro de una función definida en el diagrama.
 class FlowParameter {
   final String name;
   final DataType type;
   final bool isPointer;
   final bool isArray;
+
+  /// Lo que se escribió antes y después del nombre: "int *" y "[]".
+  final String prefix;
+  final String suffix;
 
   /// Declaración en C, por ejemplo "int *x".
   final String declaration;
@@ -52,6 +29,8 @@ class FlowParameter {
     required this.declaration,
     this.isPointer = false,
     this.isArray = false,
+    this.prefix = '',
+    this.suffix = '',
   });
 
   /// Interpreta "x, float y, int *z, int datos[]". Sin tipo se asume int.
@@ -78,6 +57,8 @@ class FlowParameter {
         type: type,
         isPointer: stars.isNotEmpty,
         isArray: match.group(3)!.isNotEmpty,
+        prefix: prefix,
+        suffix: match.group(3)!,
         declaration: '$cType $stars${match.group(2)}${match.group(3)}',
       ));
     }
@@ -92,6 +73,9 @@ class ProgramFlow {
   /// Nombre de la función, o null en el programa principal.
   final String? functionName;
   final List<FlowParameter> parameters;
+
+  /// Tipo de retorno elegido, o null si se deduce de sus "return".
+  final DataType? returnType;
   final List<DiagramNode> nodes;
 
   const ProgramFlow({
@@ -99,6 +83,7 @@ class ProgramFlow {
     required this.nodes,
     this.functionName,
     this.parameters = const [],
+    this.returnType,
   });
 
   bool get isMain => functionName == null;
@@ -142,6 +127,7 @@ class ProgramFlow {
         start: node,
         functionName: info.functionName,
         parameters: FlowParameter.parseAll(info.parameters),
+        returnType: info.returnType,
         nodes: nodes.where((n) => ids.contains(n.id)).toList(),
       ));
     }

@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import '../compiler/program_flow.dart';
-import '../compiler/source_text.dart';
+import '../compiler/symbol_table.dart';
 import '../models/diagram_node.dart';
 import '../models/flow_keywords.dart';
 import '../models/node_dialog_result.dart';
 import '../models/terminal_info.dart';
 import '../services/diagram_language_service.dart';
+import 'function_parameters_editor.dart';
 import 'option_card.dart';
 
 /// Diálogo de los nodos Inicio y Fin: se elige la opción, sin escribir nada.
 ///
 /// En "Ajustes avanzados" el nodo puede pertenecer a una función en lugar de
-/// al programa principal.
+/// al programa principal, y ahí se define qué recibe y qué devuelve.
 class TerminalNodeDialog extends StatefulWidget {
   final DiagramNode node;
 
@@ -29,21 +30,23 @@ class TerminalNodeDialog extends StatefulWidget {
 }
 
 class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
-  static final RegExp _signature =
-      RegExp(r'^([A-Za-z_]\w*)\s*(?:\(([^()]*)\))?$');
-
-  /// Nombres que el C generado ya usa para otra cosa.
-  static const Set<String> _reservedNames = {
-    'auto', 'break', 'case', 'char', 'const', 'continue', 'default', 'do', //
-    'double', 'else', 'enum', 'extern', 'float', 'for', 'goto', 'if', 'int',
-    'long', 'register', 'return', 'short', 'signed', 'sizeof', 'static',
-    'struct', 'switch', 'typedef', 'union', 'unsigned', 'void', 'volatile',
-    'while', 'bool', 'true', 'false', 'printf', 'scanf',
+  /// Tipos de retorno. El primero deja que se deduzca del nodo de retorno.
+  static const Map<String, String> _returnTypes = {
+    '': 'Automático',
+    'void': 'Nada (void)',
+    'int': 'Entero (int)',
+    'float': 'Decimal (float)',
+    'double': 'Decimal largo (double)',
+    'char': 'Carácter (char)',
+    'string': 'Texto (string)',
+    'bool': 'Lógico (bool)',
   };
 
   late TerminalRole _role;
   final FlowLanguage _language = DiagramLanguageService().language;
   late final TextEditingController _functionController;
+  late final List<ParameterDraft> _parameters;
+  late String _returnType;
 
   @override
   void initState() {
@@ -53,43 +56,60 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
     _role = isNew || info.role == TerminalRole.unknown
         ? widget.newTerminalRole
         : info.role;
-    _functionController = TextEditingController(
-      text: !info.isFunction
-          ? ''
-          : info.parameters.isEmpty
-              ? info.functionName
-              : '${info.functionName}(${info.parameters})',
+    _functionController = TextEditingController(text: info.functionName);
+    _parameters =
+        FlowParameter.parseAll(info.parameters).map(ParameterDraft.of).toList();
+    // "entero" se muestra como "int", que es su opción en la lista.
+    _returnType = _returnTypes.keys.firstWhere(
+      (name) => name.isNotEmpty && dataTypeFromName(name) == info.returnType,
+      orElse: () => '',
     );
   }
 
   @override
   void dispose() {
     _functionController.dispose();
+    for (final parameter in _parameters) {
+      parameter.dispose();
+    }
     super.dispose();
   }
 
+  String get _function => _functionController.text.trim();
+
   String? get _functionError {
-    final text = _functionController.text.trim();
-    if (text.isEmpty) return null;
-    final match = _signature.firstMatch(text);
-    if (match == null) return 'Escríbela así: Suma(x, y)';
-    final name = match.group(1)!;
-    if (_reservedNames.contains(name) ||
-        FlowKeywords.mainProgramWords.contains(FlowKeywords.fold(name))) {
-      return 'Usa otro nombre: "$name" está reservado';
+    if (_function.isEmpty) return null;
+    if (_function.contains('(')) {
+      return 'Escribe solo el nombre; los parámetros van abajo';
     }
-    final parameters = match.group(2) ?? '';
-    if (FlowParameter.parseAll(parameters).length !=
-        splitTopLevel(parameters, ',').length) {
-      return 'Revisa los parámetros, por ejemplo: int x, float y';
-    }
-    return null;
+    return cNameError(_function);
   }
 
+  /// El fin de una función solo lleva su nombre.
+  bool get _definesFunction =>
+      _function.isNotEmpty && _role == TerminalRole.start;
+
+  bool get _isValid =>
+      _functionError == null &&
+      (!_definesFunction ||
+          _parameters.every((parameter) =>
+              FunctionParametersEditor.nameError(parameter, _parameters) ==
+              null));
+
   String get _text {
-    var function = _functionController.text.trim();
-    if (function.isNotEmpty && _role == TerminalRole.end) {
-      function = _signature.firstMatch(function)?.group(1) ?? function;
+    var function = _function;
+    if (_definesFunction) {
+      final named = _parameters.where((p) => !p.isEmpty).toList();
+      // "float x, y" haría creer que "y" también es decimal, y es entero.
+      final showTypes = named.any((p) => p.prefix.isNotEmpty);
+      final parameters = [
+        for (final parameter in named)
+          showTypes && parameter.prefix.isEmpty
+              ? 'int ${parameter.text}'
+              : parameter.text,
+      ].join(', ');
+      if (parameters.isNotEmpty) function = '$function($parameters)';
+      if (_returnType.isNotEmpty) function = '$_returnType $function';
     }
     final text = TerminalInfo.textFor(
       _role,
@@ -102,6 +122,12 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
     return needsParentheses ? '$text()' : text;
   }
 
+  void _removeParameter(ParameterDraft parameter) {
+    setState(() => _parameters.remove(parameter));
+    // Su campo de texto sigue en pantalla hasta el siguiente cuadro.
+    WidgetsBinding.instance.addPostFrameCallback((_) => parameter.dispose());
+  }
+
   void _save() {
     widget.node.updateMetadata(TerminalInfo.roleKey, _role.name);
     Navigator.of(context).pop(NodeDialogResult.simple(_text));
@@ -111,7 +137,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final words = FlowKeywords.vocabularies[_language]!;
-    final error = _functionError;
+    final unit = _function.isEmpty ? 'el programa' : 'la función';
 
     return AlertDialog(
       title: Row(
@@ -133,7 +159,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                   Expanded(
                     child: OptionCard(
                       label: words.startLabel,
-                      description: 'Aquí empieza el programa',
+                      description: 'Aquí empieza $unit',
                       icon: Icons.play_circle_outline,
                       selected: _role == TerminalRole.start,
                       onTap: () => setState(() => _role = TerminalRole.start),
@@ -143,7 +169,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                   Expanded(
                     child: OptionCard(
                       label: words.endLabel,
-                      description: 'Aquí termina el programa',
+                      description: 'Aquí termina $unit',
                       icon: Icons.stop_circle_outlined,
                       selected: _role == TerminalRole.end,
                       onTap: () => setState(() => _role = TerminalRole.end),
@@ -165,19 +191,46 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                       controller: _functionController,
                       decoration: InputDecoration(
                         labelText: 'Función (opcional)',
-                        hintText: 'Suma(x, y)',
+                        hintText: 'Suma',
                         helperText: 'Vacío: programa principal (main)',
-                        errorText: error,
+                        errorText: _functionError,
+                        errorMaxLines: 2,
                         border: const OutlineInputBorder(),
                       ),
                       autocorrect: false,
                       enableSuggestions: false,
                       onChanged: (_) => setState(() {}),
                     ),
+                    if (_definesFunction) ...[
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<String>(
+                        value: _returnType,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Devuelve',
+                          border: OutlineInputBorder(),
+                        ),
+                        items: [
+                          for (final type in _returnTypes.entries)
+                            DropdownMenuItem(
+                                value: type.key, child: Text(type.value)),
+                        ],
+                        onChanged: (type) =>
+                            setState(() => _returnType = type ?? ''),
+                      ),
+                      const SizedBox(height: 16),
+                      FunctionParametersEditor(
+                        parameters: _parameters,
+                        onAdd: () =>
+                            setState(() => _parameters.add(ParameterDraft())),
+                        onRemove: _removeParameter,
+                        onChanged: () => setState(() {}),
+                      ),
+                    ],
                   ],
                 ),
               ),
-              if (_functionController.text.trim().isNotEmpty && error == null)
+              if (_function.isNotEmpty && _isValid)
                 Text(
                   _text,
                   style: TextStyle(
@@ -195,7 +248,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
           child: const Text('Cancelar'),
         ),
         FilledButton(
-          onPressed: error == null ? _save : null,
+          onPressed: _isValid ? _save : null,
           child: const Text('Guardar'),
         ),
       ],

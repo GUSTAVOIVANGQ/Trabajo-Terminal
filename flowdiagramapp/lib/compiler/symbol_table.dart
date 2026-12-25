@@ -19,6 +19,33 @@ enum DataType {
   unknown, // type not yet determined
 }
 
+/// Tipo de dato a partir de su nombre en C o en español, o null.
+DataType? dataTypeFromName(String name) {
+  switch (name.toLowerCase()) {
+    case 'int':
+    case 'entero':
+      return DataType.integer;
+    case 'float':
+    case 'real':
+      return DataType.float;
+    case 'double':
+      return DataType.double_;
+    case 'char':
+    case 'caracter':
+      return DataType.char;
+    case 'bool':
+    case 'booleano':
+      return DataType.boolean;
+    case 'string':
+    case 'cadena':
+      return DataType.string;
+    case 'void':
+      return DataType.void_;
+    default:
+      return null;
+  }
+}
+
 /// Extension to provide metadata about each DataType
 extension DataTypeExtension on DataType {
   /// Returns the C representation of this data type
