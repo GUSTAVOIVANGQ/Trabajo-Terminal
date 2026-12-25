@@ -60,6 +60,24 @@ class SavedDiagram {
     );
   }
 
+  /// Diagrama nuevo, aún sin guardar, con el contenido de una plantilla.
+  ///
+  /// Al guardarlo se crea un diagrama propio y la plantilla no cambia.
+  SavedDiagram copyFromTemplate() {
+    final now = DateTime.now();
+    return SavedDiagram(
+      name: name,
+      description: description,
+      createdAt: now,
+      updatedAt: now,
+      nodes: nodes,
+      connections: connections,
+    );
+  }
+
+  /// Indica si ya existe en la base de datos.
+  bool get isStored => id != null;
+
   // Convertir el diagrama a un mapa para guardarlo en la base de datos
   Map<String, dynamic> toMap() {
     return {

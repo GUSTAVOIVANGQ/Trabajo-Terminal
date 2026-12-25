@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/saved_diagram.dart';
 import '../services/database_service.dart';
+import '../services/diagram_language_service.dart';
 import '../services/auth_service.dart';
 import '../services/metrics_service.dart';
+import '../services/template_translator.dart';
 import '../services/tutorial_service.dart';
 import 'editor_screen.dart';
 import 'profile_screen.dart';
@@ -29,6 +31,10 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
   final AuthService _authService = AuthService();
   List<SavedDiagram> _diagrams = [];
   List<SavedDiagram> _templates = [];
+
+  /// Nombre original de cada plantilla, para contarla igual en las métricas
+  /// sea cual sea el idioma.
+  Map<int?, String> _templateNames = {};
   bool _isLoading = true;
   bool _hasShownWelcome = false;
   final TextEditingController _searchController = TextEditingController();
@@ -72,9 +78,16 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
       final userId = _getCurrentUserId();
       final diagrams = await _databaseService.getAllDiagrams(userId: userId);
       final templates = await _databaseService.getAllTemplates();
+      final language = DiagramLanguageService().language;
       setState(() {
         _diagrams = diagrams;
-        _templates = templates;
+        _templates = [
+          for (final template in templates)
+            TemplateTranslator.translate(template, language),
+        ];
+        _templateNames = {
+          for (final template in templates) template.id: template.name,
+        };
         _isLoading = false;
       });
     } catch (e) {
@@ -581,7 +594,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
             action: 'plantilla_usada',
             category: 'templates',
             metadata: {
-              'template_name': item.name,
+              'template_name': _templateNames[item.id] ?? item.name,
               'template_id': item.id.toString(),
             },
           );

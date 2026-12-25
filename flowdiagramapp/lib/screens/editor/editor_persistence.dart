@@ -25,8 +25,10 @@ mixin _EditorPersistenceMixin
       connectionStart = null;
       isConnecting = false;
 
-      // Almacenar referencia al diagrama actual
-      currentDiagram = diagram;
+      // Almacenar referencia al diagrama actual. Guardar una plantilla crea
+      // un diagrama propio en lugar de modificarla.
+      currentDiagram =
+          diagram.isTemplate ? diagram.copyFromTemplate() : diagram;
       _hasUnsavedChanges = false;
     });
 
@@ -59,6 +61,9 @@ mixin _EditorPersistenceMixin
     });
   }
 
+  /// Si el diagrama ya está guardado y basta con actualizarlo.
+  bool get _isStored => currentDiagram?.isStored ?? false;
+
   Future<void> _performAutoSave() async {
     if (!_autoSaveEnabled || _isAutoSaving || !_hasUnsavedChanges) {
       return;
@@ -70,12 +75,12 @@ mixin _EditorPersistenceMixin
       final now = DateTime.now();
       final userId = _getCurrentUserId();
 
-      if (currentDiagram == null) {
-        final String draftName =
+      if (!_isStored) {
+        final String draftName = currentDiagram?.name ??
             'borrador_${DateFormat('yyyyMMdd_HHmmss').format(now)}';
         final draftDiagram = SavedDiagram(
           name: draftName,
-          description: 'Autoguardado',
+          description: currentDiagram?.description ?? 'Autoguardado',
           createdAt: now,
           updatedAt: now,
           nodes: nodes,
@@ -156,7 +161,7 @@ mixin _EditorPersistenceMixin
       builder: (context) => SaveDiagramDialog(
         initialName: currentDiagram?.name,
         initialDescription: currentDiagram?.description,
-        isUpdate: currentDiagram != null,
+        isUpdate: _isStored,
       ),
     );
 
@@ -165,7 +170,7 @@ mixin _EditorPersistenceMixin
       final userId = _getCurrentUserId(); // Obtener userId actual
 
       try {
-        if (currentDiagram == null) {
+        if (!_isStored) {
           // Crear un nuevo diagrama con el userId del usuario actual
           final newDiagram = SavedDiagram(
             name: result['name'],
