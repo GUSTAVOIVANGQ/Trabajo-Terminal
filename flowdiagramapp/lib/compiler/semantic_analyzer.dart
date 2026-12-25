@@ -13,6 +13,7 @@ import 'ast_nodes.dart';
 import 'compiler_errors.dart';
 import 'lexical_analyzer.dart';
 import 'program_flow.dart';
+import '../l10n/app_text.dart';
 
 part 'semantic/semantic_errors.dart';
 part 'semantic/semantic_results.dart';
@@ -241,27 +242,27 @@ class DiagramSemanticAnalyzer {
     final buffer = StringBuffer();
 
     buffer.writeln('═══════════════════════════════════════════════════════');
-    buffer.writeln('           REPORTE DE ANÁLISIS SEMÁNTICO');
+    buffer.writeln(tr('           REPORTE DE ANÁLISIS SEMÁNTICO'));
     buffer.writeln('═══════════════════════════════════════════════════════');
     buffer.writeln();
 
     // Summary
-    buffer.writeln('📊 RESUMEN:');
-    buffer
-        .writeln('   Estado: ${result.isValid ? "✅ VÁLIDO" : "❌ CON ERRORES"}');
-    buffer.writeln('   Errores: ${result.errorCount}');
-    buffer.writeln('   Advertencias: ${result.warningCount}');
-    buffer
-        .writeln('   Variables declaradas: ${result.symbolTable.symbolCount}');
+    buffer.writeln(tr('📊 RESUMEN:'));
+    buffer.writeln(tr('   Estado: {0}',
+        [result.isValid ? tr('✅ VÁLIDO') : tr('❌ CON ERRORES')]));
+    buffer.writeln(tr('   Errores: {0}', [result.errorCount]));
+    buffer.writeln(tr('   Advertencias: {0}', [result.warningCount]));
+    buffer.writeln(
+        tr('   Variables declaradas: {0}', [result.symbolTable.symbolCount]));
     buffer.writeln();
 
     // Errors
     if (result.errors.isNotEmpty) {
-      buffer.writeln('❌ ERRORES:');
+      buffer.writeln(tr('❌ ERRORES:'));
       for (final error in result.errors) {
         buffer.writeln('   • [${error.code.name}] ${error.message}');
         if (error.location?.nodeId != null) {
-          buffer.writeln('     En nodo: ${error.location!.nodeId}');
+          buffer.writeln(tr('     En nodo: {0}', [error.location!.nodeId]));
         }
       }
       buffer.writeln();
@@ -269,29 +270,30 @@ class DiagramSemanticAnalyzer {
 
     // Warnings
     if (result.warnings.isNotEmpty) {
-      buffer.writeln('⚠️ ADVERTENCIAS:');
+      buffer.writeln(tr('⚠️ ADVERTENCIAS:'));
       for (final warning in result.warnings) {
         buffer.writeln('   • [${warning.code.name}] ${warning.message}');
         if (warning.location?.nodeId != null) {
-          buffer.writeln('     En nodo: ${warning.location!.nodeId}');
+          buffer.writeln(tr('     En nodo: {0}', [warning.location!.nodeId]));
         }
       }
       buffer.writeln();
     }
 
     // Symbol table
-    buffer.writeln('📋 TABLA DE SÍMBOLOS:');
+    buffer.writeln(tr('📋 TABLA DE SÍMBOLOS:'));
     for (final symbol in result.symbolTable.allSymbols) {
       buffer.writeln('   • ${symbol.name}: ${symbol.dataType.cRepresentation}');
-      buffer
-          .writeln('     Inicializado: ${symbol.isInitialized ? "Sí" : "No"}');
-      buffer.writeln('     Usado: ${symbol.isUsed ? "Sí" : "No"}');
+      buffer.writeln(tr('     Inicializado: {0}',
+          [symbol.isInitialized ? tr('Sí') : tr('No')]));
+      buffer.writeln(
+          tr('     Usado: {0}', [symbol.isUsed ? tr('Sí') : tr('No')]));
     }
     buffer.writeln();
 
     // Type environment
     if (result.typeEnvironment.variableTypes.isNotEmpty) {
-      buffer.writeln('🔤 TIPOS DE VARIABLES:');
+      buffer.writeln(tr('🔤 TIPOS DE VARIABLES:'));
       for (final entry in result.typeEnvironment.variableTypes.entries) {
         buffer.writeln('   ${entry.key}: ${entry.value.cRepresentation}');
       }

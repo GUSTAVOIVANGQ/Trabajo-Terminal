@@ -5,6 +5,7 @@ import '../services/auth_service.dart';
 import '../services/export_service_simple.dart';
 import '../models/metric_model.dart';
 import '../widgets/exportable_metrics_widget.dart';
+import '../l10n/app_text.dart';
 
 part 'admin_metrics/admin_overview_tab.dart';
 part 'admin_metrics/admin_users_tab.dart';
@@ -48,7 +49,7 @@ abstract class _AdminMetricsScreenStateBase extends State<AdminMetricsScreen>
 
   String _calculateUptime() {
     // Simulación de uptime - en una implementación real, esto vendría del servidor
-    return '99.5% (30 días)';
+    return tr('99.5% (30 días)');
   }
 
   /// Muestra un SnackBar con un mensaje
@@ -111,9 +112,9 @@ class _AdminMetricsScreenState extends _AdminMetricsScreenStateBase
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Navigator.of(context).pop();
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                'Acceso denegado: Solo administradores pueden ver esta sección'),
+          SnackBar(
+            content: Text(tr(
+                'Acceso denegado: Solo administradores pueden ver esta sección')),
             backgroundColor: Colors.red,
           ),
         );
@@ -127,7 +128,7 @@ class _AdminMetricsScreenState extends _AdminMetricsScreenStateBase
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Panel de Administrador'),
+        title: Text(tr('Panel de Administrador')),
         backgroundColor: Colors.purple,
         foregroundColor: Colors.white,
         bottom: TabBar(
@@ -135,10 +136,10 @@ class _AdminMetricsScreenState extends _AdminMetricsScreenStateBase
           indicatorColor: Colors.white,
           labelColor: Colors.white,
           unselectedLabelColor: Colors.white70,
-          tabs: const [
-            Tab(icon: Icon(Icons.dashboard), text: 'Resumen'),
-            Tab(icon: Icon(Icons.people), text: 'Usuarios'),
-            Tab(icon: Icon(Icons.analytics), text: 'Análisis'),
+          tabs: [
+            Tab(icon: const Icon(Icons.dashboard), text: tr('Resumen')),
+            Tab(icon: const Icon(Icons.people), text: tr('Usuarios')),
+            Tab(icon: const Icon(Icons.analytics), text: tr('Análisis')),
           ],
         ),
         actions: [
@@ -150,33 +151,33 @@ class _AdminMetricsScreenState extends _AdminMetricsScreenStateBase
             icon: const Icon(Icons.download),
             onSelected: _onExportSelected,
             itemBuilder: (BuildContext context) => [
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'txt',
                 child: Row(
                   children: [
-                    Icon(Icons.description, color: Colors.purple),
-                    SizedBox(width: 8),
-                    Text('Exportar TXT'),
+                    const Icon(Icons.description, color: Colors.purple),
+                    const SizedBox(width: 8),
+                    Text(tr('Exportar TXT')),
                   ],
                 ),
               ),
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'png',
                 child: Row(
                   children: [
-                    Icon(Icons.image, color: Colors.green),
-                    SizedBox(width: 8),
-                    Text('Exportar PNG'),
+                    const Icon(Icons.image, color: Colors.green),
+                    const SizedBox(width: 8),
+                    Text(tr('Exportar PNG')),
                   ],
                 ),
               ),
-              const PopupMenuItem<String>(
+              PopupMenuItem<String>(
                 value: 'jpg',
                 child: Row(
                   children: [
-                    Icon(Icons.photo, color: Colors.blue),
-                    SizedBox(width: 8),
-                    Text('Exportar JPG'),
+                    const Icon(Icons.photo, color: Colors.blue),
+                    const SizedBox(width: 8),
+                    Text(tr('Exportar JPG')),
                   ],
                 ),
               ),
@@ -190,13 +191,13 @@ class _AdminMetricsScreenState extends _AdminMetricsScreenStateBase
 
   Widget _buildBody() {
     if (_isLoading) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Cargando métricas del sistema...'),
+            const CircularProgressIndicator(),
+            const SizedBox(height: 16),
+            Text(tr('Cargando métricas del sistema...')),
           ],
         ),
       );
@@ -214,7 +215,7 @@ class _AdminMetricsScreenState extends _AdminMetricsScreenStateBase
             ),
             const SizedBox(height: 16),
             Text(
-              'Error al cargar métricas',
+              tr('Error al cargar métricas'),
               style: Theme.of(context).textTheme.headlineSmall,
             ),
             const SizedBox(height: 8),
@@ -229,7 +230,7 @@ class _AdminMetricsScreenState extends _AdminMetricsScreenStateBase
             const SizedBox(height: 16),
             ElevatedButton(
               onPressed: _loadAllMetrics,
-              child: const Text('Reintentar'),
+              child: Text(tr('Reintentar')),
             ),
           ],
         ),

@@ -4,6 +4,7 @@ import '../models/flow_keywords.dart';
 import '../models/node_dialog_result.dart';
 import '../services/diagram_language_service.dart';
 import 'option_card.dart';
+import '../l10n/app_text.dart';
 
 class DataNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -120,7 +121,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
             color: Theme.of(context).colorScheme.primary,
           ),
           const SizedBox(width: 8),
-          const Text('Entrada / Salida'),
+          Text(tr('Entrada / Salida')),
         ],
       ),
       content: SizedBox(
@@ -131,20 +132,23 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Selector Entrada / Salida / Retorno
-              const Text('Tipo de operación',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(tr('Tipo de operación'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 10),
               // Las tres tarjetas toman la altura de la más alta.
               IntrinsicHeight(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _buildAction(DataVerb.read, 'Entrada', 'Pide un dato'),
-                    const SizedBox(width: 8),
-                    _buildAction(DataVerb.write, 'Salida', 'Muestra un dato'),
+                    _buildAction(
+                        DataVerb.read, tr('Entrada'), tr('Pide un dato')),
                     const SizedBox(width: 8),
                     _buildAction(
-                        DataVerb.returns, 'Retorno', 'Devuelve un dato'),
+                        DataVerb.write, tr('Salida'), tr('Muestra un dato')),
+                    const SizedBox(width: 8),
+                    _buildAction(DataVerb.returns, tr('Retorno'),
+                        tr('Devuelve un dato')),
                   ],
                 ),
               ),
@@ -152,38 +156,41 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
 
               // Campo de dato/variable
               if (_action == DataVerb.returns) ...[
-                const Text(
-                  'Valor que devuelve la función',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  tr('Valor que devuelve la función'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _returnController,
-                  decoration: const InputDecoration(
-                    hintText: 'Ej: resultado, a + b',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    hintText: tr('Ej: resultado, a + b'),
+                    border: const OutlineInputBorder(),
                   ),
                   autocorrect: false,
                   onChanged: (_) => setState(() {}),
                 ),
               ] else if (_action == DataVerb.read) ...[
-                const Text(
-                  'Variable donde se guarda',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  tr('Variable donde se guarda'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _inputController,
-                  decoration: const InputDecoration(
-                    hintText: 'Ej: edad, nombre, numero',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    hintText: tr('Ej: edad, nombre, numero'),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Tipo de dato',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  tr('Tipo de dato'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const SizedBox(height: 8),
                 DropdownButtonFormField<String>(
@@ -193,16 +200,17 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                   ),
-                  items: const [
+                  items: [
                     DropdownMenuItem(
-                        value: 'auto', child: Text('Auto (Inferir)')),
-                    DropdownMenuItem(value: 'int', child: Text('Entero (int)')),
+                        value: 'auto', child: Text(tr('Auto (Inferir)'))),
                     DropdownMenuItem(
-                        value: 'float', child: Text('Decimal (float)')),
+                        value: 'int', child: Text(tr('Entero (int)'))),
                     DropdownMenuItem(
-                        value: 'char', child: Text('Carácter (char)')),
+                        value: 'float', child: Text(tr('Decimal (float)'))),
                     DropdownMenuItem(
-                        value: 'string', child: Text('Texto (string)')),
+                        value: 'char', child: Text(tr('Carácter (char)'))),
+                    DropdownMenuItem(
+                        value: 'string', child: Text(tr('Texto (string)'))),
                   ],
                   onChanged: (val) {
                     if (val != null) {
@@ -211,30 +219,32 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
                   },
                 ),
               ] else ...[
-                const Text(
-                  'Mensaje a mostrar',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  tr('Mensaje a mostrar'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _messageController,
-                  decoration: const InputDecoration(
-                    hintText: 'Ej: El resultado es',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    hintText: tr('Ej: El resultado es'),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 16),
-                const Text(
-                  'Variables (Opcional)',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                Text(
+                  tr('Variables (Opcional)'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
                 ),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _variablesController,
-                  decoration: const InputDecoration(
-                    hintText: 'Ej: resultado, suma',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    hintText: tr('Ej: resultado, suma'),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -258,7 +268,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
                             size: 16,
                             color: Theme.of(context).colorScheme.primary),
                         const SizedBox(width: 6),
-                        Text('Vista previa',
+                        Text(tr('Vista previa'),
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Theme.of(context).colorScheme.primary,
@@ -267,7 +277,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      preview.isEmpty ? '(completa el campo)' : preview,
+                      preview.isEmpty ? tr('(completa el campo)') : preview,
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 14,
@@ -284,7 +294,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: preview.isEmpty
@@ -300,7 +310,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
                   }
                   Navigator.of(context).pop(NodeDialogResult.simple(preview));
                 },
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );

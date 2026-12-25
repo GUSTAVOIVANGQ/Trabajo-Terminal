@@ -165,7 +165,7 @@ mixin _EditorNodesMixin
     final Color? pickedColor = await showDialog<Color>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Elegir color'),
+        title: Text(tr('Elegir color')),
         content: Wrap(
           spacing: 8.0,
           runSpacing: 8.0,
@@ -187,11 +187,11 @@ mixin _EditorNodesMixin
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(Colors.transparent),
-            child: const Text('Por defecto'),
+            child: Text(tr('Por defecto')),
           ),
         ],
       ),
@@ -235,7 +235,7 @@ mixin _EditorNodesMixin
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       type: NodeType.process,
       position: processPosition,
-      text: 'Cuerpo del bucle\n// Incrementar $loopVariable',
+      text: tr('Cuerpo del bucle\n// Incrementar {0}', [loopVariable]),
     );
 
     // Agregar el nodo de proceso
@@ -468,17 +468,17 @@ mixin _EditorNodesMixin
   String _defaultTextForAutoType(AutoTutorialNodeType type) {
     switch (type) {
       case AutoTutorialNodeType.start:
-        return 'Inicio';
+        return tr('Inicio');
       case AutoTutorialNodeType.end:
-        return 'Fin';
+        return tr('Fin');
       case AutoTutorialNodeType.process:
-        return 'Proceso';
+        return tr('Proceso');
       case AutoTutorialNodeType.decision:
-        return 'Condición';
+        return tr('Condición');
       case AutoTutorialNodeType.dataInput:
-        return 'Entrada';
+        return tr('Entrada');
       case AutoTutorialNodeType.dataOutput:
-        return 'Salida';
+        return tr('Salida');
     }
   }
 }

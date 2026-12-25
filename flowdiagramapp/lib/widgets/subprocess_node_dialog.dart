@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
+import '../l10n/app_text.dart';
 
 class SubprocessNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -93,7 +94,7 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
         children: [
           Icon(Icons.account_tree, color: Colors.purple[700]),
           const SizedBox(width: 8),
-          const Text('Proceso Predefinido'),
+          Text(tr('Proceso Predefinido')),
         ],
       ),
       content: SingleChildScrollView(
@@ -117,10 +118,10 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
                     Icon(Icons.info_outline,
                         size: 18, color: Colors.purple[700]),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Representa una función o subrutina definida en otra parte del programa.',
-                        style: TextStyle(fontSize: 13),
+                        tr('Representa una función o subrutina definida en otra parte del programa.'),
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
@@ -129,14 +130,15 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
               const SizedBox(height: 20),
 
               // Nombre de la función
-              const Text('Nombre de la función',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(tr('Nombre de la función'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 8),
               TextField(
                 controller: _functionNameController,
-                decoration: const InputDecoration(
-                  hintText: 'Ej: calcularPromedio, ordenar, buscar',
-                  border: OutlineInputBorder(),
+                decoration: InputDecoration(
+                  hintText: tr('Ej: calcularPromedio, ordenar, buscar'),
+                  border: const OutlineInputBorder(),
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -144,9 +146,9 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
 
               // Toggle: ¿Tiene parámetros?
               SwitchListTile(
-                title: const Text('Recibe parámetros'),
-                subtitle: const Text('La función necesita datos de entrada',
-                    style: TextStyle(fontSize: 12)),
+                title: Text(tr('Recibe parámetros')),
+                subtitle: Text(tr('La función necesita datos de entrada'),
+                    style: const TextStyle(fontSize: 12)),
                 value: _hasParameters,
                 contentPadding: EdgeInsets.zero,
                 onChanged: (val) => setState(() => _hasParameters = val),
@@ -156,11 +158,11 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _parametersController,
-                  decoration: const InputDecoration(
-                    labelText: 'Parámetros',
-                    hintText: 'Ej: datos, n  ó  arreglo, tamaño, valor',
-                    border: OutlineInputBorder(),
-                    helperText: 'Separa los parámetros con comas',
+                  decoration: InputDecoration(
+                    labelText: tr('Parámetros'),
+                    hintText: tr('Ej: datos, n  ó  arreglo, tamaño, valor'),
+                    border: const OutlineInputBorder(),
+                    helperText: tr('Separa los parámetros con comas'),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -169,9 +171,9 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
 
               // Toggle: ¿Retorna un valor?
               SwitchListTile(
-                title: const Text('Retorna un valor'),
-                subtitle: const Text('El resultado se guarda en una variable',
-                    style: TextStyle(fontSize: 12)),
+                title: Text(tr('Retorna un valor')),
+                subtitle: Text(tr('El resultado se guarda en una variable'),
+                    style: const TextStyle(fontSize: 12)),
                 value: _hasReturn,
                 contentPadding: EdgeInsets.zero,
                 onChanged: (val) => setState(() => _hasReturn = val),
@@ -181,10 +183,10 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
                 const SizedBox(height: 8),
                 TextField(
                   controller: _returnVarController,
-                  decoration: const InputDecoration(
-                    labelText: 'Variable donde guardar el resultado',
-                    hintText: 'Ej: resultado, promedio, encontrado',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: tr('Variable donde guardar el resultado'),
+                    hintText: tr('Ej: resultado, promedio, encontrado'),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -210,7 +212,7 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
                         Icon(Icons.visibility,
                             size: 16, color: Colors.purple[700]),
                         const SizedBox(width: 6),
-                        Text('Vista previa',
+                        Text(tr('Vista previa'),
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.purple[900],
@@ -220,7 +222,7 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
                     const SizedBox(height: 8),
                     Text(
                       preview.isEmpty
-                          ? '(completa el nombre de la función)'
+                          ? tr('(completa el nombre de la función)')
                           : preview,
                       style: TextStyle(
                         fontFamily: 'monospace',
@@ -238,7 +240,7 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: preview.isEmpty
@@ -247,7 +249,7 @@ class _SubprocessNodeDialogState extends State<SubprocessNodeDialog> {
                   widget.node.text = preview;
                   Navigator.of(context).pop(widget.node);
                 },
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );

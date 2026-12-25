@@ -172,8 +172,8 @@ extension _CodeGenLoops on AdvancedCodeGenerator {
       DiagramNode node, String header, StringBuffer buffer, String indent) {
     if (!options.includeComments) return;
     buffer.writeln(node.type == NodeType.preparation
-        ? '$indent// Bucle: ${_normalizeNodeText(node.text)}'
-        : '$indent// Bucle while');
+        ? tr('{0}// Bucle: {1}', [indent, _normalizeNodeText(node.text)])
+        : tr('{0}// Bucle while', [indent]));
   }
 
   /// Ciclo cuya condición no está en el primer nodo.
@@ -220,7 +220,7 @@ extension _CodeGenLoops on AdvancedCodeGenerator {
       final text = _formatCondition(condition.text);
       final repeatCondition = repeatsOnYes ? text : '!($text)';
       if (options.includeComments) {
-        buffer.writeln('$indent// Bucle do-while');
+        buffer.writeln(tr('{0}// Bucle do-while', [indent]));
       }
       buffer.writeln('${indent}do {');
       _emitSequence(

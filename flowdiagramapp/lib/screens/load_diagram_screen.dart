@@ -15,6 +15,7 @@ import 'welcome_screen.dart';
 import '../widgets/theme_selector_widget.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'settings_screen.dart';
+import '../l10n/app_text.dart';
 
 class LoadDiagramScreen extends StatefulWidget {
   const LoadDiagramScreen({super.key});
@@ -96,7 +97,9 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
       });
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error cargando diagramas: ${e.toString()}')),
+          SnackBar(
+              content:
+                  Text(tr('Error cargando diagramas: {0}', [e.toString()]))),
         );
       }
     }
@@ -140,19 +143,19 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         TargetContent(
           align: ContentAlign.top,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Navegación Principal",
-                    style: TextStyle(
+                Text(tr("Navegación Principal"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
-                    "Alterna entre tus diagramas y las plantillas disponibles.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                    tr("Alterna entre tus diagramas y las plantillas disponibles."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -170,18 +173,18 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         TargetContent(
           align: ContentAlign.bottom,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Nuevo Diagrama",
-                    style: TextStyle(
+                Text(tr("Nuevo Diagrama"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
-                Text("Toca aquí para abrir el editor y comenzar a crear.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                const SizedBox(height: 10),
+                Text(tr("Toca aquí para abrir el editor y comenzar a crear."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -197,18 +200,18 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         TargetContent(
           align: ContentAlign.top,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Guías de Uso",
-                    style: TextStyle(
+                Text(tr("Guías de Uso"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
-                Text("Aquí puedes leer sobre cómo funciona la aplicación.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                const SizedBox(height: 10),
+                Text(tr("Aquí puedes leer sobre cómo funciona la aplicación."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -224,18 +227,19 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         TargetContent(
           align: ContentAlign.top,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text("Tutoriales Interactivos",
-                    style: TextStyle(
+                Text(tr("Tutoriales Interactivos"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
-                Text("Guías interactivas paso a paso para dominar el editor.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                const SizedBox(height: 10),
+                Text(
+                    tr("Guías interactivas paso a paso para dominar el editor."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -246,7 +250,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     TutorialCoachMark(
       targets: targets,
       colorShadow: Colors.black,
-      textSkip: "SALTAR",
+      textSkip: tr("SALTAR"),
       paddingFocus: 10,
       opacityShadow: 0.8,
     ).show(context: context);
@@ -308,7 +312,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                                         const InteractiveTutorialsScreen()),
                               );
                             },
-                            tooltip: 'Tutoriales interactivos',
+                            tooltip: tr('Tutoriales interactivos'),
                           ),
                           const SizedBox(height: 8),
                           FloatingActionButton.small(
@@ -329,7 +333,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                                 });
                               }
                             },
-                            tooltip: 'Guías de Uso',
+                            tooltip: tr('Guías de Uso'),
                           ),
                         ],
                       ),
@@ -364,21 +368,21 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
           elevation: 0,
           selectedItemColor: isDark ? const Color(0xFF34D399) : Colors.teal,
           unselectedItemColor: isDark ? Colors.grey[400] : Colors.grey,
-          items: const [
+          items: [
             BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home),
-              label: 'Mis Diagramas',
+              icon: const Icon(Icons.home_outlined),
+              activeIcon: const Icon(Icons.home),
+              label: tr('Mis Diagramas'),
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.file_copy_outlined),
-              activeIcon: Icon(Icons.file_copy),
-              label: 'Plantillas',
+              icon: const Icon(Icons.file_copy_outlined),
+              activeIcon: const Icon(Icons.file_copy),
+              label: tr('Plantillas'),
             ),
             BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings),
-              label: 'Ajustes',
+              icon: const Icon(Icons.settings_outlined),
+              activeIcon: const Icon(Icons.settings),
+              label: tr('Ajustes'),
             ),
           ],
         ),
@@ -455,7 +459,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                   FocusManager.instance.primaryFocus?.unfocus(),
               style: TextStyle(color: isDark ? Colors.white : Colors.black87),
               decoration: InputDecoration(
-                hintText: 'Buscar por nombre',
+                hintText: tr('Buscar por nombre'),
                 hintStyle:
                     TextStyle(color: isDark ? Colors.grey[400] : Colors.grey),
                 prefixIcon: Icon(Icons.search,
@@ -464,7 +468,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                     ? null
                     : IconButton(
                         icon: const Icon(Icons.close),
-                        tooltip: 'Borrar búsqueda',
+                        tooltip: tr('Borrar búsqueda'),
                         color: isDark ? Colors.grey[400] : Colors.grey,
                         onPressed: () => setState(_searchController.clear),
                       ),
@@ -505,13 +509,13 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                   )
                 ],
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  Icon(Icons.add_circle, color: Colors.white, size: 32),
-                  SizedBox(height: 4),
+                  const Icon(Icons.add_circle, color: Colors.white, size: 32),
+                  const SizedBox(height: 4),
                   Text(
-                    'Nuevo Diagrama',
-                    style: TextStyle(
+                    tr('Nuevo Diagrama'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -536,7 +540,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     final allItems = isHome ? _diagrams : _templates;
     final query = _searchController.text;
     final items = allItems.where((item) => item.matchesSearch(query)).toList();
-    final title = isHome ? 'Mis Diagramas' : 'Plantillas Disponibles';
+    final title = isHome ? tr('Mis Diagramas') : tr('Plantillas Disponibles');
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -557,10 +561,10 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
               ? Center(
                   child: Text(
                     allItems.isNotEmpty
-                        ? 'Ningún nombre coincide con "${query.trim()}"'
+                        ? tr('Ningún nombre coincide con "{0}"', [query.trim()])
                         : isHome
-                            ? 'No hay diagramas guardados'
-                            : 'No hay plantillas disponibles',
+                            ? tr('No hay diagramas guardados')
+                            : tr('No hay plantillas disponibles'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         color: isDark ? Colors.grey[400] : Colors.grey[700]),
@@ -706,8 +710,8 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.delete, color: Colors.red),
-                title: const Text('Eliminar diagrama',
-                    style: TextStyle(color: Colors.red)),
+                title: Text(tr('Eliminar diagrama'),
+                    style: const TextStyle(color: Colors.red)),
                 onTap: () {
                   Navigator.pop(context);
                   _confirmDeleteDiagram(diagram);
@@ -724,18 +728,18 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Eliminar diagrama'),
-        content:
-            Text('¿Estás seguro de que deseas eliminar "${diagram.name}"?'),
+        title: Text(tr('Eliminar diagrama')),
+        content: Text(
+            tr('¿Estás seguro de que deseas eliminar "{0}"?', [diagram.name])),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Eliminar'),
+            child: Text(tr('Eliminar')),
           ),
         ],
       ),
@@ -748,10 +752,12 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
           _diagrams.removeWhere((d) => d.id == diagram.id);
         });
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Diagrama eliminado')));
+            .showSnackBar(SnackBar(content: Text(tr('Diagrama eliminado'))));
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error eliminando diagrama: ${e.toString()}')),
+          SnackBar(
+              content:
+                  Text(tr('Error eliminando diagrama: {0}', [e.toString()]))),
         );
       }
     }

@@ -77,38 +77,40 @@ class DiagramLexicalResult {
 
     buffer
         .writeln('═══════════════════════════════════════════════════════════');
-    buffer.writeln('        REPORTE DE ANÁLISIS LÉXICO');
+    buffer.writeln(tr('        REPORTE DE ANÁLISIS LÉXICO'));
     buffer
         .writeln('═══════════════════════════════════════════════════════════');
     buffer.writeln('');
-    buffer.writeln('📊 Resumen:');
-    buffer.writeln('   • Nodos analizados: ${nodeResults.length}');
-    buffer.writeln('   • Tokens extraídos: $tokenCount');
-    buffer.writeln('   • Errores encontrados: ${errors.length}');
-    buffer.writeln('   • Símbolos en tabla: ${symbolTable.symbolCount}');
+    buffer.writeln(tr('📊 Resumen:'));
+    buffer.writeln(tr('   • Nodos analizados: {0}', [nodeResults.length]));
+    buffer.writeln(tr('   • Tokens extraídos: {0}', [tokenCount]));
+    buffer.writeln(tr('   • Errores encontrados: {0}', [errors.length]));
+    buffer
+        .writeln(tr('   • Símbolos en tabla: {0}', [symbolTable.symbolCount]));
     buffer.writeln('');
 
     if (errors.isNotEmpty) {
-      buffer.writeln('❌ Errores:');
+      buffer.writeln(tr('❌ Errores:'));
       for (final error in errors) {
         buffer.writeln('   ${error.toString()}');
       }
       buffer.writeln('');
     }
 
-    buffer.writeln('📝 Tokens por nodo:');
+    buffer.writeln(tr('📝 Tokens por nodo:'));
     for (final result in nodeResults) {
       buffer.writeln('');
-      buffer.writeln('   Nodo: ${result.nodeId} (${result.nodeType.name})');
-      buffer.writeln('   Texto: "${result.originalText}"');
-      buffer.writeln('   Tokens:');
+      buffer.writeln(
+          tr('   Nodo: {0} ({1})', [result.nodeId, result.nodeType.name]));
+      buffer.writeln(tr('   Texto: "{0}"', [result.originalText]));
+      buffer.writeln(tr('   Tokens:'));
       for (final token in result.significantTokens) {
         buffer.writeln('      ${token.toShortString()}');
       }
     }
 
     buffer.writeln('');
-    buffer.writeln('📋 Tabla de Símbolos:');
+    buffer.writeln(tr('📋 Tabla de Símbolos:'));
     buffer.writeln(symbolTable.toString());
 
     buffer

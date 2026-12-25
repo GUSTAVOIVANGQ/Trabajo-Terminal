@@ -14,6 +14,7 @@
 import 'ast_nodes.dart';
 import 'symbol_table.dart';
 import 'compiler_errors.dart';
+import '../l10n/app_text.dart';
 
 part 'optimizer/optimizer_config.dart';
 part 'optimizer/constant_folding.dart';
@@ -95,7 +96,8 @@ class DiagramCodeOptimizer {
         final folded = _constantsFolded - before;
         passOptimizations += folded;
         if (folded > 0) {
-          passChanges.add('Plegado de constantes: $folded expresiones');
+          passChanges
+              .add(tr('Plegado de constantes: {0} expresiones', [folded]));
         }
       }
 
@@ -106,7 +108,8 @@ class DiagramCodeOptimizer {
         final removed = _deadCodeRemoved - before;
         passOptimizations += removed;
         if (removed > 0) {
-          passChanges.add('Código muerto eliminado: $removed bloques');
+          passChanges
+              .add(tr('Código muerto eliminado: {0} bloques', [removed]));
         }
       }
 
@@ -117,7 +120,7 @@ class DiagramCodeOptimizer {
         final simplified = _expressionsSimplified - before;
         passOptimizations += simplified;
         if (simplified > 0) {
-          passChanges.add('Expresiones simplificadas: $simplified');
+          passChanges.add(tr('Expresiones simplificadas: {0}', [simplified]));
         }
       }
 
@@ -128,14 +131,14 @@ class DiagramCodeOptimizer {
         final optimized = _controlFlowOptimized - before;
         passOptimizations += optimized;
         if (optimized > 0) {
-          passChanges.add('Flujo de control optimizado: $optimized');
+          passChanges.add(tr('Flujo de control optimizado: {0}', [optimized]));
         }
       }
 
       passStopwatch.stop();
 
       passResults.add(OptimizationPassResult(
-        passName: 'Pasada ${pass + 1}',
+        passName: tr('Pasada {0}', [pass + 1]),
         optimizationsApplied: passOptimizations,
         changes: passChanges,
         timeMs: passStopwatch.elapsedMilliseconds,
@@ -261,43 +264,45 @@ class DiagramCodeOptimizer {
 
     buffer
         .writeln('═══════════════════════════════════════════════════════════');
-    buffer.writeln('              REPORTE DE OPTIMIZACIÓN');
+    buffer.writeln(tr('              REPORTE DE OPTIMIZACIÓN'));
     buffer
         .writeln('═══════════════════════════════════════════════════════════');
     buffer.writeln();
 
     // Summary
-    buffer.writeln('📊 RESUMEN:');
+    buffer.writeln(tr('📊 RESUMEN:'));
+    buffer.writeln(tr('   Estado: {0}',
+        [result.success ? tr('✅ EXITOSO') : tr('❌ CON ERRORES')]));
     buffer.writeln(
-        '   Estado: ${result.success ? "✅ EXITOSO" : "❌ CON ERRORES"}');
-    buffer.writeln('   Optimizaciones aplicadas: ${result.totalOptimizations}');
-    buffer.writeln('   Tiempo total: ${result.metrics.totalTimeMs}ms');
+        tr('   Optimizaciones aplicadas: {0}', [result.totalOptimizations]));
+    buffer.writeln(tr('   Tiempo total: {0}ms', [result.metrics.totalTimeMs]));
     buffer.writeln();
 
     // Metrics
-    buffer.writeln('📈 MÉTRICAS:');
-    buffer
-        .writeln('   • Nodos originales: ${result.metrics.originalNodeCount}');
+    buffer.writeln(tr('📈 MÉTRICAS:'));
     buffer.writeln(
-        '   • Nodos optimizados: ${result.metrics.optimizedNodeCount}');
+        tr('   • Nodos originales: {0}', [result.metrics.originalNodeCount]));
     buffer.writeln(
-        '   • Reducción: ${result.metrics.sizeReductionPercent.toStringAsFixed(1)}%');
-    buffer
-        .writeln('   • Constantes plegadas: ${result.metrics.constantsFolded}');
+        tr('   • Nodos optimizados: {0}', [result.metrics.optimizedNodeCount]));
+    buffer.writeln(tr('   • Reducción: {0}%',
+        [result.metrics.sizeReductionPercent.toStringAsFixed(1)]));
     buffer.writeln(
-        '   • Código muerto eliminado: ${result.metrics.deadCodeRemoved}');
-    buffer.writeln(
-        '   • Expresiones simplificadas: ${result.metrics.expressionsSimplified}');
-    buffer.writeln(
-        '   • Flujo de control optimizado: ${result.metrics.controlFlowOptimized}');
+        tr('   • Constantes plegadas: {0}', [result.metrics.constantsFolded]));
+    buffer.writeln(tr(
+        '   • Código muerto eliminado: {0}', [result.metrics.deadCodeRemoved]));
+    buffer.writeln(tr('   • Expresiones simplificadas: {0}',
+        [result.metrics.expressionsSimplified]));
+    buffer.writeln(tr('   • Flujo de control optimizado: {0}',
+        [result.metrics.controlFlowOptimized]));
     buffer.writeln();
 
     // Pass details
     if (result.passResults.isNotEmpty) {
-      buffer.writeln('🔄 PASADAS DE OPTIMIZACIÓN:');
+      buffer.writeln(tr('🔄 PASADAS DE OPTIMIZACIÓN:'));
       for (final pass in result.passResults) {
         buffer.writeln('   ${pass.passName} (${pass.timeMs}ms):');
-        buffer.writeln('      Optimizaciones: ${pass.optimizationsApplied}');
+        buffer.writeln(
+            tr('      Optimizaciones: {0}', [pass.optimizationsApplied]));
         for (final change in pass.changes) {
           buffer.writeln('      • $change');
         }
@@ -307,7 +312,7 @@ class DiagramCodeOptimizer {
 
     // Errors
     if (result.errors.isNotEmpty) {
-      buffer.writeln('❌ ERRORES:');
+      buffer.writeln(tr('❌ ERRORES:'));
       for (final error in result.errors) {
         buffer.writeln('   • ${error.message}');
       }
@@ -316,7 +321,7 @@ class DiagramCodeOptimizer {
 
     // Warnings
     if (result.warnings.isNotEmpty) {
-      buffer.writeln('⚠️ ADVERTENCIAS:');
+      buffer.writeln(tr('⚠️ ADVERTENCIAS:'));
       for (final warning in result.warnings) {
         buffer.writeln('   • ${warning.message}');
       }

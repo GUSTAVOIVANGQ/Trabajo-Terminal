@@ -112,30 +112,39 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
     final String? label = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Etiqueta de conexión'),
+        title: Text(tr('Etiqueta de conexión')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: labelController,
               decoration: InputDecoration(
-                labelText: 'Etiqueta',
-                hintText: 'ej: ${words.trueLabel}, ${words.falseLabel}, '
-                    '${words.yesLabel}, ${words.noLabel}',
+                labelText: tr('Etiqueta'),
+                hintText: tr(
+                    'ej: {0}, {1}, '
+                    '{2}, {3}',
+                    [
+                      words.trueLabel,
+                      words.falseLabel,
+                      words.yesLabel,
+                      words.noLabel
+                    ]),
               ),
               autofocus: true,
             ),
             if (isLoopBack)
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
                 child: Row(
                   children: [
-                    Icon(Icons.info_outline, size: 20, color: Colors.blue),
-                    SizedBox(width: 8),
+                    const Icon(Icons.info_outline,
+                        size: 20, color: Colors.blue),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Esta conexión se dibujará con flecha cuadrada (retorno de bucle)',
-                        style: TextStyle(fontSize: 12, color: Colors.blue),
+                        tr('Esta conexión se dibujará con flecha cuadrada (retorno de bucle)'),
+                        style:
+                            const TextStyle(fontSize: 12, color: Colors.blue),
                       ),
                     ),
                   ],
@@ -146,11 +155,11 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(null),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(labelController.text),
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),
@@ -201,36 +210,43 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
     final result = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Opciones de Conexión'),
+        title: Text(tr('Opciones de Conexión')),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Origen: ${_getNodeTypeName(connection.source.type)}',
+              tr('Origen: {0}', [_getNodeTypeName(connection.source.type)]),
               style: const TextStyle(fontSize: 14),
             ),
             Text(
-              'Destino: ${_getNodeTypeName(connection.target.type)}',
+              tr('Destino: {0}', [_getNodeTypeName(connection.target.type)]),
               style: const TextStyle(fontSize: 14),
             ),
             if (connection.label.isNotEmpty)
               Text(
-                'Etiqueta: "${DiagramText.ofLabel(connection.label, DiagramLanguageService().language)}"',
+                tr('Etiqueta: "{0}"', [
+                  DiagramText.ofLabel(
+                      connection.label, DiagramLanguageService().language)
+                ]),
                 style: const TextStyle(fontSize: 14),
               ),
             const SizedBox(height: 8),
             Text(
-              'Tipo: ${connection.isLoopBack ? "Flecha Cuadrada" : "Flecha Recta"}',
+              tr('Tipo: {0}', [
+                connection.isLoopBack
+                    ? tr('Flecha cuadrada')
+                    : tr('Flecha recta')
+              ]),
               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 4),
             Text(
-              'Salida: ${_getAnchorName(connection.sourceAnchor)}',
+              tr('Salida: {0}', [_getAnchorName(connection.sourceAnchor)]),
               style: const TextStyle(fontSize: 14),
             ),
             Text(
-              'Entrada: ${_getAnchorName(connection.targetAnchor)}',
+              tr('Entrada: {0}', [_getAnchorName(connection.targetAnchor)]),
               style: const TextStyle(fontSize: 14),
             ),
           ],
@@ -242,36 +258,37 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
               IconButton(
                 onPressed: () => Navigator.of(context).pop('rotate_source'),
                 icon: const Icon(Icons.rotate_left),
-                tooltip: 'Rotar punto de salida',
+                tooltip: tr('Rotar punto de salida'),
               ),
               IconButton(
                 onPressed: () => Navigator.of(context).pop('rotate_target'),
                 icon: const Icon(Icons.rotate_right),
-                tooltip: 'Rotar punto de entrada',
+                tooltip: tr('Rotar punto de entrada'),
               ),
             ],
           ),
           TextButton.icon(
             onPressed: () => Navigator.of(context).pop('edit_label'),
             icon: const Icon(Icons.label),
-            label: const Text('Etiqueta'),
+            label: Text(tr('Etiqueta')),
           ),
           TextButton.icon(
             onPressed: () => Navigator.of(context).pop('toggle_type'),
             icon:
                 Icon(connection.isLoopBack ? Icons.timeline : Icons.turn_left),
             label: Text(
-              connection.isLoopBack ? 'Recta' : 'Cuadrada',
+              connection.isLoopBack ? tr('Recta') : tr('Cuadrada'),
             ),
           ),
           TextButton.icon(
             onPressed: () => Navigator.of(context).pop('delete'),
             icon: const Icon(Icons.delete, color: Colors.red),
-            label: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            label:
+                Text(tr('Eliminar'), style: const TextStyle(color: Colors.red)),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop('cancel'),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
         ],
       ),
@@ -331,13 +348,13 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
       case ConnectionAnchor.auto:
         return 'Auto';
       case ConnectionAnchor.top:
-        return 'Arriba';
+        return tr('Arriba');
       case ConnectionAnchor.bottom:
-        return 'Abajo';
+        return tr('Abajo');
       case ConnectionAnchor.left:
-        return 'Izquierda';
+        return tr('Izquierda');
       case ConnectionAnchor.right:
-        return 'Derecha';
+        return tr('Derecha');
     }
   }
 
@@ -352,24 +369,31 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
     final String? newLabel = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Editar Etiqueta'),
+        title: Text(tr('Editar Etiqueta')),
         content: TextField(
           controller: labelController,
           decoration: InputDecoration(
-            labelText: 'Etiqueta',
-            hintText: 'ej: ${words.yesLabel}, ${words.noLabel}, '
-                '${words.trueLabel}, ${words.falseLabel}',
+            labelText: tr('Etiqueta'),
+            hintText: tr(
+                'ej: {0}, {1}, '
+                '{2}, {3}',
+                [
+                  words.yesLabel,
+                  words.noLabel,
+                  words.trueLabel,
+                  words.falseLabel
+                ]),
           ),
           autofocus: true,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(null),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(labelController.text),
-            child: const Text('Guardar'),
+            child: Text(tr('Guardar')),
           ),
         ],
       ),
@@ -403,14 +427,14 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
     // Un nodo terminal de fin no puede tener salidas
     if (TerminalInfo.of(source).isEnd) {
       _showSnackBar(
-          'Un nodo terminal de fin no puede tener conexiones de salida');
+          tr('Un nodo terminal de fin no puede tener conexiones de salida'));
       return false;
     }
 
     // Un nodo terminal de inicio no puede tener entradas
     if (TerminalInfo.of(target).isStart) {
-      _showSnackBar(
-          'Un nodo terminal de inicio no puede tener conexiones de entrada');
+      _showSnackBar(tr(
+          'Un nodo terminal de inicio no puede tener conexiones de entrada'));
       return false;
     }
 

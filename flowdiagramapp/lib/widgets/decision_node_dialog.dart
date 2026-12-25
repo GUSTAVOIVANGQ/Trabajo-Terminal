@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
 import '../models/node_dialog_result.dart';
+import '../l10n/app_text.dart';
 
 class DecisionNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -36,14 +37,14 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
   late TextEditingController _freeCtrl;
 
   static const _compOps = ['>', '<', '>=', '<=', '==', '!='];
-  static const _compOpLabels = {
-    '>': 'mayor que  ( > )',
-    '<': 'menor que  ( < )',
-    '>=': 'mayor o igual  ( >= )',
-    '<=': 'menor o igual  ( <= )',
-    '==': 'igual a  ( == )',
-    '!=': 'diferente de  ( != )',
-  };
+  static Map<String, String> get _compOpLabels => {
+        '>': tr('mayor que  ( > )'),
+        '<': tr('menor que  ( < )'),
+        '>=': tr('mayor o igual  ( >= )'),
+        '<=': tr('menor o igual  ( <= )'),
+        '==': tr('igual a  ( == )'),
+        '!=': tr('diferente de  ( != )'),
+      };
 
   @override
   void initState() {
@@ -181,7 +182,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         children: [
           Icon(Icons.diamond_outlined, color: Colors.orange[700]),
           const SizedBox(width: 8),
-          const Text('Decisión'),
+          Text(tr('Decisión')),
         ],
       ),
       content: SingleChildScrollView(
@@ -205,12 +206,12 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                     Icon(Icons.info_outline,
                         size: 18, color: Colors.orange[700]),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Evalúa una condición y dirige el flujo por una de '
-                        'sus salidas. Las salidas se etiquetan con '
-                        'Sí / No o Verdadero / Falso.',
-                        style: TextStyle(fontSize: 13),
+                        tr('Evalúa una condición y dirige el flujo por una de '
+                            'sus salidas. Las salidas se etiquetan con '
+                            'Sí / No o Verdadero / Falso.'),
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
@@ -219,16 +220,17 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
               const SizedBox(height: 20),
 
               // Selector de modo — cuadrícula 2×2
-              const Text('Tipo de condición',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(tr('Tipo de condición'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: _ModeCard(
-                      label: 'Comparación',
+                      label: tr('Comparación'),
                       icon: Icons.compare_arrows,
-                      example: 'edad > 18',
+                      example: tr('edad > 18'),
                       selected: _mode == 'simple',
                       onTap: () => setState(() => _mode = 'simple'),
                     ),
@@ -236,7 +238,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _ModeCard(
-                      label: 'Compuesta',
+                      label: tr('Compuesta'),
                       icon: Icons.account_tree_outlined,
                       example: 'a>0 && a<100',
                       selected: _mode == 'compound',
@@ -250,9 +252,9 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                 children: [
                   Expanded(
                     child: _ModeCard(
-                      label: 'Verificar estado',
+                      label: tr('Verificar estado'),
                       icon: Icons.check_circle_outline,
-                      example: '¿encontrado?',
+                      example: tr('¿encontrado?'),
                       selected: _mode == 'check',
                       onTap: () => setState(() => _mode = 'check'),
                     ),
@@ -260,9 +262,9 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _ModeCard(
-                      label: 'Texto libre',
+                      label: tr('Texto libre'),
                       icon: Icons.edit_outlined,
-                      example: '¿cualquier\ncondición?',
+                      example: tr('¿cualquier\ncondición?'),
                       selected: _mode == 'free',
                       onTap: () => setState(() => _mode = 'free'),
                     ),
@@ -299,8 +301,8 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Recuerda etiquetar las salidas (Sí / No) '
-                        'en las flechas que salen del rombo.',
+                        tr('Recuerda etiquetar las salidas (Sí / No) '
+                            'en las flechas que salen del rombo.'),
                         style: TextStyle(
                             fontSize: 12,
                             color:
@@ -317,14 +319,14 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: preview.isEmpty
               ? null
               : () =>
                   Navigator.of(context).pop(NodeDialogResult.simple(preview)),
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );
@@ -333,24 +335,24 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
   // ── Comparación simple ─────────────────────────────────────────────────────
   List<Widget> _buildSimpleFields() {
     return [
-      const Text('Comparación',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('Comparación'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 8),
       TextField(
         controller: _simpleLeftCtrl,
-        decoration: const InputDecoration(
-          labelText: 'Variable o valor',
-          hintText: 'Ej: edad, nota, contador',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          labelText: tr('Variable o valor'),
+          hintText: tr('Ej: edad, nota, contador'),
+          border: const OutlineInputBorder(),
         ),
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: 10),
       DropdownButtonFormField<String>(
         value: _simpleOp,
-        decoration: const InputDecoration(
-          labelText: 'Condición',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          labelText: tr('Condición'),
+          border: const OutlineInputBorder(),
         ),
         items: _compOps
             .map((op) => DropdownMenuItem(
@@ -363,10 +365,10 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
       const SizedBox(height: 10),
       TextField(
         controller: _simpleRightCtrl,
-        decoration: const InputDecoration(
-          labelText: 'Comparar con',
-          hintText: 'Ej: 18, 0, limite',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          labelText: tr('Comparar con'),
+          hintText: tr('Ej: 18, 0, limite'),
+          border: const OutlineInputBorder(),
         ),
         onChanged: (_) => setState(() {}),
       ),
@@ -376,11 +378,11 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
   // ── Condición compuesta ────────────────────────────────────────────────────
   List<Widget> _buildCompoundFields() {
     return [
-      const Text('Condición compuesta',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('Condición compuesta'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 4),
       Text(
-        'Combina dos comparaciones con Y (&&) u O (||)',
+        tr('Combina dos comparaciones con Y (&&) u O (||)'),
         style: TextStyle(
             fontSize: 12,
             color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -391,7 +393,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         rightCtrl: _compRight1Ctrl,
         currentOp: _compOp1,
         onOpChanged: (v) => setState(() => _compOp1 = v),
-        label: 'Primera condición',
+        label: tr('Primera condición'),
       ),
       const SizedBox(height: 10),
       // Selector Y / O
@@ -417,7 +419,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         rightCtrl: _compRight2Ctrl,
         currentOp: _compOp2,
         onOpChanged: (v) => setState(() => _compOp2 = v),
-        label: 'Segunda condición',
+        label: tr('Segunda condición'),
       ),
     ];
   }
@@ -477,8 +479,8 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
               flex: 4,
               child: TextField(
                 controller: rightCtrl,
-                decoration: const InputDecoration(
-                  hintText: 'valor',
+                decoration: InputDecoration(
+                  hintText: tr('valor'),
                   border: OutlineInputBorder(),
                   isDense: true,
                 ),
@@ -494,11 +496,11 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
   // ── Verificar estado ───────────────────────────────────────────────────────
   List<Widget> _buildCheckFields() {
     return [
-      const Text('Verificar estado',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('Verificar estado'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 4),
       Text(
-        'Para condiciones que son verdaderas o falsas por sí solas.',
+        tr('Para condiciones que son verdaderas o falsas por sí solas.'),
         style: TextStyle(
             fontSize: 12,
             color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -506,20 +508,20 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
       const SizedBox(height: 12),
       TextField(
         controller: _checkVarCtrl,
-        decoration: const InputDecoration(
-          labelText: 'Variable o condición',
-          hintText: 'Ej: encontrado, esPar, lista vacía',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          labelText: tr('Variable o condición'),
+          hintText: tr('Ej: encontrado, esPar, lista vacía'),
+          border: const OutlineInputBorder(),
         ),
         onChanged: (_) => setState(() {}),
       ),
       const SizedBox(height: 8),
       SwitchListTile(
-        title: const Text('Negar la condición'),
+        title: Text(tr('Negar la condición')),
         subtitle: Text(
           _checkNegated
-              ? 'Se evalúa: ¿NO ${_checkVarCtrl.text.trim()}?'
-              : 'Se evalúa: ¿${_checkVarCtrl.text.trim()}?',
+              ? tr('Se evalúa: ¿NO {0}?', [_checkVarCtrl.text.trim()])
+              : tr('Se evalúa: ¿{0}?', [_checkVarCtrl.text.trim()]),
           style: const TextStyle(fontSize: 12),
         ),
         value: _checkNegated,
@@ -532,16 +534,16 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
   // ── Texto libre ────────────────────────────────────────────────────────────
   List<Widget> _buildFreeFields() {
     return [
-      const Text('Condición',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('Condición'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 8),
       TextField(
         controller: _freeCtrl,
         maxLines: 2,
-        decoration: const InputDecoration(
-          hintText: 'Ej: numero % 2 == 0\n    saldo > deuda',
-          border: OutlineInputBorder(),
-          helperText: 'Se agregarán ¿? automáticamente si no los escribes.',
+        decoration: InputDecoration(
+          hintText: tr('Ej: numero % 2 == 0\n    saldo > deuda'),
+          border: const OutlineInputBorder(),
+          helperText: tr('Se agregarán ¿? automáticamente si no los escribes.'),
         ),
         onChanged: (_) => setState(() {}),
       ),
@@ -565,7 +567,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
             children: [
               Icon(Icons.visibility, size: 16, color: Colors.orange[700]),
               const SizedBox(width: 6),
-              Text('Vista previa',
+              Text(tr('Vista previa'),
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.orange[900],
@@ -574,7 +576,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
           ),
           const SizedBox(height: 8),
           Text(
-            preview.isEmpty ? '(completa los campos)' : preview,
+            preview.isEmpty ? tr('(completa los campos)') : preview,
             style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 14,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
 import '../models/node_dialog_result.dart';
+import '../l10n/app_text.dart';
 
 class PreparationNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -102,7 +103,7 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
           Icon(Icons.hexagon_outlined,
               color: Theme.of(context).colorScheme.secondary),
           const SizedBox(width: 8),
-          const Text('Preparación'),
+          Text(tr('Preparación')),
         ],
       ),
       content: SingleChildScrollView(
@@ -129,11 +130,11 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
                         size: 18,
                         color: Theme.of(context).colorScheme.secondary),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Sirve para inicializar variables antes de un proceso, '
-                        'o para definir el control de un bucle.',
-                        style: TextStyle(fontSize: 13),
+                        tr('Sirve para inicializar variables antes de un proceso, '
+                            'o para definir el control de un bucle.'),
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
@@ -142,15 +143,16 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
               const SizedBox(height: 20),
 
               // Selector de modo
-              const Text('¿Para qué se usa?',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(tr('¿Para qué se usa?'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: _OptionCard(
-                      label: 'Inicializar',
-                      description: 'Asignar valor inicial a una variable',
+                      label: tr('Inicializar'),
+                      description: tr('Asignar valor inicial a una variable'),
                       icon: Icons.edit_note,
                       selected: !_isLoopMode,
                       onTap: () => setState(() => _isLoopMode = false),
@@ -159,8 +161,8 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _OptionCard(
-                      label: 'Control de bucle',
-                      description: 'Definir inicio, fin y paso',
+                      label: tr('Control de bucle'),
+                      description: tr('Definir inicio, fin y paso'),
                       icon: Icons.loop,
                       selected: _isLoopMode,
                       onTap: () => setState(() => _isLoopMode = true),
@@ -172,40 +174,40 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
 
               // Campos según el modo
               if (!_isLoopMode) ...[
-                const Text('Variable a inicializar',
-                    style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                Text(tr('Variable a inicializar'),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _varNameController,
-                  decoration: const InputDecoration(
-                    labelText: 'Nombre',
-                    hintText: 'Ej: suma, contador, i',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: tr('Nombre'),
+                    hintText: tr('Ej: suma, contador, i'),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _varValueController,
-                  decoration: const InputDecoration(
-                    labelText: 'Valor inicial',
-                    hintText: 'Ej: 0, 1, -1',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: tr('Valor inicial'),
+                    hintText: tr('Ej: 0, 1, -1'),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
               ] else ...[
-                const Text('Control del bucle',
-                    style:
-                        TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                Text(tr('Control del bucle'),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold, fontSize: 15)),
                 const SizedBox(height: 8),
                 TextField(
                   controller: _loopVarController,
-                  decoration: const InputDecoration(
-                    labelText: 'Variable de control',
-                    hintText: 'Ej: i, contador, indice',
-                    border: OutlineInputBorder(),
+                  decoration: InputDecoration(
+                    labelText: tr('Variable de control'),
+                    hintText: tr('Ej: i, contador, indice'),
+                    border: const OutlineInputBorder(),
                   ),
                   onChanged: (_) => setState(() {}),
                 ),
@@ -215,10 +217,10 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
                     Expanded(
                       child: TextField(
                         controller: _loopStartController,
-                        decoration: const InputDecoration(
-                          labelText: 'Inicio',
+                        decoration: InputDecoration(
+                          labelText: tr('Inicio'),
                           hintText: '0',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
@@ -228,10 +230,10 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
                     Expanded(
                       child: TextField(
                         controller: _loopEndController,
-                        decoration: const InputDecoration(
-                          labelText: 'Fin (< este valor)',
+                        decoration: InputDecoration(
+                          labelText: tr('Fin (< este valor)'),
                           hintText: '10',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
@@ -241,10 +243,10 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
                     Expanded(
                       child: TextField(
                         controller: _loopStepController,
-                        decoration: const InputDecoration(
-                          labelText: 'Paso',
+                        decoration: InputDecoration(
+                          labelText: tr('Paso'),
                           hintText: '1',
-                          border: OutlineInputBorder(),
+                          border: const OutlineInputBorder(),
                         ),
                         keyboardType: TextInputType.number,
                         onChanged: (_) => setState(() {}),
@@ -272,7 +274,7 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
                             size: 16,
                             color: Theme.of(context).colorScheme.primary),
                         const SizedBox(width: 6),
-                        Text('Vista previa',
+                        Text(tr('Vista previa'),
                             style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Theme.of(context).colorScheme.primary,
@@ -281,7 +283,7 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      preview.isEmpty ? '(completa los campos)' : preview,
+                      preview.isEmpty ? tr('(completa los campos)') : preview,
                       style: TextStyle(
                         fontFamily: 'monospace',
                         fontSize: 14,
@@ -298,7 +300,7 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: preview.isEmpty
@@ -306,7 +308,7 @@ class _PreparationNodeDialogState extends State<PreparationNodeDialog> {
               : () {
                   Navigator.of(context).pop(NodeDialogResult.simple(preview));
                 },
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );

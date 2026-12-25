@@ -41,8 +41,8 @@ extension _OptimizerDeadCode on DiagramCodeOptimizer {
       if (stmt.condition is BooleanLiteralNode) {
         final boolCondition = stmt.condition as BooleanLiteralNode;
         _deadCodeRemoved++;
-        _changes.add(
-            'Eliminado: if con condición constante ${boolCondition.value}');
+        _changes.add(tr('Eliminado: if con condición constante {0}',
+            [boolCondition.value]));
 
         if (boolCondition.value) {
           return _eliminateDeadCodeInStatement(stmt.thenBranch);
@@ -78,7 +78,7 @@ extension _OptimizerDeadCode on DiagramCodeOptimizer {
         final boolCondition = stmt.condition as BooleanLiteralNode;
         if (!boolCondition.value) {
           _deadCodeRemoved++;
-          _changes.add('Eliminado: while con condición siempre falsa');
+          _changes.add(tr('Eliminado: while con condición siempre falsa'));
           return null;
         }
       }
@@ -105,7 +105,7 @@ extension _OptimizerDeadCode on DiagramCodeOptimizer {
         final boolCondition = stmt.condition as BooleanLiteralNode;
         if (!boolCondition.value) {
           _deadCodeRemoved++;
-          _changes.add('Eliminado: for con condición siempre falsa');
+          _changes.add(tr('Eliminado: for con condición siempre falsa'));
           // Still execute initializer if it has side effects
           if (stmt.initializer != null) {
             return ExpressionStatementNode(
@@ -134,7 +134,7 @@ extension _OptimizerDeadCode on DiagramCodeOptimizer {
       for (final s in stmt.statements) {
         if (foundReturn) {
           _deadCodeRemoved++;
-          _changes.add('Eliminado: código después de return');
+          _changes.add(tr('Eliminado: código después de return'));
           continue;
         }
 
@@ -218,7 +218,7 @@ extension _OptimizerDeadCode on DiagramCodeOptimizer {
         final elseBlock = stmt.elseBranch as BlockStatementNode;
         if (elseBlock.statements.isEmpty) {
           _controlFlowOptimized++;
-          _changes.add('Eliminado: else vacío');
+          _changes.add(tr('Eliminado: else vacío'));
           return IfStatementNode(
             condition: stmt.condition,
             thenBranch: _optimizeControlFlowInStatement(stmt.thenBranch),

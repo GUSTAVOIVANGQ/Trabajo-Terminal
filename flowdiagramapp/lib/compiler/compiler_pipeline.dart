@@ -22,6 +22,7 @@ import 'code_generator_advanced.dart';
 import 'ast_nodes.dart';
 import 'compiler_errors.dart';
 import 'program_flow.dart';
+import '../l10n/app_text.dart';
 
 /// Options for the compiler pipeline
 class CompilerOptions {
@@ -134,33 +135,33 @@ class CompilationResult {
     buffer.writeln(
         '╔════════════════════════════════════════════════════════════╗');
     buffer.writeln(
-        '║           REPORTE DE COMPILACIÓN - FLOWCODE                ║');
+        tr('║           REPORTE DE COMPILACIÓN - FLOWCODE                ║'));
     buffer.writeln(
         '╚════════════════════════════════════════════════════════════╝');
     buffer.writeln('');
 
     // Status
     if (success) {
-      buffer.writeln('✅ COMPILACIÓN EXITOSA');
+      buffer.writeln(tr('✅ COMPILACIÓN EXITOSA'));
     } else {
-      buffer.writeln('❌ COMPILACIÓN FALLIDA');
+      buffer.writeln(tr('❌ COMPILACIÓN FALLIDA'));
     }
     buffer.writeln('');
 
     // Metrics
-    buffer.writeln('📊 MÉTRICAS:');
-    buffer
-        .writeln('   • Tiempo de compilación: ${metrics.compilationTimeMs} ms');
-    buffer.writeln('   • Nodos procesados: ${metrics.nodesProcessed}');
-    buffer.writeln('   • Tokens generados: ${metrics.tokensGenerated}');
-    buffer.writeln('   • Símbolos en tabla: ${metrics.symbolsInTable}');
-    buffer.writeln('   • Errores: ${metrics.errorCount}');
-    buffer.writeln('   • Advertencias: ${metrics.warningCount}');
+    buffer.writeln(tr('📊 MÉTRICAS:'));
+    buffer.writeln(
+        tr('   • Tiempo de compilación: {0} ms', [metrics.compilationTimeMs]));
+    buffer.writeln(tr('   • Nodos procesados: {0}', [metrics.nodesProcessed]));
+    buffer.writeln(tr('   • Tokens generados: {0}', [metrics.tokensGenerated]));
+    buffer.writeln(tr('   • Símbolos en tabla: {0}', [metrics.symbolsInTable]));
+    buffer.writeln(tr('   • Errores: {0}', [metrics.errorCount]));
+    buffer.writeln(tr('   • Advertencias: {0}', [metrics.warningCount]));
     buffer.writeln('');
 
     // Errors
     if (errors.isNotEmpty) {
-      buffer.writeln('📋 ERRORES Y ADVERTENCIAS:');
+      buffer.writeln(tr('📋 ERRORES Y ADVERTENCIAS:'));
       for (final error in errors.all) {
         buffer.writeln('   ${error.severity.emoji} ${error.toString()}');
       }
@@ -169,42 +170,43 @@ class CompilationResult {
 
     // Symbol table summary
     if (symbolTable != null) {
-      buffer.writeln('📝 TABLA DE SÍMBOLOS:');
+      buffer.writeln(tr('📝 TABLA DE SÍMBOLOS:'));
       for (final symbol in symbolTable!.allSymbols.take(10)) {
         buffer
             .writeln('   • ${symbol.name}: ${symbol.dataType.cRepresentation}');
       }
       if (symbolTable!.symbolCount > 10) {
-        buffer.writeln('   ... y ${symbolTable!.symbolCount - 10} más');
+        buffer.writeln(tr('   ... y {0} más', [symbolTable!.symbolCount - 10]));
       }
       buffer.writeln('');
     }
 
     // AST summary
     if (ast != null) {
-      buffer.writeln('🌳 ÁRBOL DE SINTAXIS ABSTRACTA:');
-      buffer.writeln('   • Nodos del diagrama: ${ast!.diagramNodes.length}');
+      buffer.writeln(tr('🌳 ÁRBOL DE SINTAXIS ABSTRACTA:'));
       buffer.writeln(
-          '   • Declaraciones globales: ${ast!.globalDeclarations.length}');
+          tr('   • Nodos del diagrama: {0}', [ast!.diagramNodes.length]));
+      buffer.writeln(tr('   • Declaraciones globales: {0}',
+          [ast!.globalDeclarations.length]));
       final lines = ast!.toTreeString().split('\n').take(15).toList();
       for (final line in lines) {
         buffer.writeln('   $line');
       }
       if (ast!.toTreeString().split('\n').length > 15) {
-        buffer.writeln('   ... (AST truncado)');
+        buffer.writeln(tr('   ... (AST truncado)'));
       }
       buffer.writeln('');
     }
 
     // Generated code preview
     if (generatedCode != null && generatedCode!.isNotEmpty) {
-      buffer.writeln('💻 CÓDIGO GENERADO (vista previa):');
+      buffer.writeln(tr('💻 CÓDIGO GENERADO (vista previa):'));
       final lines = generatedCode!.split('\n').take(20).toList();
       for (final line in lines) {
         buffer.writeln('   $line');
       }
       if (generatedCode!.split('\n').length > 20) {
-        buffer.writeln('   ... (código truncado)');
+        buffer.writeln(tr('   ... (código truncado)'));
       }
     }
 
@@ -347,14 +349,14 @@ class DiagramCompilerPipeline {
     int lexicalTime = 0;
     int syntacticTime = 0;
 
-    _messages.add('Iniciando compilación...');
-    _messages.add(
-        'Opciones: optimización=${options.optimizationLevel}, estricto=${options.strictTypeChecking}');
+    _messages.add(tr('Iniciando compilación...'));
+    _messages.add(tr('Opciones: optimización={0}, estricto={1}',
+        [options.optimizationLevel, options.strictTypeChecking]));
 
     // ═══════════════════════════════════════════════════════════
     // PHASE 1: LEXICAL ANALYSIS
     // ═══════════════════════════════════════════════════════════
-    _messages.add('Fase 1: Análisis Léxico...');
+    _messages.add(tr('Fase 1: Análisis Léxico...'));
     final lexicalStopwatch = Stopwatch()..start();
 
     final lexicalResult = _lexicalAnalyzer.analyzeDiagram(nodes, connections);
@@ -367,12 +369,14 @@ class DiagramCompilerPipeline {
       _errors.add(error);
     }
 
-    _messages.add('  - Nodos analizados: ${lexicalResult.nodeResults.length}');
-    _messages.add('  - Tokens extraídos: ${lexicalResult.tokenCount}');
     _messages.add(
-        '  - Símbolos encontrados: ${lexicalResult.symbolTable.symbolCount}');
-    _messages.add('  - Errores léxicos: ${lexicalResult.errors.length}');
-    _messages.add('  - Tiempo: ${lexicalTime}ms');
+        tr('  - Nodos analizados: {0}', [lexicalResult.nodeResults.length]));
+    _messages.add(tr('  - Tokens extraídos: {0}', [lexicalResult.tokenCount]));
+    _messages.add(tr('  - Símbolos encontrados: {0}',
+        [lexicalResult.symbolTable.symbolCount]));
+    _messages
+        .add(tr('  - Errores léxicos: {0}', [lexicalResult.errors.length]));
+    _messages.add(tr('  - Tiempo: {0}ms', [lexicalTime]));
 
     // Check for fatal errors
     if (_errors.hasFatalErrors) {
@@ -398,7 +402,7 @@ class DiagramCompilerPipeline {
     // ═══════════════════════════════════════════════════════════
     // PHASE 2: SYNTACTIC ANALYSIS
     // ═══════════════════════════════════════════════════════════
-    _messages.add('Fase 2: Análisis Sintáctico...');
+    _messages.add(tr('Fase 2: Análisis Sintáctico...'));
     final syntacticStopwatch = Stopwatch()..start();
 
     final syntaxResult = _syntaxAnalyzer.analyzeDiagram(nodes, connections);
@@ -411,11 +415,15 @@ class DiagramCompilerPipeline {
       _errors.add(error);
     }
 
-    _messages.add('  - Nodos parseados: ${syntaxResult.nodeResults.length}');
-    _messages.add('  - Statements generados: ${syntaxResult.totalStatements}');
-    _messages.add('  - AST generado: ${syntaxResult.ast != null ? "✓" : "✗"}');
-    _messages.add('  - Errores sintácticos: ${syntaxResult.errors.length}');
-    _messages.add('  - Tiempo: ${syntacticTime}ms');
+    _messages
+        .add(tr('  - Nodos parseados: {0}', [syntaxResult.nodeResults.length]));
+    _messages.add(
+        tr('  - Statements generados: {0}', [syntaxResult.totalStatements]));
+    _messages.add(
+        tr('  - AST generado: {0}', [syntaxResult.ast != null ? "✓" : "✗"]));
+    _messages
+        .add(tr('  - Errores sintácticos: {0}', [syntaxResult.errors.length]));
+    _messages.add(tr('  - Tiempo: {0}ms', [syntacticTime]));
 
     // Check for fatal errors after syntax analysis
     if (_errors.hasFatalErrors || !syntaxResult.isValid) {
@@ -444,7 +452,7 @@ class DiagramCompilerPipeline {
     // ═══════════════════════════════════════════════════════════
     // PHASE 3: SEMANTIC ANALYSIS
     // ═══════════════════════════════════════════════════════════
-    _messages.add('Fase 3: Análisis Semántico...');
+    _messages.add(tr('Fase 3: Análisis Semántico...'));
     final semanticStopwatch = Stopwatch()..start();
 
     final units = <FlowUnit>[];
@@ -467,12 +475,14 @@ class DiagramCompilerPipeline {
       _errors.add(warning);
     }
 
-    _messages.add('  - Nodos analizados: ${semanticResult.nodeResults.length}');
     _messages.add(
-        '  - Variables en tabla: ${semanticResult.symbolTable.symbolCount}');
-    _messages.add('  - Errores semánticos: ${semanticResult.errorCount}');
-    _messages.add('  - Advertencias: ${semanticResult.warningCount}');
-    _messages.add('  - Tiempo: ${semanticTime}ms');
+        tr('  - Nodos analizados: {0}', [semanticResult.nodeResults.length]));
+    _messages.add(tr('  - Variables en tabla: {0}',
+        [semanticResult.symbolTable.symbolCount]));
+    _messages
+        .add(tr('  - Errores semánticos: {0}', [semanticResult.errorCount]));
+    _messages.add(tr('  - Advertencias: {0}', [semanticResult.warningCount]));
+    _messages.add(tr('  - Tiempo: {0}ms', [semanticTime]));
 
     // Check for errors after semantic analysis
     if (semanticResult.errors.isNotEmpty) {
@@ -503,7 +513,7 @@ class DiagramCompilerPipeline {
     // ═══════════════════════════════════════════════════════════
     // PHASE 4: OPTIMIZATION
     // ═══════════════════════════════════════════════════════════
-    _messages.add('Fase 4: Optimización...');
+    _messages.add(tr('Fase 4: Optimización...'));
     final optimizationStopwatch = Stopwatch()..start();
 
     OptimizationResult? optimizationResult;
@@ -525,28 +535,29 @@ class DiagramCompilerPipeline {
         _errors.add(error);
       }
 
-      _messages.add(
-          '  - Optimizaciones aplicadas: ${optimizationResult.totalOptimizations}');
-      _messages.add(
-          '  - Constantes plegadas: ${optimizationResult.metrics.constantsFolded}');
-      _messages.add(
-          '  - Código muerto eliminado: ${optimizationResult.metrics.deadCodeRemoved}');
-      _messages.add(
-          '  - Expresiones simplificadas: ${optimizationResult.metrics.expressionsSimplified}');
-      _messages.add(
-          '  - Reducción de tamaño: ${optimizationResult.metrics.sizeReductionPercent.toStringAsFixed(1)}%');
+      _messages.add(tr('  - Optimizaciones aplicadas: {0}',
+          [optimizationResult.totalOptimizations]));
+      _messages.add(tr('  - Constantes plegadas: {0}',
+          [optimizationResult.metrics.constantsFolded]));
+      _messages.add(tr('  - Código muerto eliminado: {0}',
+          [optimizationResult.metrics.deadCodeRemoved]));
+      _messages.add(tr('  - Expresiones simplificadas: {0}',
+          [optimizationResult.metrics.expressionsSimplified]));
+      _messages.add(tr('  - Reducción de tamaño: {0}%', [
+        optimizationResult.metrics.sizeReductionPercent.toStringAsFixed(1)
+      ]));
     } else {
-      _messages.add('  - Optimización deshabilitada (nivel 0)');
+      _messages.add(tr('  - Optimización deshabilitada (nivel 0)'));
     }
 
     optimizationStopwatch.stop();
     final optimizationTime = optimizationStopwatch.elapsedMilliseconds;
-    _messages.add('  - Tiempo: ${optimizationTime}ms');
+    _messages.add(tr('  - Tiempo: {0}ms', [optimizationTime]));
 
     // ═══════════════════════════════════════════════════════════
     // PHASE 5: CODE GENERATION
     // ═══════════════════════════════════════════════════════════
-    _messages.add('Fase 5: Generación de Código...');
+    _messages.add(tr('Fase 5: Generación de Código...'));
     final codeGenStopwatch = Stopwatch()..start();
 
     String? generatedCode;
@@ -573,15 +584,15 @@ class DiagramCompilerPipeline {
         _errors.add(error);
       }
 
-      _messages
-          .add('  - Líneas de código: ${codeGenResult.metrics.linesOfCode}');
       _messages.add(
-          '  - Variables utilizadas: ${codeGenResult.metrics.variablesUsed}');
+          tr('  - Líneas de código: {0}', [codeGenResult.metrics.linesOfCode]));
+      _messages.add(tr('  - Variables utilizadas: {0}',
+          [codeGenResult.metrics.variablesUsed]));
     } catch (e) {
-      _messages.add('  - Error en generación: $e');
+      _messages.add(tr('  - Error en generación: {0}', [e]));
       _errors.add(CompilerError(
         code: CompilerErrorCode.codeGenerationFailed,
-        message: 'Error durante la generación de código: $e',
+        message: tr('Error durante la generación de código: {0}', [e]),
         phase: CompilerPhase.codeGen,
         severity: CompilerSeverity.error,
       ));
@@ -589,13 +600,13 @@ class DiagramCompilerPipeline {
 
     codeGenStopwatch.stop();
     final codeGenTime = codeGenStopwatch.elapsedMilliseconds;
-    _messages.add('  - Tiempo: ${codeGenTime}ms');
+    _messages.add(tr('  - Tiempo: {0}ms', [codeGenTime]));
 
     // Return success after code generation
     stopwatch.stop();
 
-    _messages
-        .add('Compilación completada en ${stopwatch.elapsedMilliseconds}ms');
+    _messages.add(
+        tr('Compilación completada en {0}ms', [stopwatch.elapsedMilliseconds]));
 
     return CompilationResult(
       success: !_errors.hasErrors && generatedCode != null,

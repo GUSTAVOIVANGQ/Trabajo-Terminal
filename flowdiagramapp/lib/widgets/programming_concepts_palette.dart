@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_text.dart';
 
 enum ProgrammingConceptType {
   scanf,
@@ -42,7 +43,7 @@ class ProgrammingConceptsPalette extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: Text(
-              'C Concepts',
+              tr('Conceptos de C'),
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.bold,
@@ -59,13 +60,13 @@ class ProgrammingConceptsPalette extends StatelessWidget {
           _buildConceptItem(
               context,
               ProgrammingConceptType.declareInt,
-              'int var',
+              tr('Variable int'),
               Colors.blue,
               Colors.orange), // Custom icon handled below if needed
           _buildConceptItem(context, ProgrammingConceptType.assignment,
-              'Assign', Icons.calculate, Colors.blueGrey),
-          _buildConceptItem(context, ProgrammingConceptType.loopFor, 'For Loop',
-              Icons.refresh, Colors.green),
+              tr('Asignar'), Icons.calculate, Colors.blueGrey),
+          _buildConceptItem(context, ProgrammingConceptType.loopFor,
+              tr('Ciclo For'), Icons.refresh, Colors.green),
           _buildConceptItem(context, ProgrammingConceptType.loopWhile, 'While',
               Icons.repeat, Colors.lightGreen),
           _buildConceptItem(context, ProgrammingConceptType.loopDoWhile,
@@ -75,11 +76,11 @@ class ProgrammingConceptsPalette extends StatelessWidget {
           _buildConceptItem(context, ProgrammingConceptType.switchStructure,
               'Switch', Icons.list_alt, Colors.deepPurple),
           _buildConceptItem(context, ProgrammingConceptType.function,
-              'Function', Icons.functions, Colors.pink),
+              tr('Función'), Icons.functions, Colors.pink),
           _buildConceptItem(context, ProgrammingConceptType.struct, 'Struct',
               Icons.view_module, Colors.brown),
-          _buildConceptItem(context, ProgrammingConceptType.pointer, 'Pointer',
-              Icons.arrow_right_alt, Colors.redAccent),
+          _buildConceptItem(context, ProgrammingConceptType.pointer,
+              tr('Puntero'), Icons.arrow_right_alt, Colors.redAccent),
         ],
       ),
     );
@@ -88,7 +89,7 @@ class ProgrammingConceptsPalette extends StatelessWidget {
   Widget _buildConceptItem(BuildContext context, ProgrammingConceptType type,
       String label, dynamic iconOrColor, Color color) {
     return Tooltip(
-      message: 'Add $label structure',
+      message: tr('Agregar: {0}', [label]),
       child: InkWell(
         onTap: () => onConceptSelected(type),
         child: Container(

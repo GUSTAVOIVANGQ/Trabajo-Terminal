@@ -4,6 +4,7 @@ import '../models/metric_model.dart';
 import '../models/user_model.dart';
 import 'auth_service.dart';
 import 'analytics_service.dart';
+import '../l10n/app_text.dart';
 
 class MetricsService {
   static final MetricsService _instance = MetricsService._internal();
@@ -163,7 +164,7 @@ class MetricsService {
   Future<MetricsSummary> getUserMetricsSummary() async {
     final user = _authService.currentUser;
     if (user == null) {
-      throw Exception('Usuario no autenticado');
+      throw Exception(tr('Usuario no autenticado'));
     }
 
     return MetricsSummary.fromUserMetrics(user.metrics);
@@ -173,19 +174,19 @@ class MetricsService {
   Future<GlobalMetrics> getGlobalMetrics() async {
     final user = _authService.currentUser;
     if (user == null) {
-      throw Exception('Usuario no autenticado');
+      throw Exception(tr('Usuario no autenticado'));
     }
 
     // Verificar permisos de administrador
     if (!user.isAdmin) {
-      throw Exception(
-          'Acceso denegado: Solo administradores pueden ver métricas globales');
+      throw Exception(tr(
+          'Acceso denegado: Solo administradores pueden ver métricas globales'));
     }
 
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
       throw Exception(
-          'Se requiere conexión a internet para obtener métricas globales');
+          tr('Se requiere conexión a internet para obtener métricas globales'));
     }
 
     try {
@@ -204,7 +205,8 @@ class MetricsService {
       if (e.toString().contains('permission-denied')) {
         return _createDefaultGlobalMetrics();
       }
-      throw Exception('Error obteniendo métricas globales: ${e.toString()}');
+      throw Exception(
+          tr('Error obteniendo métricas globales: {0}', [e.toString()]));
     }
   }
 
@@ -231,18 +233,18 @@ class MetricsService {
   Future<List<Map<String, dynamic>>> getUsersWithMetrics() async {
     final user = _authService.currentUser;
     if (user == null) {
-      throw Exception('Usuario no autenticado');
+      throw Exception(tr('Usuario no autenticado'));
     }
 
     if (!user.isAdmin) {
-      throw Exception(
-          'Acceso denegado: Solo administradores pueden ver métricas de usuarios');
+      throw Exception(tr(
+          'Acceso denegado: Solo administradores pueden ver métricas de usuarios'));
     }
 
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
-      throw Exception(
-          'Se requiere conexión a internet para obtener métricas de usuarios');
+      throw Exception(tr(
+          'Se requiere conexión a internet para obtener métricas de usuarios'));
     }
 
     try {
@@ -272,7 +274,8 @@ class MetricsService {
           }
         ];
       }
-      throw Exception('Error obteniendo métricas de usuarios: ${e.toString()}');
+      throw Exception(
+          tr('Error obteniendo métricas de usuarios: {0}', [e.toString()]));
     }
   }
 
@@ -425,7 +428,8 @@ class MetricsService {
 
       return globalMetrics;
     } catch (e) {
-      throw Exception('Error generando métricas globales: ${e.toString()}');
+      throw Exception(
+          tr('Error generando métricas globales: {0}', [e.toString()]));
     }
   }
 

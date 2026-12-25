@@ -18,8 +18,8 @@ mixin _EditorCompileMixin on _EditorScreenStateBase {
     // Verificar que hay nodos en el diagrama
     if (nodes.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('El diagrama está vacío'),
+        SnackBar(
+          content: Text(tr('El diagrama está vacío')),
           backgroundColor: Colors.orange,
         ),
       );

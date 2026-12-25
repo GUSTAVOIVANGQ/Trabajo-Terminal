@@ -1,5 +1,6 @@
 import 'diagram_node.dart';
 import 'terminal_info.dart';
+import '../l10n/app_text.dart';
 
 part 'validation/iso5807_connection_rules.dart';
 part 'validation/iso_symbol_validation.dart';
@@ -18,7 +19,7 @@ class DiagramValidator {
     // Validar que exista al menos un nodo
     if (nodes.isEmpty) {
       return ValidationResult.withError(
-        "El diagrama está vacío. Agrega al menos un nodo de inicio.",
+        tr("El diagrama está vacío. Agrega al menos un nodo de inicio."),
       );
     }
 

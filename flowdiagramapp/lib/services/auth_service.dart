@@ -6,6 +6,7 @@ import '../models/user_model.dart';
 import 'analytics_service.dart';
 import 'crash_reporting_service.dart';
 import 'dart:convert';
+import '../l10n/app_text.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // NOTA DE SEGURIDAD
@@ -141,8 +142,8 @@ class AuthService {
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
       throw Exception(
-        'Sin conexión a internet. Si ya iniciaste sesión antes, '
-        'usa "Continuar última sesión" para trabajar offline.',
+        tr('Sin conexión a internet. Si ya iniciaste sesión antes, '
+            'usa "Continuar última sesión" para trabajar offline.'),
       );
     }
 
@@ -153,7 +154,7 @@ class AuthService {
       );
 
       final user = userCredential.user;
-      if (user == null) throw Exception('Error al iniciar sesión');
+      if (user == null) throw Exception(tr('Error al iniciar sesión'));
 
       _currentUser = await _getUserFromFirestore(user.uid);
       if (_currentUser != null) {
@@ -167,7 +168,7 @@ class AuthService {
       throw Exception(_mapFirebaseAuthError(e));
     } catch (e) {
       if (e.toString().contains('Exception:')) rethrow;
-      throw Exception('Error al iniciar sesión: ${e.toString()}');
+      throw Exception(tr('Error al iniciar sesión: {0}', [e.toString()]));
     }
   }
 
@@ -185,7 +186,7 @@ class AuthService {
     final cachedUser = await _loadUserFromCache();
     if (cachedUser == null || cachedUser.isGuest) {
       throw Exception(
-        'No hay sesión guardada. Conéctate a internet para iniciar sesión.',
+        tr('No hay sesión guardada. Conéctate a internet para iniciar sesión.'),
       );
     }
 
@@ -195,7 +196,7 @@ class AuthService {
       // Token expirado: necesita login online para renovarlo
       await _clearUserCache();
       throw Exception(
-        'La sesión expiró. Conéctate a internet para iniciar sesión nuevamente.',
+        tr('La sesión expiró. Conéctate a internet para iniciar sesión nuevamente.'),
       );
     }
 
@@ -203,7 +204,7 @@ class AuthService {
     if (firebaseUser.uid != cachedUser.uid) {
       await _clearUserCache();
       throw Exception(
-        'Los datos de sesión no coinciden. Inicia sesión nuevamente.',
+        tr('Los datos de sesión no coinciden. Inicia sesión nuevamente.'),
       );
     }
 
@@ -232,8 +233,8 @@ class AuthService {
   }) async {
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
-      throw Exception(
-          'Se requiere conexión a internet para registrar un nuevo usuario');
+      throw Exception(tr(
+          'Se requiere conexión a internet para registrar un nuevo usuario'));
     }
 
     try {
@@ -243,7 +244,7 @@ class AuthService {
       );
 
       final user = userCredential.user;
-      if (user == null) throw Exception('Error al crear usuario');
+      if (user == null) throw Exception(tr('Error al crear usuario'));
 
       try {
         await user.updateDisplayName(displayName);
@@ -281,7 +282,7 @@ class AuthService {
       throw Exception(_mapFirebaseAuthError(e));
     } catch (e) {
       if (e.toString().contains('Exception:')) rethrow;
-      throw Exception('Error al registrar usuario: ${e.toString()}');
+      throw Exception(tr('Error al registrar usuario: {0}', [e.toString()]));
     }
   }
 
@@ -311,28 +312,28 @@ class AuthService {
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
       throw Exception(
-          'Se requiere conexión a internet para eliminar la cuenta');
+          tr('Se requiere conexión a internet para eliminar la cuenta'));
     }
 
     final authUser = _auth.currentUser;
-    if (authUser == null) throw Exception('No hay usuario autenticado');
+    if (authUser == null) throw Exception(tr('No hay usuario autenticado'));
     if (_currentUser?.isGuest == true) {
-      throw Exception(
-          'Los usuarios invitados no tienen cuenta que eliminar. Cierra sesión para salir.');
+      throw Exception(tr(
+          'Los usuarios invitados no tienen cuenta que eliminar. Cierra sesión para salir.'));
     }
 
     final email = authUser.email;
     if (email == null) {
-      throw Exception('No se puede verificar el email del usuario');
+      throw Exception(tr('No se puede verificar el email del usuario'));
     }
 
     try {
-      onProgress?.call('Verificando credenciales...');
+      onProgress?.call(tr('Verificando credenciales...'));
       final credential =
           EmailAuthProvider.credential(email: email, password: password);
       await authUser.reauthenticateWithCredential(credential);
 
-      onProgress?.call('Eliminando diagramas sincronizados...');
+      onProgress?.call(tr('Eliminando diagramas sincronizados...'));
       try {
         final diagramsSnapshot = await _firestore
             .collection('users')
@@ -344,43 +345,43 @@ class AuthService {
         }
       } catch (_) {}
 
-      onProgress?.call('Eliminando datos de usuario...');
+      onProgress?.call(tr('Eliminando datos de usuario...'));
       try {
         await _firestore.collection('users').doc(authUser.uid).delete();
       } catch (_) {}
 
-      onProgress?.call('Eliminando métricas...');
+      onProgress?.call(tr('Eliminando métricas...'));
       try {
         await _firestore.collection('user_metrics').doc(authUser.uid).delete();
       } catch (_) {}
 
-      onProgress?.call('Eliminando cuenta de autenticación...');
+      onProgress?.call(tr('Eliminando cuenta de autenticación...'));
       await authUser.delete();
 
-      onProgress?.call('Limpiando datos locales...');
+      onProgress?.call(tr('Limpiando datos locales...'));
       _currentUser = null;
       await _clearUserCache();
       await _analyticsService.disableCollection();
       await _crashReportingService.disableCollection();
 
-      onProgress?.call('Cuenta eliminada exitosamente');
+      onProgress?.call(tr('Cuenta eliminada exitosamente'));
     } on FirebaseAuthException catch (e) {
       switch (e.code) {
         case 'wrong-password':
           throw Exception(
-              'Contraseña incorrecta. Verifica e intenta de nuevo.');
+              tr('Contraseña incorrecta. Verifica e intenta de nuevo.'));
         case 'requires-recent-login':
-          throw Exception(
-              'Por seguridad, cierra sesión e inicia sesión nuevamente antes de eliminar tu cuenta.');
+          throw Exception(tr(
+              'Por seguridad, cierra sesión e inicia sesión nuevamente antes de eliminar tu cuenta.'));
         case 'too-many-requests':
           throw Exception(
-              'Demasiados intentos. Espera un momento e intenta de nuevo.');
+              tr('Demasiados intentos. Espera un momento e intenta de nuevo.'));
         default:
-          throw Exception('Error de autenticación: ${e.message}');
+          throw Exception(tr('Error de autenticación: {0}', [e.message]));
       }
     } catch (e) {
       if (e.toString().contains('Exception:')) rethrow;
-      throw Exception('Error al eliminar cuenta: ${e.toString()}');
+      throw Exception(tr('Error al eliminar cuenta: {0}', [e.toString()]));
     }
   }
 
@@ -414,13 +415,14 @@ class AuthService {
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
       throw Exception(
-          'Se requiere conexión a internet para actualizar tu nombre.');
+          tr('Se requiere conexión a internet para actualizar tu nombre.'));
     }
 
     final authUser = _auth.currentUser;
-    if (authUser == null) throw Exception('No hay usuario autenticado');
+    if (authUser == null) throw Exception(tr('No hay usuario autenticado'));
     if (_currentUser?.isGuest == true) {
-      throw Exception('Los usuarios invitados no pueden cambiar su nombre.');
+      throw Exception(
+          tr('Los usuarios invitados no pueden cambiar su nombre.'));
     }
 
     try {
@@ -438,7 +440,7 @@ class AuthService {
         await _saveUserToCache(_currentUser!);
       }
     } catch (e) {
-      throw Exception('Error al actualizar el nombre: ${e.toString()}');
+      throw Exception(tr('Error al actualizar el nombre: {0}', [e.toString()]));
     }
   }
 
@@ -447,12 +449,12 @@ class AuthService {
   Future<UserModel?> syncAuthUserWithFirestore() async {
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
-      throw Exception('Se requiere conexión a internet para sincronizar');
+      throw Exception(tr('Se requiere conexión a internet para sincronizar'));
     }
 
     final authUser = _auth.currentUser;
     if (authUser == null) {
-      throw Exception('No hay usuario autenticado en Firebase');
+      throw Exception(tr('No hay usuario autenticado en Firebase'));
     }
 
     try {
@@ -469,7 +471,7 @@ class AuthService {
       final userModel = UserModel(
         uid: authUser.uid,
         email: authUser.email ?? '',
-        displayName: authUser.displayName ?? 'Usuario',
+        displayName: authUser.displayName ?? tr('Usuario'),
         role: UserRole.user,
         createdAt: now,
         lastLogin: now,
@@ -484,7 +486,7 @@ class AuthService {
       await _configureConsentServicesForCurrentUser();
       return userModel;
     } catch (e) {
-      throw Exception('Error al sincronizar usuario: ${e.toString()}');
+      throw Exception(tr('Error al sincronizar usuario: {0}', [e.toString()]));
     }
   }
 
@@ -492,7 +494,7 @@ class AuthService {
 
   Future<Map<String, dynamic>> diagnoseUserState() async {
     final hasInternet = await _hasInternetConnection();
-    if (!hasInternet) return {'error': 'Sin conexión a internet'};
+    if (!hasInternet) return {'error': tr('Sin conexión a internet')};
 
     final authUser = _auth.currentUser;
     UserModel? firestoreUser;
@@ -556,25 +558,25 @@ class AuthService {
   String _mapFirebaseAuthError(FirebaseAuthException e) {
     switch (e.code) {
       case 'user-not-found':
-        return 'No existe una cuenta con este correo electrónico.';
+        return tr('No existe una cuenta con este correo electrónico.');
       case 'wrong-password':
-        return 'Contraseña incorrecta.';
+        return tr('Contraseña incorrecta.');
       case 'invalid-email':
-        return 'El formato del correo electrónico no es válido.';
+        return tr('El formato del correo electrónico no es válido.');
       case 'user-disabled':
-        return 'Esta cuenta ha sido deshabilitada.';
+        return tr('Esta cuenta ha sido deshabilitada.');
       case 'too-many-requests':
-        return 'Demasiados intentos fallidos. Intenta más tarde.';
+        return tr('Demasiados intentos fallidos. Intenta más tarde.');
       case 'email-already-in-use':
-        return 'El correo ya está registrado. Intenta iniciar sesión.';
+        return tr('El correo ya está registrado. Intenta iniciar sesión.');
       case 'weak-password':
-        return 'La contraseña debe tener al menos 6 caracteres.';
+        return tr('La contraseña debe tener al menos 6 caracteres.');
       case 'operation-not-allowed':
-        return 'El método de autenticación no está habilitado.';
+        return tr('El método de autenticación no está habilitado.');
       case 'network-request-failed':
-        return 'Error de red. Verifica tu conexión a internet.';
+        return tr('Error de red. Verifica tu conexión a internet.');
       default:
-        return 'Error de autenticación: ${e.message}';
+        return tr('Error de autenticación: {0}', [e.message]);
     }
   }
 }

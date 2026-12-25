@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/theme_selector_widget.dart';
 import '../widgets/gradient_scaffold.dart';
+import '../l10n/app_text.dart';
 
 class ThemeSettingsScreen extends StatelessWidget {
   const ThemeSettingsScreen({super.key});
@@ -8,7 +9,7 @@ class ThemeSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GradientScaffold(
-      title: 'Configuración de Tema',
+      title: tr('Configuración de Tema'),
       body: Container(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16.0),
@@ -30,7 +31,7 @@ class ThemeSettingsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Sobre los temas',
+                            tr('Sobre los temas'),
                             style: Theme.of(context)
                                 .textTheme
                                 .titleLarge
@@ -42,29 +43,29 @@ class ThemeSettingsScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Los temas cambian la apariencia de toda la aplicación, incluyendo:',
+                        tr('Los temas cambian la apariencia de toda la aplicación, incluyendo:'),
                         style: Theme.of(context).textTheme.bodyMedium,
                       ),
                       const SizedBox(height: 8),
                       _buildFeatureItem(
                         context,
                         Icons.palette,
-                        'Colores de fondo y elementos',
+                        tr('Colores de fondo y elementos'),
                       ),
                       _buildFeatureItem(
                         context,
                         Icons.account_tree,
-                        'Colores de nodos en diagramas',
+                        tr('Colores de nodos en diagramas'),
                       ),
                       _buildFeatureItem(
                         context,
                         Icons.bar_chart,
-                        'Colores de gráficos y métricas',
+                        tr('Colores de gráficos y métricas'),
                       ),
                       _buildFeatureItem(
                         context,
                         Icons.text_fields,
-                        'Colores de texto y bordes',
+                        tr('Colores de texto y bordes'),
                       ),
                     ],
                   ),
@@ -98,7 +99,7 @@ class ThemeSettingsScreen extends StatelessWidget {
                           ),
                           const SizedBox(width: 8),
                           Text(
-                            'Consejos',
+                            tr('Consejos'),
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
@@ -111,17 +112,17 @@ class ThemeSettingsScreen extends StatelessWidget {
                       const SizedBox(height: 12),
                       _buildTipItem(
                         context,
-                        'El modo "Seguir sistema" cambia automáticamente entre claro y oscuro según la configuración de tu dispositivo.',
+                        tr('El modo "Seguir sistema" cambia automáticamente entre claro y oscuro según la configuración de tu dispositivo.'),
                       ),
                       const SizedBox(height: 8),
                       _buildTipItem(
                         context,
-                        'El modo oscuro puede ser más cómodo para trabajar en ambientes con poca luz.',
+                        tr('El modo oscuro puede ser más cómodo para trabajar en ambientes con poca luz.'),
                       ),
                       const SizedBox(height: 8),
                       _buildTipItem(
                         context,
-                        'Tu preferencia de tema se guardará automáticamente.',
+                        tr('Tu preferencia de tema se guardará automáticamente.'),
                       ),
                     ],
                   ),
@@ -193,7 +194,7 @@ class ThemeSettingsScreen extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Vista previa del tema actual',
+                  tr('Vista previa del tema actual'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -207,19 +208,19 @@ class ThemeSettingsScreen extends StatelessWidget {
               children: [
                 _buildColorSample(
                   context,
-                  'Primario',
+                  tr('Primario'),
                   Theme.of(context).colorScheme.primary,
                 ),
                 const SizedBox(width: 12),
                 _buildColorSample(
                   context,
-                  'Secundario',
+                  tr('Secundario'),
                   Theme.of(context).colorScheme.secondary,
                 ),
                 const SizedBox(width: 12),
                 _buildColorSample(
                   context,
-                  'Superficie',
+                  tr('Superficie'),
                   Theme.of(context).colorScheme.surface,
                 ),
               ],
@@ -274,7 +275,7 @@ class ThemeSettingsScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Elementos de la interfaz',
+            tr('Elementos de la interfaz'),
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.bold,
                 ),
@@ -285,21 +286,21 @@ class ThemeSettingsScreen extends StatelessWidget {
               Expanded(
                 child: ElevatedButton(
                   onPressed: () {},
-                  child: const Text('Botón'),
+                  child: Text(tr('Botón')),
                 ),
               ),
               const SizedBox(width: 8),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () {},
-                  child: const Text('Botón'),
+                  child: Text(tr('Botón')),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(
-            'Este es un ejemplo de texto normal en el tema actual.',
+            tr('Este es un ejemplo de texto normal en el tema actual.'),
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

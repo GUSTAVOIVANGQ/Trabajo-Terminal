@@ -12,6 +12,7 @@ import 'compiler_errors.dart';
 import 'expression_types.dart';
 import 'program_flow.dart';
 import 'source_text.dart';
+import '../l10n/app_text.dart';
 
 part 'code_generation/codegen_options.dart';
 part 'code_generation/flow_analysis.dart';
@@ -236,7 +237,7 @@ class AdvancedCodeGenerator {
   void _generateFunction(_FunctionScope scope, StringBuffer buffer) {
     _scope = scope;
     if (options.includeComments && !scope.flow.isMain) {
-      buffer.writeln('// Función: ${scope.flow.functionName}');
+      buffer.writeln(tr('// Función: {0}', [scope.flow.functionName]));
     }
     buffer.writeln('${_signature(scope)} {');
 
@@ -296,10 +297,10 @@ class AdvancedCodeGenerator {
 
   /// Generate the header comment
   void _generateHeader(StringBuffer buffer) {
-    buffer.writeln(
-        '// Código C generado automáticamente a partir del diagrama de flujo');
+    buffer.writeln(tr(
+        '// Código C generado automáticamente a partir del diagrama de flujo'));
     if (options.includeTimestamp) {
-      buffer.writeln('// Generado el ${DateTime.now()}');
+      buffer.writeln(tr('// Generado el {0}', [DateTime.now()]));
     }
     buffer.writeln('');
   }

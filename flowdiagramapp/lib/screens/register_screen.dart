@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
 import 'privacy_notice_screen.dart';
+import '../l10n/app_text.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -47,8 +48,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (!_privacyAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Debes aceptar el Aviso de Privacidad para continuar.'),
+        SnackBar(
+          content:
+              Text(tr('Debes aceptar el Aviso de Privacidad para continuar.')),
           backgroundColor: Colors.red,
           behavior: SnackBarBehavior.floating,
         ),
@@ -75,12 +77,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
         print('✅ Usuario registrado exitosamente: ${user.uid}');
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-                '¡Cuenta creada exitosamente! Inicia sesión para continuar.'),
+          SnackBar(
+            content: Text(tr(
+                '¡Cuenta creada exitosamente! Inicia sesión para continuar.')),
             backgroundColor: Colors.green,
             behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
           ),
         );
 
@@ -98,7 +100,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         );
       } else {
-        throw Exception('No se pudo crear la cuenta. Intenta nuevamente.');
+        throw Exception(tr('No se pudo crear la cuenta. Intenta nuevamente.'));
       }
     } catch (e) {
       print('❌ Error en registro: $e');
@@ -109,13 +111,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
         // Mejorar mensajes de error comunes
         if (errorMessage.contains('email-already-in-use')) {
           errorMessage =
-              'Este email ya está registrado. ¿Quieres iniciar sesión?';
+              tr('Este email ya está registrado. ¿Quieres iniciar sesión?');
         } else if (errorMessage.contains('weak-password')) {
-          errorMessage = 'La contraseña debe tener al menos 6 caracteres.';
+          errorMessage = tr('La contraseña debe tener al menos 6 caracteres.');
         } else if (errorMessage.contains('invalid-email')) {
-          errorMessage = 'El formato del email no es válido.';
+          errorMessage = tr('El formato del email no es válido.');
         } else if (errorMessage.contains('network')) {
-          errorMessage = 'Error de conexión. Verifica tu internet.';
+          errorMessage = tr('Error de conexión. Verifica tu internet.');
         }
 
         ScaffoldMessenger.of(context).showSnackBar(
@@ -124,9 +126,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
             backgroundColor: Colors.red,
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 4),
-            action: errorMessage.contains('iniciar sesión')
+            action: errorMessage.contains(tr('iniciar sesión'))
                 ? SnackBarAction(
-                    label: 'Ir al Login',
+                    label: tr('Ir al Login'),
                     textColor: Colors.white,
                     onPressed: () {
                       Navigator.of(context).pop();
@@ -149,7 +151,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crear Cuenta'),
+        title: Text(tr('Crear Cuenta')),
         backgroundColor: Theme.of(context).colorScheme.surface,
         foregroundColor: Theme.of(context).colorScheme.onSurface,
         surfaceTintColor: Colors.transparent,
@@ -174,7 +176,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       end: Alignment.centerRight,
                     ).createShader(bounds),
                     child: Text(
-                      'Únete a FlowCode',
+                      tr('Únete a FlowCode'),
                       style:
                           Theme.of(context).textTheme.headlineMedium?.copyWith(
                                 fontWeight: FontWeight.bold,
@@ -186,7 +188,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 8),
 
                   Text(
-                    'Crea tu cuenta para comenzar a diseñar algoritmos',
+                    tr('Crea tu cuenta para comenzar a diseñar algoritmos'),
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Colors.grey[600],
                         ),
@@ -198,7 +200,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _nameController,
                     decoration: InputDecoration(
-                      labelText: 'Nombre completo',
+                      labelText: tr('Nombre completo'),
                       prefixIcon: const Icon(Icons.person_outlined),
                       filled: true,
                       fillColor: Theme.of(context).brightness == Brightness.dark
@@ -212,10 +214,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textInputAction: TextInputAction.next,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Por favor ingresa tu nombre';
+                        return tr('Por favor ingresa tu nombre');
                       }
                       if (value.length < 2) {
-                        return 'El nombre debe tener al menos 2 caracteres';
+                        return tr('El nombre debe tener al menos 2 caracteres');
                       }
                       return null;
                     },
@@ -227,7 +229,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _emailController,
                     decoration: InputDecoration(
-                      labelText: 'Correo electrónico',
+                      labelText: tr('Correo electrónico'),
                       prefixIcon: const Icon(Icons.email_outlined),
                       filled: true,
                       fillColor: Theme.of(context).brightness == Brightness.dark
@@ -242,11 +244,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textInputAction: TextInputAction.next,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Por favor ingresa tu correo electrónico';
+                        return tr('Por favor ingresa tu correo electrónico');
                       }
                       if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
                           .hasMatch(value)) {
-                        return 'Por favor ingresa un correo electrónico válido';
+                        return tr(
+                            'Por favor ingresa un correo electrónico válido');
                       }
                       return null;
                     },
@@ -314,7 +317,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
-                      labelText: 'Contraseña',
+                      labelText: tr('Contraseña'),
                       prefixIcon: const Icon(Icons.lock_outlined),
                       filled: true,
                       fillColor: Theme.of(context).brightness == Brightness.dark
@@ -341,10 +344,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     textInputAction: TextInputAction.next,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Por favor ingresa una contraseña';
+                        return tr('Por favor ingresa una contraseña');
                       }
                       if (value.length < 6) {
-                        return 'La contraseña debe tener al menos 6 caracteres';
+                        return tr(
+                            'La contraseña debe tener al menos 6 caracteres');
                       }
                       return null;
                     },
@@ -356,7 +360,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   TextFormField(
                     controller: _confirmPasswordController,
                     decoration: InputDecoration(
-                      labelText: 'Confirmar contraseña',
+                      labelText: tr('Confirmar contraseña'),
                       prefixIcon: const Icon(Icons.lock_outlined),
                       filled: true,
                       fillColor: Theme.of(context).brightness == Brightness.dark
@@ -384,10 +388,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     onFieldSubmitted: (_) => _register(),
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Por favor confirma tu contraseña';
+                        return tr('Por favor confirma tu contraseña');
                       }
                       if (value != _passwordController.text) {
-                        return 'Las contraseñas no coinciden';
+                        return tr('Las contraseñas no coinciden');
                       }
                       return null;
                     },
@@ -409,9 +413,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                           controlAffinity: ListTileControlAffinity.leading,
-                          title: const Text('Acepto el Aviso de Privacidad'),
-                          subtitle:
-                              const Text('Obligatorio para crear cuenta.'),
+                          title: Text(tr('Acepto el Aviso de Privacidad')),
+                          subtitle: Text(tr('Obligatorio para crear cuenta.')),
                           value: _privacyAccepted,
                           onChanged: _isLoading
                               ? null
@@ -426,17 +429,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: TextButton.icon(
                             onPressed: _isLoading ? null : _openPrivacyNotice,
                             icon: const Icon(Icons.privacy_tip_outlined),
-                            label: const Text('Leer Aviso de Privacidad'),
+                            label: Text(tr('Leer Aviso de Privacidad')),
                           ),
                         ),
                         CheckboxListTile(
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                           controlAffinity: ListTileControlAffinity.leading,
-                          title: const Text(
-                              'Permitir envío de datos de uso (Analytics)'),
-                          subtitle: const Text(
-                            'Opcional. Se usa para mejorar la app y no envía correo ni nombre.',
+                          title: Text(
+                              tr('Permitir envío de datos de uso (Analytics)')),
+                          subtitle: Text(
+                            tr('Opcional. Se usa para mejorar la app y no envía correo ni nombre.'),
                           ),
                           value: _telemetryConsent,
                           onChanged: _isLoading
@@ -451,10 +454,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           contentPadding: EdgeInsets.zero,
                           dense: true,
                           controlAffinity: ListTileControlAffinity.leading,
-                          title: const Text(
-                              'Permitir envío de reportes de fallos (Crash Report)'),
-                          subtitle: const Text(
-                            'Opcional. Envía errores técnicos para diagnóstico.',
+                          title: Text(tr(
+                              'Permitir envío de reportes de fallos (Crash Report)')),
+                          subtitle: Text(
+                            tr('Opcional. Envía errores técnicos para diagnóstico.'),
                           ),
                           value: _crashReportsConsent,
                           onChanged: _isLoading
@@ -510,9 +513,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     AlwaysStoppedAnimation<Color>(Colors.white),
                               ),
                             )
-                          : const Text(
-                              'Crear Cuenta',
-                              style: TextStyle(
+                          : Text(
+                              tr('Crear Cuenta'),
+                              style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold),
@@ -538,7 +541,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
-                            'Se requiere conexión a internet para crear una cuenta nueva',
+                            tr('Se requiere conexión a internet para crear una cuenta nueva'),
                             style: TextStyle(
                               color: Colors.blue[700],
                               fontSize: 12,

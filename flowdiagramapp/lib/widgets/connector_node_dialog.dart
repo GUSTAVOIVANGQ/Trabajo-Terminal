@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
+import '../l10n/app_text.dart';
 
 class ConnectorNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -37,11 +38,11 @@ class _ConnectorNodeDialogState extends State<ConnectorNodeDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Row(
+      title: Row(
         children: [
-          Icon(Icons.radio_button_unchecked, size: 28),
-          SizedBox(width: 12),
-          Text('Conector'),
+          const Icon(Icons.radio_button_unchecked, size: 28),
+          const SizedBox(width: 12),
+          Text(tr('Conector')),
         ],
       ),
       content: SizedBox(
@@ -66,12 +67,12 @@ class _ConnectorNodeDialogState extends State<ConnectorNodeDialog> {
                   Icon(Icons.info_outline,
                       size: 18, color: Theme.of(context).colorScheme.primary),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'El conector une partes del diagrama que están separadas. '
-                      'Se identifica con una letra o número. Los dos conectores con el '
-                      'mismo identificador están conectados entre sí.',
-                      style: TextStyle(fontSize: 13),
+                      tr('El conector une partes del diagrama que están separadas. '
+                          'Se identifica con una letra o número. Los dos conectores con el '
+                          'mismo identificador están conectados entre sí.'),
+                      style: const TextStyle(fontSize: 13),
                     ),
                   ),
                 ],
@@ -80,20 +81,20 @@ class _ConnectorNodeDialogState extends State<ConnectorNodeDialog> {
             const SizedBox(height: 20),
 
             // Campo de identificador
-            const Text(
-              'Identificador del conector',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            Text(
+              tr('Identificador del conector'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _labelController,
               textCapitalization: TextCapitalization.characters,
               maxLength: 3,
-              decoration: const InputDecoration(
-                hintText: 'Ej: A, B, 1, 2...',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: tr('Ej: A, B, 1, 2...'),
+                border: const OutlineInputBorder(),
                 helperText:
-                    'Usa el mismo identificador en el par de conectores',
+                    tr('Usa el mismo identificador en el par de conectores'),
                 counterText: '',
               ),
               onChanged: (_) => setState(() {}),
@@ -110,9 +111,9 @@ class _ConnectorNodeDialogState extends State<ConnectorNodeDialog> {
               ),
               child: Column(
                 children: [
-                  const Text('Vista previa',
-                      style:
-                          TextStyle(fontSize: 12, fontWeight: FontWeight.bold)),
+                  Text(tr('Vista previa'),
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   // Simulación visual del símbolo conector (círculo)
                   Container(
@@ -146,11 +147,12 @@ class _ConnectorNodeDialogState extends State<ConnectorNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         TextButton(
           onPressed: () => Navigator.of(context).pop('DELETE'),
-          child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+          child:
+              Text(tr('Eliminar'), style: const TextStyle(color: Colors.red)),
         ),
         FilledButton(
           onPressed: _labelController.text.trim().isEmpty
@@ -159,7 +161,7 @@ class _ConnectorNodeDialogState extends State<ConnectorNodeDialog> {
                   widget.node.text = _labelController.text.trim().toUpperCase();
                   Navigator.of(context).pop(widget.node);
                 },
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );

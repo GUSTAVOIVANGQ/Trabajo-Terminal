@@ -31,6 +31,7 @@ import '../interactive_tutorials/auto_tutorial_models.dart';
 import '../interactive_tutorials/auto_tutorial_controller.dart';
 import '../interactive_tutorials/auto_tutorial_script.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
+import '../l10n/app_text.dart';
 
 part 'editor/editor_history.dart';
 part 'editor/editor_connections.dart';
@@ -139,15 +140,15 @@ abstract class _EditorScreenStateBase extends State<EditorScreen> {
       case NodeType.terminal:
         return 'Terminal';
       case NodeType.process:
-        return 'Proceso';
+        return tr('Proceso');
       case NodeType.decision:
-        return 'Decisión';
+        return tr('Decisión');
       case NodeType.preparation:
-        return 'Preparación';
+        return tr('Preparación');
       case NodeType.data:
-        return 'Dato';
+        return tr('Dato');
       case NodeType.predefinedProcess:
-        return 'Subproceso/Función';
+        return tr('Subproceso/Función');
       default:
         return type.isoName;
     }
@@ -266,7 +267,7 @@ class _EditorScreenState extends _EditorScreenStateBase
           onPointerDown: (_) => _keepDiagramFitted = false,
           child: Scaffold(
             appBar: AppBar(
-              title: Text(currentDiagram?.name ?? 'Diagrama de Flujo',
+              title: Text(currentDiagram?.name ?? tr('Diagrama de Flujo'),
                   style: const TextStyle(
                       color: Colors.white, fontWeight: FontWeight.bold)),
               elevation: 0,

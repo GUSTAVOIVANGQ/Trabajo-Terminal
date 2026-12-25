@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../compiler/compiler.dart';
 import '../models/diagram_validator.dart';
 import 'onlinegdb_tab.dart';
+import '../l10n/app_text.dart';
 
 part 'compiler_results/results_shared_widgets.dart';
 part 'compiler_results/results_overview_tab.dart';
@@ -90,34 +91,34 @@ class _CompilerResultsDialogState extends _CompilerResultsDialogStateBase
                 unselectedLabelColor: Colors.grey,
                 indicatorColor: theme.primaryColor,
                 tabAlignment: TabAlignment.start,
-                tabs: const [
+                tabs: [
                   Tab(
-                    icon: Icon(Icons.dashboard, size: 20),
-                    text: 'General',
+                    icon: const Icon(Icons.dashboard, size: 20),
+                    text: tr('General'),
                   ),
                   Tab(
-                    icon: Icon(Icons.text_fields, size: 20),
-                    text: 'Léxico',
+                    icon: const Icon(Icons.text_fields, size: 20),
+                    text: tr('Léxico'),
                   ),
                   Tab(
-                    icon: Icon(Icons.account_tree, size: 20),
-                    text: 'Sintáctico',
+                    icon: const Icon(Icons.account_tree, size: 20),
+                    text: tr('Sintáctico'),
                   ),
                   Tab(
-                    icon: Icon(Icons.psychology, size: 20),
-                    text: 'Semántico',
+                    icon: const Icon(Icons.psychology, size: 20),
+                    text: tr('Semántico'),
                   ),
                   Tab(
-                    icon: Icon(Icons.speed, size: 20),
-                    text: 'Optimización',
+                    icon: const Icon(Icons.speed, size: 20),
+                    text: tr('Optimización'),
                   ),
                   Tab(
-                    icon: Icon(Icons.code, size: 20),
-                    text: 'Código',
+                    icon: const Icon(Icons.code, size: 20),
+                    text: tr('Código'),
                   ),
                   Tab(
-                    icon: Icon(Icons.open_in_browser, size: 20),
-                    text: 'Ejecutar',
+                    icon: const Icon(Icons.open_in_browser, size: 20),
+                    text: tr('Ejecutar'),
                   ),
                 ],
               ),
@@ -186,17 +187,18 @@ class _CompilerResultsDialogState extends _CompilerResultsDialogStateBase
               children: [
                 Text(
                   hasStructuralErrors
-                      ? 'Validación Estructural con Errores'
+                      ? tr('Validación Estructural con Errores')
                       : (success
-                          ? 'Compilación Exitosa'
-                          : 'Compilación con Errores'),
+                          ? tr('Compilación Exitosa')
+                          : tr('Compilación con Errores')),
                   style: theme.textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: success ? Colors.green[700] : Colors.red[700],
                   ),
                 ),
                 Text(
-                  'Tiempo total: ${widget.result.metrics.compilationTimeMs}ms',
+                  tr('Tiempo total: {0}ms',
+                      [widget.result.metrics.compilationTimeMs]),
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: Colors.grey[600],
                   ),
@@ -239,7 +241,7 @@ class _CompilerResultsDialogState extends _CompilerResultsDialogStateBase
                 _gdbTabKey.currentState?.reinjectCode();
               },
               icon: const Icon(Icons.upload_rounded),
-              label: const Text('Insertar código'),
+              label: Text(tr('Insertar código')),
             )
           else
             OutlinedButton.icon(
@@ -248,19 +250,19 @@ class _CompilerResultsDialogState extends _CompilerResultsDialogStateBase
                 final report = widget.result.generateReport();
                 Clipboard.setData(ClipboardData(text: report));
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Reporte copiado al portapapeles'),
-                    duration: Duration(seconds: 2),
+                  SnackBar(
+                    content: Text(tr('Reporte copiado al portapapeles')),
+                    duration: const Duration(seconds: 2),
                   ),
                 );
               },
               icon: const Icon(Icons.description),
-              label: const Text('Copiar Reporte'),
+              label: Text(tr('Copiar Reporte')),
             ),
           const SizedBox(width: 12),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cerrar'),
+            child: Text(tr('Cerrar')),
           ),
         ],
       ),

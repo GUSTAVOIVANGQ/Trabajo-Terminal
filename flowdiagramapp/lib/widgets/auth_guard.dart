@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 // import '../services/auth_service.dart'; // COMENTADO: No se usa m\u00e1s con autenticaci\u00f3n manual
 import '../screens/login_screen.dart';
+import '../l10n/app_text.dart';
 
 class AuthGuard extends StatefulWidget {
   final Widget child;
@@ -43,14 +44,14 @@ class _AuthGuardState extends State<AuthGuard> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
+      return Scaffold(
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Verificando autenticación...'),
+              const CircularProgressIndicator(),
+              const SizedBox(height: 16),
+              Text(tr('Verificando autenticación...')),
             ],
           ),
         ),

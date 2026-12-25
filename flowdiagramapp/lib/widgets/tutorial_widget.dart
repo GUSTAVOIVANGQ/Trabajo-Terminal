@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/tutorial_step.dart';
 import '../services/tutorial_service.dart';
+import '../l10n/app_text.dart';
 
 /// Widget principal del tutorial con animaciones y diseño atractivo
 class TutorialWidget extends StatefulWidget {
@@ -249,7 +250,7 @@ class _TutorialWidgetState extends State<TutorialWidget>
               ),
               const SizedBox(width: 4),
               Text(
-                '${widget.tutorial.estimatedMinutes} min',
+                tr('{0} min', [widget.tutorial.estimatedMinutes]),
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.9),
                   fontSize: 12,
@@ -263,7 +264,8 @@ class _TutorialWidgetState extends State<TutorialWidget>
               ),
               const SizedBox(width: 4),
               Text(
-                'Paso ${_currentStepIndex + 1} de ${widget.tutorial.steps.length}',
+                tr('Paso {0} de {1}',
+                    [_currentStepIndex + 1, widget.tutorial.steps.length]),
                 style: TextStyle(
                   color: Colors.white.withOpacity(0.9),
                   fontSize: 12,
@@ -398,7 +400,7 @@ class _TutorialWidgetState extends State<TutorialWidget>
               ),
               const SizedBox(width: 8),
               Text(
-                'Puntos Clave',
+                tr('Puntos Clave'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -461,7 +463,7 @@ class _TutorialWidgetState extends State<TutorialWidget>
               ),
               const SizedBox(width: 8),
               Text(
-                'Ejemplo',
+                tr('Ejemplo'),
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -535,7 +537,7 @@ class _TutorialWidgetState extends State<TutorialWidget>
             TextButton.icon(
               onPressed: _previousStep,
               icon: const Icon(Icons.arrow_back),
-              label: const Text('Anterior'),
+              label: Text(tr('Anterior')),
               style: TextButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -548,7 +550,7 @@ class _TutorialWidgetState extends State<TutorialWidget>
           ElevatedButton.icon(
             onPressed: _nextStep,
             icon: Icon(isLast ? Icons.check : Icons.arrow_forward),
-            label: Text(isLast ? 'Finalizar' : 'Siguiente'),
+            label: Text(isLast ? tr('Finalizar') : tr('Siguiente')),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               backgroundColor: Theme.of(context).colorScheme.primary,
@@ -703,7 +705,7 @@ class NodeShapePainter extends CustomPainter {
 
       case 'comment':
         // Rectángulo con esquina doblada
-        final foldSize = 15.0;
+        const foldSize = 15.0;
         path.moveTo(0, 0);
         path.lineTo(size.width - foldSize, 0);
         path.lineTo(size.width, foldSize);

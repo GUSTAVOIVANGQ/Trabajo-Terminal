@@ -105,7 +105,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
     if (dataType == null) {
       _addError(
         CompilerErrorCode.invalidDeclaration,
-        'Se esperaba un tipo de dato',
+        tr('Se esperaba un tipo de dato'),
         position,
       );
       return declarations;
@@ -119,7 +119,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
     if (!_check(TokenType.identifier)) {
       _addError(
         CompilerErrorCode.invalidDeclaration,
-        'Se esperaba un identificador',
+        tr('Se esperaba un identificador'),
         _getPosition(),
       );
       return declarations;
@@ -145,7 +145,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
       if (!_check(TokenType.identifier)) {
         _addError(
           CompilerErrorCode.invalidDeclaration,
-          'Se esperaba un identificador después de la coma',
+          tr('Se esperaba un identificador después de la coma'),
           _getPosition(),
         );
         break;
@@ -166,7 +166,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
         if (!_match([TokenType.rightBracket])) {
           _addError(
             CompilerErrorCode.unbalancedBrackets,
-            'Se esperaba \']\'',
+            tr('Se esperaba \']\''),
             _getPosition(),
           );
         }
@@ -238,7 +238,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
     if (condition == null) {
       _addError(
         CompilerErrorCode.invalidExpression,
-        'Se esperaba una condición',
+        tr('Se esperaba una condición'),
         position,
       );
       return IfStatementNode(
@@ -289,7 +289,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
     if (condition == null) {
       _addError(
         CompilerErrorCode.invalidExpression,
-        'Se esperaba una condición',
+        tr('Se esperaba una condición'),
         position,
       );
       return WhileStatementNode(
@@ -362,7 +362,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
     if (!_match([TokenType.kwWhile, TokenType.kwMientras])) {
       _addError(
         CompilerErrorCode.missingToken,
-        'Se esperaba "while" o "mientras"',
+        tr('Se esperaba "while" o "mientras"'),
         _getPosition(),
       );
     }

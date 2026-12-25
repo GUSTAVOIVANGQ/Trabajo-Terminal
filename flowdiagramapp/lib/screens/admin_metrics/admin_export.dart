@@ -5,7 +5,7 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
   /// Maneja la selección del tipo de exportación
   void _onExportSelected(String format) async {
     if (_globalMetrics == null || _usersMetrics == null) {
-      _showSnackBar('No hay datos para exportar', Colors.orange);
+      _showSnackBar(tr('No hay datos para exportar'), Colors.orange);
       return;
     }
 
@@ -17,7 +17,7 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
       // Solicitar permisos de almacenamiento
       final hasPermission = await ExportService.requestStoragePermission();
       if (!hasPermission) {
-        _showSnackBar('Permisos de almacenamiento denegados', Colors.red);
+        _showSnackBar(tr('Permisos de almacenamiento denegados'), Colors.red);
         return;
       }
 
@@ -34,16 +34,16 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
           filePath = await ExportService.generateMetricsJPG(_exportKey);
           break;
         default:
-          throw Exception('Formato no soportado: $format');
+          throw Exception(tr('Formato no soportado: {0}', [format]));
       }
 
-      _showSnackBar(
-          'Archivo exportado: ${filePath.split('/').last}', Colors.green);
+      _showSnackBar(tr('Archivo exportado: {0}', [filePath.split('/').last]),
+          Colors.green);
 
       // Mostrar información adicional sobre la ubicación
       _showExportLocationDialog(filePath);
     } catch (e) {
-      _showSnackBar('Error al exportar: ${e.toString()}', Colors.red);
+      _showSnackBar(tr('Error al exportar: {0}', [e.toString()]), Colors.red);
     } finally {
       setState(() {
         _isExporting = false;
@@ -60,11 +60,11 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Row(
+          title: Row(
             children: [
-              Icon(Icons.check_circle, color: Colors.green),
-              SizedBox(width: 8),
-              Text('Archivo Exportado'),
+              const Icon(Icons.check_circle, color: Colors.green),
+              const SizedBox(width: 8),
+              Text(tr('Archivo Exportado')),
             ],
           ),
           content: Column(
@@ -72,7 +72,7 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'El archivo se ha guardado exitosamente:',
+                tr('El archivo se ha guardado exitosamente:'),
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
               const SizedBox(height: 12),
@@ -86,7 +86,7 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Archivo:',
+                      tr('Archivo:'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -98,7 +98,7 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Ubicación:',
+                      tr('Ubicación:'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: Colors.grey.shade700,
@@ -116,7 +116,7 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
               ),
               const SizedBox(height: 12),
               Text(
-                '💡 Puedes encontrar este archivo en tu gestor de archivos o en la carpeta de Descargas.',
+                tr('💡 Puedes encontrar este archivo en tu gestor de archivos o en la carpeta de Descargas.'),
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.shade600,
@@ -128,7 +128,7 @@ mixin _AdminExportMixin on _AdminMetricsScreenStateBase {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Entendido'),
+              child: Text(tr('Entendido')),
             ),
           ],
         );

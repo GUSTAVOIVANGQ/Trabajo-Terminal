@@ -150,7 +150,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
         } else {
           _errors.add(CompilerError(
             code: CompilerErrorCode.duplicateDeclaration,
-            message: "La variable '$varName' ya ha sido declarada.",
+            message: tr('La variable \'{0}\' ya ha sido declarada.', [varName]),
             phase: CompilerPhase.semantic,
             severity: CompilerSeverity.error,
             location: SourceLocation(nodeId: nodeId),
@@ -335,7 +335,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
     if (!success) {
       _errors.add(CompilerError(
         code: CompilerErrorCode.duplicateDeclaration,
-        message: "La variable '$name' ya ha sido declarada.",
+        message: tr('La variable \'{0}\' ya ha sido declarada.', [name]),
         phase: CompilerPhase.semantic,
         severity: CompilerSeverity.error,
         location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,

@@ -67,7 +67,8 @@ ValidationResult _validateConnector(
   if (inputs.isEmpty && outputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El conector '${connector.text.isEmpty ? connector.type.isoName : connector.text}' no tiene conexiones. Los conectores deben ser puntos de entrada o salida.",
+        tr('El conector \'{0}\' no tiene conexiones. Los conectores deben ser puntos de entrada o salida.',
+            [connector.text.isEmpty ? connector.type.isoName : connector.text]),
       ),
     );
   }
@@ -85,14 +86,15 @@ ValidationResult _validateConnector(
     if (matchingConnectors.isEmpty) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El conector '${connector.text}' no tiene un conector correspondiente con la misma etiqueta.",
+          tr('El conector \'{0}\' no tiene un conector correspondiente con la misma etiqueta.',
+              [connector.text]),
         ),
       );
     }
   } else {
     result = result.merge(
       ValidationResult.withWarning(
-        "Se recomienda etiquetar los conectores para identificar su destino.",
+        tr("Se recomienda etiquetar los conectores para identificar su destino."),
       ),
     );
   }
@@ -113,7 +115,13 @@ ValidationResult _validateParallelMode(
   if (outputs.length < 2) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El nodo de modo paralelo '${parallelNode.text.isEmpty ? 'Parallel Mode' : parallelNode.text}' debe tener al menos 2 salidas para representar procesos paralelos.",
+        tr(
+            'El nodo de modo paralelo \'{0}\' debe tener al menos 2 salidas para representar procesos paralelos.',
+            [
+              parallelNode.text.isEmpty
+                  ? tr('Modo paralelo')
+                  : parallelNode.text
+            ]),
       ),
     );
   }
@@ -121,7 +129,13 @@ ValidationResult _validateParallelMode(
   if (inputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El nodo de modo paralelo '${parallelNode.text.isEmpty ? 'Parallel Mode' : parallelNode.text}' debe tener al menos una entrada.",
+        tr(
+            'El nodo de modo paralelo \'{0}\' debe tener al menos una entrada.',
+            [
+              parallelNode.text.isEmpty
+                  ? tr('Modo paralelo')
+                  : parallelNode.text
+            ]),
       ),
     );
   }
@@ -142,7 +156,13 @@ ValidationResult _validateLoopLimit(
   if (outputs.length < 2) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El nodo de límite de bucle '${loopLimitNode.text.isEmpty ? 'Loop Limit' : loopLimitNode.text}' debe tener 2 salidas: una para continuar el bucle y otra para salir.",
+        tr(
+            'El nodo de límite de bucle \'{0}\' debe tener 2 salidas: una para continuar el bucle y otra para salir.',
+            [
+              loopLimitNode.text.isEmpty
+                  ? tr('Límite de bucle')
+                  : loopLimitNode.text
+            ]),
       ),
     );
   }
@@ -150,7 +170,13 @@ ValidationResult _validateLoopLimit(
   if (inputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El nodo de límite de bucle '${loopLimitNode.text.isEmpty ? 'Loop Limit' : loopLimitNode.text}' debe tener al menos una entrada.",
+        tr(
+            'El nodo de límite de bucle \'{0}\' debe tener al menos una entrada.',
+            [
+              loopLimitNode.text.isEmpty
+                  ? tr('Límite de bucle')
+                  : loopLimitNode.text
+            ]),
       ),
     );
   }
@@ -171,7 +197,13 @@ ValidationResult _validateManualOperation(
   if (inputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El nodo de operación manual '${manualOpNode.text.isEmpty ? 'Manual Operation' : manualOpNode.text}' debe tener al menos una entrada.",
+        tr(
+            'El nodo de operación manual \'{0}\' debe tener al menos una entrada.',
+            [
+              manualOpNode.text.isEmpty
+                  ? tr('Operación manual')
+                  : manualOpNode.text
+            ]),
       ),
     );
   }
@@ -179,7 +211,13 @@ ValidationResult _validateManualOperation(
   if (outputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El nodo de operación manual '${manualOpNode.text.isEmpty ? 'Manual Operation' : manualOpNode.text}' debe tener al menos una salida.",
+        tr(
+            'El nodo de operación manual \'{0}\' debe tener al menos una salida.',
+            [
+              manualOpNode.text.isEmpty
+                  ? tr('Operación manual')
+                  : manualOpNode.text
+            ]),
       ),
     );
   }
@@ -200,7 +238,11 @@ ValidationResult _validatePredefinedProcess(
   if (inputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El subproceso '${predefinedNode.text.isEmpty ? 'Predefined Process' : predefinedNode.text}' debe tener al menos una entrada.",
+        tr('El subproceso \'{0}\' debe tener al menos una entrada.', [
+          predefinedNode.text.isEmpty
+              ? tr('Proceso predefinido')
+              : predefinedNode.text
+        ]),
       ),
     );
   }
@@ -208,7 +250,11 @@ ValidationResult _validatePredefinedProcess(
   if (outputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El subproceso '${predefinedNode.text.isEmpty ? 'Predefined Process' : predefinedNode.text}' debe tener al menos una salida.",
+        tr('El subproceso \'{0}\' debe tener al menos una salida.', [
+          predefinedNode.text.isEmpty
+              ? tr('Proceso predefinido')
+              : predefinedNode.text
+        ]),
       ),
     );
   }
@@ -216,7 +262,7 @@ ValidationResult _validatePredefinedProcess(
   if (predefinedNode.text.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "Se recomienda nombrar el subproceso para identificar la función que representa.",
+        tr("Se recomienda nombrar el subproceso para identificar la función que representa."),
       ),
     );
   }
@@ -239,7 +285,8 @@ ValidationResult _validateDataStorage(
   if (inputs.isEmpty && outputs.isEmpty) {
     result = result.merge(
       ValidationResult.withWarning(
-        "El símbolo de almacenamiento '${dataNode.text.isEmpty ? dataNode.type.isoName : dataNode.text}' debe tener al menos una conexión de entrada o salida.",
+        tr('El símbolo de almacenamiento \'{0}\' debe tener al menos una conexión de entrada o salida.',
+            [dataNode.text.isEmpty ? dataNode.type.isoName : dataNode.text]),
       ),
     );
   }

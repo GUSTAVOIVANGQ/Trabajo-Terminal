@@ -2,7 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/flow_keywords.dart';
 
-/// Idioma en el que se muestran y se escriben las palabras de los diagramas.
+/// Idioma de la app y de las palabras de los diagramas.
 ///
 /// No afecta al compilador, que entiende todos los idiomas a la vez.
 class DiagramLanguageService extends ChangeNotifier {

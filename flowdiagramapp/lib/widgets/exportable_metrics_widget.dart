@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/metric_model.dart';
+import '../l10n/app_text.dart';
 
 class ExportableMetricsWidget extends StatelessWidget {
   final GlobalMetrics metrics;
@@ -42,7 +43,7 @@ class ExportableMetricsWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'FlowCode - Reporte de Métricas',
+          tr('FlowCode - Reporte de Métricas'),
           style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.bold,
@@ -51,7 +52,8 @@ class ExportableMetricsWidget extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'Generado el: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
+          tr('Generado el: {0}',
+              [DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())]),
           style: TextStyle(
             fontSize: 14,
             color: Colors.grey[600],
@@ -66,9 +68,9 @@ class ExportableMetricsWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Resumen General',
-          style: TextStyle(
+        Text(
+          tr('Resumen General'),
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -78,7 +80,7 @@ class ExportableMetricsWidget extends StatelessWidget {
           children: [
             Expanded(
               child: _buildMetricCard(
-                'Total Usuarios',
+                tr('Total Usuarios'),
                 metrics.totalUsers.toString(),
                 Icons.people,
                 Colors.blue,
@@ -87,7 +89,7 @@ class ExportableMetricsWidget extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _buildMetricCard(
-                'Usuarios Activos',
+                tr('Usuarios Activos'),
                 metrics.activeUsers.toString(),
                 Icons.person_outline,
                 Colors.green,
@@ -96,7 +98,7 @@ class ExportableMetricsWidget extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: _buildMetricCard(
-                'Diagramas Creados',
+                tr('Diagramas Creados'),
                 metrics.totalDiagrams.toString(),
                 Icons.account_tree,
                 Colors.orange,
@@ -112,9 +114,9 @@ class ExportableMetricsWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Métricas Técnicas',
-          style: TextStyle(
+        Text(
+          tr('Métricas Técnicas'),
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -130,21 +132,21 @@ class ExportableMetricsWidget extends StatelessWidget {
           child: Column(
             children: [
               _buildMetricRow(
-                'Precisión del Compilador',
+                tr('Precisión del Compilador'),
                 '${(metrics.performanceMetrics['completionRate'] ?? 0.0 * 100).toStringAsFixed(1)}%',
                 Icons.check_circle,
                 Colors.green,
               ),
               const SizedBox(height: 8),
               _buildMetricRow(
-                'Detección de Errores',
+                tr('Detección de Errores'),
                 '${(metrics.performanceMetrics['errorRate'] ?? 0.0 * 100).toStringAsFixed(1)}%',
                 Icons.error_outline,
                 Colors.orange,
               ),
               const SizedBox(height: 8),
               _buildMetricRow(
-                'Total Validaciones',
+                tr('Total Validaciones'),
                 '${metrics.totalValidations}',
                 Icons.code,
                 Colors.blue,
@@ -160,9 +162,9 @@ class ExportableMetricsWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Métricas Educativas',
-          style: TextStyle(
+        Text(
+          tr('Métricas Educativas'),
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -178,28 +180,31 @@ class ExportableMetricsWidget extends StatelessWidget {
           child: Column(
             children: [
               _buildMetricRow(
-                'Tiempo Promedio de Sesión',
-                '${(metrics.performanceMetrics['averageSessionTime'] ?? 0.0).toStringAsFixed(1)} min',
+                tr('Tiempo Promedio de Sesión'),
+                tr('{0} min', [
+                  (metrics.performanceMetrics['averageSessionTime'] ?? 0.0)
+                      .toStringAsFixed(1)
+                ]),
                 Icons.timer,
                 Colors.purple,
               ),
               const SizedBox(height: 8),
               _buildMetricRow(
-                'Progreso Promedio de Usuario',
+                tr('Progreso Promedio de Usuario'),
                 '${(metrics.averageUserProgress * 100).toStringAsFixed(1)}%',
                 Icons.assignment_turned_in,
                 Colors.green,
               ),
               const SizedBox(height: 8),
               _buildMetricRow(
-                'Total de Diagramas',
+                tr('Total de Diagramas'),
                 '${metrics.totalDiagrams}',
                 Icons.trending_up,
                 Colors.indigo,
               ),
               const SizedBox(height: 8),
               _buildMetricRow(
-                'Usuarios Activos vs Total',
+                tr('Usuarios Activos vs Total'),
                 '${metrics.activeUsers}/${metrics.totalUsers}',
                 Icons.sentiment_satisfied,
                 Colors.amber,
@@ -213,18 +218,18 @@ class ExportableMetricsWidget extends StatelessWidget {
 
   Widget _buildTopUsers() {
     if (usersMetrics.isEmpty) {
-      return const Column(
+      return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Top 5 Usuarios Más Activos',
-            style: TextStyle(
+            tr('Top 5 Usuarios Más Activos'),
+            style: const TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(height: 12),
-          Text('No hay datos de usuarios disponibles'),
+          const SizedBox(height: 12),
+          Text(tr('No hay datos de usuarios disponibles')),
         ],
       );
     }
@@ -235,9 +240,9 @@ class ExportableMetricsWidget extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Top 5 Usuarios Más Activos',
-          style: TextStyle(
+        Text(
+          tr('Top 5 Usuarios Más Activos'),
+          style: const TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
           ),
@@ -260,24 +265,28 @@ class ExportableMetricsWidget extends StatelessWidget {
                     topRight: Radius.circular(8),
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Expanded(
                         flex: 3,
-                        child: Text('Usuario',
-                            style: TextStyle(fontWeight: FontWeight.bold))),
+                        child: Text(tr('Usuario'),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold))),
                     Expanded(
                         flex: 2,
-                        child: Text('Diagramas',
-                            style: TextStyle(fontWeight: FontWeight.bold))),
+                        child: Text(tr('Diagramas'),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold))),
                     Expanded(
                         flex: 2,
-                        child: Text('Éxito (%)',
-                            style: TextStyle(fontWeight: FontWeight.bold))),
+                        child: Text(tr('Éxito (%)'),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold))),
                     Expanded(
                         flex: 2,
-                        child: Text('Último Acceso',
-                            style: TextStyle(fontWeight: FontWeight.bold))),
+                        child: Text(tr('Último Acceso'),
+                            style:
+                                const TextStyle(fontWeight: FontWeight.bold))),
                   ],
                 ),
               ),
@@ -343,14 +352,14 @@ class ExportableMetricsWidget extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
-            'FlowCode - Panel Administrativo',
+            tr('FlowCode - Panel Administrativo'),
             style: TextStyle(
               fontSize: 12,
               color: Colors.grey[600],
             ),
           ),
           Text(
-            'Página 1 de 1',
+            tr('Página 1 de 1'),
             style: TextStyle(
               fontSize: 12,
               color: Colors.grey[600],

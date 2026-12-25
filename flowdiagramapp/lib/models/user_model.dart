@@ -1,11 +1,12 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import '../l10n/app_text.dart';
 
 enum UserRole { user, admin, guest }
 
 class UserModel {
   final String uid;
   final String email;
-  final String displayName;
+  final String _displayName;
   final UserRole role;
   final DateTime createdAt;
   final DateTime lastLogin;
@@ -15,13 +16,16 @@ class UserModel {
   UserModel({
     required this.uid,
     required this.email,
-    required this.displayName,
+    required String displayName,
     this.role = UserRole.user,
     required this.createdAt,
     required this.lastLogin,
     this.metrics = const {},
     this.isGuest = false, // Por defecto no es invitado
-  });
+  }) : _displayName = displayName;
+
+  /// Nombre visible. El del invitado sigue el idioma de la app.
+  String get displayName => isGuest ? tr('Invitado') : _displayName;
 
   // Constructor de fábrica para crear usuario invitado
   factory UserModel.guest() {
@@ -29,7 +33,7 @@ class UserModel {
     return UserModel(
       uid: 'guest_${now.millisecondsSinceEpoch}',
       email: 'invitado@local.app',
-      displayName: 'Invitado',
+      displayName: tr('Invitado'),
       role: UserRole.guest,
       createdAt: now,
       lastLogin: now,

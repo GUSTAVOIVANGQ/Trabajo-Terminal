@@ -8,6 +8,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'ast_nodes.dart';
 import 'symbol_table.dart';
+import '../l10n/app_text.dart';
 
 // ─── Execution exceptions ───────────────────────────────────────────────────
 
@@ -147,20 +148,20 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       errorMessage = e.message;
     } on _IterationLimitException {
       stopReason = StopReason.iterationLimit;
-      errorMessage =
-          'El programa superó $maxSteps pasos. Posible bucle infinito.';
+      errorMessage = tr(
+          'El programa superó {0} pasos. Posible bucle infinito.', [maxSteps]);
     } on _TimeoutException {
       stopReason = StopReason.timeout;
-      errorMessage =
-          'El programa tardó más de ${maxDuration.inSeconds} segundos y fue detenido.';
+      errorMessage = tr('El programa tardó más de {0} segundos y fue detenido.',
+          [maxDuration.inSeconds]);
     } on _CancelledException {
       stopReason = StopReason.cancelled;
-      errorMessage = 'Ejecución cancelada por el usuario.';
+      errorMessage = tr('Ejecución cancelada por el usuario.');
     } on _ReturnSignal {
       // Normal return from main — program completed
     } catch (e) {
       stopReason = StopReason.error;
-      errorMessage = 'Error inesperado: $e';
+      errorMessage = tr('Error inesperado: {0}', [e]);
     } finally {
       _stopwatch.stop();
     }
@@ -299,7 +300,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
   dynamic visitIdentifier(IdentifierNode node) {
     if (!_variables.containsKey(node.name)) {
       throw InterpreterError(
-        'Variable "${node.name}" no está declarada.',
+        tr('Variable "{0}" no está declarada.', [node.name]),
         nodeId: node.nodeId,
       );
     }
@@ -336,7 +337,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       case BinaryOperator.divide:
         if (right is num && right == 0) {
           throw InterpreterError(
-            'División entre cero.',
+            tr('División entre cero.'),
             nodeId: node.nodeId,
           );
         }
@@ -346,7 +347,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       case BinaryOperator.modulo:
         if (right is num && right == 0) {
           throw InterpreterError(
-            'Módulo entre cero.',
+            tr('Módulo entre cero.'),
             nodeId: node.nodeId,
           );
         }
@@ -417,7 +418,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       case UnaryOperator.addressOf:
       case UnaryOperator.dereference:
         throw InterpreterError(
-          'Punteros no soportados en el intérprete.',
+          tr('Punteros no soportados en el intérprete.'),
           nodeId: node.nodeId,
         );
     }
@@ -425,7 +426,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
 
   String _getIdentifierName(ASTNode node) {
     if (node is IdentifierNode) return node.name;
-    throw InterpreterError('Se esperaba un identificador.');
+    throw InterpreterError(tr('Se esperaba un identificador.'));
   }
 
   // ── Assignment ────────────────────────────────────────────────────────────
@@ -452,7 +453,8 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
         _variables[name] = (_variables[name] as num) * (value as num);
       case AssignmentOperator.divideAssign:
         if (value == 0) {
-          throw InterpreterError('División entre cero.', nodeId: node.nodeId);
+          throw InterpreterError(tr('División entre cero.'),
+              nodeId: node.nodeId);
         }
         final cur = _variables[name];
         if (cur is double || value is double) {
@@ -463,7 +465,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
         }
       case AssignmentOperator.moduloAssign:
         if (value == 0) {
-          throw InterpreterError('Módulo entre cero.', nodeId: node.nodeId);
+          throw InterpreterError(tr('Módulo entre cero.'), nodeId: node.nodeId);
         }
         _variables[name] = (_variables[name] as int) % (value as int);
     }
@@ -533,7 +535,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
         throw _ReturnSignal(arg);
       default:
         throw InterpreterError(
-          'Función "$name" no soportada en el intérprete.',
+          tr('Función "{0}" no soportada en el intérprete.', [name]),
           nodeId: node.nodeId,
         );
     }
@@ -550,7 +552,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       final i = (index as num).toInt();
       if (i < 0 || i >= array.length) {
         throw InterpreterError(
-          'Índice $i fuera de rango [0, ${array.length - 1}].',
+          tr('Índice {0} fuera de rango [0, {1}].', [i, array.length - 1]),
           nodeId: node.nodeId,
         );
       }
@@ -560,13 +562,13 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       final i = (index as num).toInt();
       if (i < 0 || i >= array.length) {
         throw InterpreterError(
-          'Índice $i fuera de rango [0, ${array.length - 1}].',
+          tr('Índice {0} fuera de rango [0, {1}].', [i, array.length - 1]),
           nodeId: node.nodeId,
         );
       }
       return array[i];
     }
-    throw InterpreterError('No es un arreglo.', nodeId: node.nodeId);
+    throw InterpreterError(tr('No es un arreglo.'), nodeId: node.nodeId);
   }
 
   // ── Array Initializer ─────────────────────────────────────────────────────
@@ -624,7 +626,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
 
       if (onInput == null) {
         throw InterpreterError(
-          'El programa requiere entrada pero no hay fuente de input configurada.',
+          tr('El programa requiere entrada pero no hay fuente de input configurada.'),
           nodeId: node.nodeId,
         );
       }

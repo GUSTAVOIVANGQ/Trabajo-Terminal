@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_text.dart';
 import '../models/diagram_node.dart';
 import '../themes/app_themes.dart';
 import '../services/theme_service.dart';
@@ -63,35 +64,35 @@ class _NodePaletteState extends State<NodePalette> {
           _buildCategoryHeader(
             context,
             'basic',
-            'Basic',
+            tr('Básicos'),
             Icons.star,
             Colors.amber,
             hasCodeGen: true,
           ),
           if (_expandedCategories['basic']!) ...[
-            _buildPaletteItem(context, NodeType.terminal, 'Terminal',
+            _buildPaletteItem(context, NodeType.terminal, tr('Terminal'),
                 _getNodeIcon(NodeType.terminal), nodeColors['terminal']!,
                 hasCodeGen: true, itemKey: EditorTutorialKeys.terminalButton),
-            _buildPaletteItem(context, NodeType.process, 'Process',
+            _buildPaletteItem(context, NodeType.process, tr('Proceso'),
                 _getNodeIcon(NodeType.process), nodeColors['process']!,
                 hasCodeGen: true, itemKey: EditorTutorialKeys.processButton),
-            _buildPaletteItem(context, NodeType.decision, 'Decision',
+            _buildPaletteItem(context, NodeType.decision, tr('Decisión'),
                 _getNodeIcon(NodeType.decision), nodeColors['decision']!,
                 hasCodeGen: true, itemKey: EditorTutorialKeys.decisionButton),
             _buildPaletteItem(
                 context,
                 NodeType.preparation,
-                'Preparation',
+                tr('Preparación'),
                 _getNodeIcon(NodeType.preparation),
                 nodeColors['preparation'] ?? Colors.orange,
                 hasCodeGen: true),
-            _buildPaletteItem(context, NodeType.data, 'Data',
+            _buildPaletteItem(context, NodeType.data, tr('Dato'),
                 _getNodeIcon(NodeType.data), nodeColors['data']!,
                 hasCodeGen: true, itemKey: EditorTutorialKeys.dataButton),
             _buildPaletteItem(
                 context,
                 NodeType.predefinedProcess,
-                'Predefined\nProcess',
+                tr('Proceso\npredefinido'),
                 _getNodeIcon(NodeType.predefinedProcess),
                 nodeColors['predefinedProcess'] ?? Colors.purple,
                 hasCodeGen: true),
@@ -101,7 +102,7 @@ class _NodePaletteState extends State<NodePalette> {
           _buildCategoryHeader(
             context,
             'process',
-            'Process',
+            tr('Procesos'),
             Icons.settings,
             Colors.green,
           ),
@@ -109,31 +110,31 @@ class _NodePaletteState extends State<NodePalette> {
             _buildPaletteItem(
                 context,
                 NodeType.manualOperation,
-                'Manual\nOperation',
+                tr('Operación\nmanual'),
                 _getNodeIcon(NodeType.manualOperation),
                 nodeColors['manualOperation'] ?? Colors.green),
             _buildPaletteItem(
                 context,
                 NodeType.parallelMode,
-                'Parallel\nMode',
+                tr('Modo\nparalelo'),
                 _getNodeIcon(NodeType.parallelMode),
                 nodeColors['parallelMode'] ?? Colors.lightGreen),
             _buildPaletteItem(
                 context,
                 NodeType.loopLimit,
-                'Loop\nLimit',
+                tr('Límite\nde bucle'),
                 _getNodeIcon(NodeType.loopLimit),
                 nodeColors['loopLimit'] ?? Colors.deepOrange),
             _buildPaletteItem(
                 context,
                 NodeType.collate,
-                'Collate',
+                tr('Intercalar'),
                 _getNodeIcon(NodeType.collate),
                 nodeColors['collate'] ?? Colors.teal),
             _buildPaletteItem(
                 context,
                 NodeType.summingJunction,
-                'Summing\nJunction',
+                tr('Unión'),
                 _getNodeIcon(NodeType.summingJunction),
                 nodeColors['summingJunction'] ?? Colors.teal),
           ],
@@ -142,7 +143,7 @@ class _NodePaletteState extends State<NodePalette> {
           _buildCategoryHeader(
             context,
             'data',
-            'Data',
+            tr('Datos'),
             Icons.storage,
             Colors.blue,
           ),
@@ -150,55 +151,55 @@ class _NodePaletteState extends State<NodePalette> {
             _buildPaletteItem(
                 context,
                 NodeType.storedData,
-                'Stored\nData',
+                tr('Datos\nalmacenados'),
                 _getNodeIcon(NodeType.storedData),
                 nodeColors['storedData'] ?? Colors.cyan),
             _buildPaletteItem(
                 context,
                 NodeType.internalStorage,
-                'Internal\nStorage',
+                tr('Almacén\ninterno'),
                 _getNodeIcon(NodeType.internalStorage),
                 nodeColors['internalStorage'] ?? Colors.cyan),
             _buildPaletteItem(
                 context,
                 NodeType.sequentialStorage,
-                'Sequential\nStorage',
+                tr('Almacén\nsecuencial'),
                 _getNodeIcon(NodeType.sequentialStorage),
                 nodeColors['sequentialStorage'] ?? Colors.blue),
             _buildPaletteItem(
                 context,
                 NodeType.directStorage,
-                'Direct\nStorage',
+                tr('Almacén\ndirecto'),
                 _getNodeIcon(NodeType.directStorage),
                 nodeColors['directStorage'] ?? Colors.indigo),
             _buildPaletteItem(
                 context,
                 NodeType.document,
-                'Document',
+                tr('Documento'),
                 _getNodeIcon(NodeType.document),
                 nodeColors['document'] ?? Colors.indigo),
             _buildPaletteItem(
                 context,
                 NodeType.manualInput,
-                'Manual\nInput',
+                tr('Entrada\nmanual'),
                 _getNodeIcon(NodeType.manualInput),
                 nodeColors['manualInput'] ?? Colors.purple),
             _buildPaletteItem(
                 context,
                 NodeType.card,
-                'Card',
+                tr('Tarjeta'),
                 _getNodeIcon(NodeType.card),
                 nodeColors['card'] ?? Colors.indigo),
             _buildPaletteItem(
                 context,
                 NodeType.punchedTape,
-                'Punched\nTape',
+                tr('Cinta\nperforada'),
                 _getNodeIcon(NodeType.punchedTape),
                 nodeColors['punchedTape'] ?? Colors.purple),
             _buildPaletteItem(
                 context,
                 NodeType.display,
-                'Display',
+                tr('Pantalla'),
                 _getNodeIcon(NodeType.display),
                 nodeColors['display'] ?? Colors.purple),
           ],
@@ -207,7 +208,7 @@ class _NodePaletteState extends State<NodePalette> {
           _buildCategoryHeader(
             context,
             'special',
-            'Special',
+            tr('Especiales'),
             Icons.auto_awesome,
             Colors.amber,
           ),
@@ -215,25 +216,25 @@ class _NodePaletteState extends State<NodePalette> {
             _buildPaletteItem(
                 context,
                 NodeType.connector,
-                'Connector',
+                tr('Conector'),
                 _getNodeIcon(NodeType.connector),
                 nodeColors['connector'] ?? Colors.amber),
             _buildPaletteItem(
                 context,
                 NodeType.offPageConnector,
-                'Off-page\nConnector',
+                tr('Conector\nde página'),
                 _getNodeIcon(NodeType.offPageConnector),
                 nodeColors['offPageConnector'] ?? Colors.amber),
             _buildPaletteItem(
                 context,
                 NodeType.annotation,
-                'Annotation',
+                tr('Anotación'),
                 _getNodeIcon(NodeType.annotation),
                 nodeColors['annotation'] ?? Colors.grey),
             _buildPaletteItem(
                 context,
                 NodeType.comment,
-                'Comment',
+                tr('Comentario'),
                 _getNodeIcon(NodeType.comment),
                 nodeColors['comment'] ?? Colors.grey),
           ],
@@ -299,9 +300,9 @@ class _NodePaletteState extends State<NodePalette> {
                         color: Colors.green.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(4),
                       ),
-                      child: const Text(
-                        'C code',
-                        style: TextStyle(
+                      child: Text(
+                        tr('Código C'),
+                        style: const TextStyle(
                           fontSize: 7,
                           color: Colors.green,
                           fontWeight: FontWeight.bold,
@@ -393,8 +394,11 @@ class _NodePaletteState extends State<NodePalette> {
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 6.0, horizontal: 4.0),
           child: Tooltip(
-            message:
-                '${type.isoName}\n${type.shapeDescription}${hasCodeGen ? '\n✓ Generates C code' : ''}',
+            message: [
+              type.isoName,
+              type.shapeDescription,
+              if (hasCodeGen) tr('✓ Genera código C'),
+            ].join('\n'),
             child: InkWell(
               onTap: () => widget.onNodeSelected(type),
               borderRadius: BorderRadius.circular(8),

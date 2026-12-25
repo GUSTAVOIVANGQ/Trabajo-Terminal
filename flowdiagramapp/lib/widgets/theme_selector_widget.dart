@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/theme_service.dart';
+import '../l10n/app_text.dart';
 
 class ThemeSelectorWidget extends StatelessWidget {
   const ThemeSelectorWidget({super.key});
@@ -25,7 +26,7 @@ class ThemeSelectorWidget extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      'Tema de la aplicación',
+                      tr('Tema de la aplicación'),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -34,7 +35,7 @@ class ThemeSelectorWidget extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Selecciona el tema que prefieras para la aplicación',
+                  tr('Selecciona el tema que prefieras para la aplicación'),
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: Theme.of(context)
                             .colorScheme
@@ -46,8 +47,8 @@ class ThemeSelectorWidget extends StatelessWidget {
                 _buildThemeOption(
                   context,
                   AppThemeMode.light,
-                  'Modo Claro',
-                  'Interfaz clara y brillante',
+                  tr('Modo Claro'),
+                  tr('Interfaz clara y brillante'),
                   Icons.light_mode,
                   themeService,
                 ),
@@ -55,8 +56,8 @@ class ThemeSelectorWidget extends StatelessWidget {
                 _buildThemeOption(
                   context,
                   AppThemeMode.dark,
-                  'Modo Oscuro',
-                  'Interfaz oscura y elegante',
+                  tr('Modo Oscuro'),
+                  tr('Interfaz oscura y elegante'),
                   Icons.dark_mode,
                   themeService,
                 ),
@@ -64,8 +65,8 @@ class ThemeSelectorWidget extends StatelessWidget {
                 _buildThemeOption(
                   context,
                   AppThemeMode.system,
-                  'Seguir sistema',
-                  'Cambia según la configuración del dispositivo',
+                  tr('Seguir sistema'),
+                  tr('Cambia según la configuración del dispositivo'),
                   Icons.settings_system_daydream,
                   themeService,
                 ),
@@ -140,7 +141,7 @@ class ThemeSelectorWidget extends StatelessWidget {
           // Mostrar mensaje de confirmación
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Tema cambiado a $title'),
+              content: Text(tr('Tema cambiado a {0}', [title])),
               duration: const Duration(seconds: 2),
               behavior: SnackBarBehavior.floating,
             ),
@@ -171,7 +172,8 @@ class ThemeToggleButton extends StatelessWidget {
               key: ValueKey(isDark),
             ),
           ),
-          tooltip: isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro',
+          tooltip:
+              isDark ? tr('Cambiar a modo claro') : tr('Cambiar a modo oscuro'),
           onPressed: () {
             themeService.toggleTheme();
           },
@@ -194,7 +196,7 @@ class ThemeStatusTile extends StatelessWidget {
 
         return ListTile(
           leading: const Icon(Icons.palette_outlined),
-          title: const Text('Tema'),
+          title: Text(tr('Tema')),
           subtitle: Text(themeService.getThemeName()),
           trailing: const Icon(Icons.chevron_right),
           onTap: () {
@@ -222,7 +224,7 @@ class ThemeStatusTile extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Text(
-                    'Seleccionar tema',
+                    tr('Seleccionar tema'),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
@@ -237,7 +239,7 @@ class ThemeStatusTile extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cerrar'),
+                    child: Text(tr('Cerrar')),
                   ),
                 ],
               ),

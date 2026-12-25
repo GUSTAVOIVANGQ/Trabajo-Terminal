@@ -6,6 +6,7 @@
 
 import '../models/diagram_node.dart';
 import '../models/flow_keywords.dart';
+import '../l10n/app_text.dart';
 import 'token.dart';
 import 'symbol_table.dart';
 import 'compiler_errors.dart';

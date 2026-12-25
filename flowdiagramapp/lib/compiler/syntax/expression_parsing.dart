@@ -51,7 +51,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (!_match([TokenType.colon])) {
         _addError(
           CompilerErrorCode.missingToken,
-          'Se esperaba ":"',
+          tr('Se esperaba ":"'),
           _getPosition(),
         );
       }
@@ -80,7 +80,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -106,7 +106,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -132,7 +132,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -158,7 +158,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -184,7 +184,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -213,7 +213,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -262,7 +262,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -291,7 +291,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -320,7 +320,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -365,7 +365,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (right == null) {
         _addError(
           CompilerErrorCode.invalidExpression,
-          'Falta el operando derecho',
+          tr('Falta el operando derecho'),
           _getPosition(),
         );
       } else if (expr != null) {
@@ -466,7 +466,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
         if (!_match([TokenType.rightBracket])) {
           _addError(
             CompilerErrorCode.unbalancedBrackets,
-            'Se esperaba \']\'',
+            tr('Se esperaba \']\''),
             _getPosition(),
           );
         }
@@ -491,7 +491,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
         } else {
           _addError(
             CompilerErrorCode.invalidExpression,
-            'Solo se pueden llamar funciones con identificadores',
+            tr('Solo se pueden llamar funciones con identificadores'),
             _getPosition(),
           );
         }
@@ -584,7 +584,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
       if (!_match([TokenType.rightParen])) {
         _addError(
           CompilerErrorCode.unbalancedParentheses,
-          'Se esperaba \')\'',
+          tr('Se esperaba \')\''),
           _getPosition(),
         );
       }
@@ -600,7 +600,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
     if (!_isAtEnd()) {
       _addError(
         CompilerErrorCode.unexpectedToken,
-        'Token inesperado: ${_peek().lexeme}',
+        tr('Token inesperado: {0}', [_peek().lexeme]),
         position,
       );
     }
@@ -625,7 +625,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
     if (!_match([TokenType.rightBrace])) {
       _addError(
         CompilerErrorCode.missingToken,
-        'Se esperaba \'}\'',
+        tr('Se esperaba \'}\''),
         _getPosition(),
       );
     }
@@ -674,7 +674,7 @@ extension _SyntaxExpressionParsing on DiagramSyntaxAnalyzer {
     if (!_match([TokenType.rightParen])) {
       _addError(
         CompilerErrorCode.unbalancedParentheses,
-        'Se esperaba \')\'',
+        tr('Se esperaba \')\''),
         _getPosition(),
       );
     }

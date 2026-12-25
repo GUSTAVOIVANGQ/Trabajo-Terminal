@@ -12,6 +12,7 @@ import 'symbol_table.dart';
 import 'ast_nodes.dart';
 import 'compiler_errors.dart';
 import 'lexical_analyzer.dart';
+import '../l10n/app_text.dart';
 
 part 'syntax/node_parsing.dart';
 part 'syntax/statement_parsing.dart';
@@ -257,37 +258,37 @@ class DiagramSyntaxAnalyzer {
     buffer.writeln(
         '╔════════════════════════════════════════════════════════════╗');
     buffer.writeln(
-        '║           REPORTE DE ANÁLISIS SINTÁCTICO                    ║');
+        tr('║           REPORTE DE ANÁLISIS SINTÁCTICO                    ║'));
     buffer.writeln(
         '╠════════════════════════════════════════════════════════════╣');
-    buffer
-        .writeln('║ Estado: ${result.isValid ? "✅ VÁLIDO" : "❌ CON ERRORES"}');
-    buffer.writeln('║ Tiempo: ${result.analysisTime.inMilliseconds}ms');
-    buffer.writeln('║ Nodos analizados: ${result.nodeResults.length}');
-    buffer.writeln('║ Statements generados: ${result.totalStatements}');
+    buffer.writeln(tr('║ Estado: {0}',
+        [result.isValid ? tr('✅ VÁLIDO') : tr('❌ CON ERRORES')]));
+    buffer.writeln(tr('║ Tiempo: {0}ms', [result.analysisTime.inMilliseconds]));
+    buffer.writeln(tr('║ Nodos analizados: {0}', [result.nodeResults.length]));
+    buffer.writeln(tr('║ Statements generados: {0}', [result.totalStatements]));
     buffer.writeln(
         '╠════════════════════════════════════════════════════════════╣');
 
     if (result.errors.isNotEmpty) {
-      buffer.writeln('║ ERRORES:');
+      buffer.writeln(tr('║ ERRORES:'));
       for (final error in result.errors) {
         buffer.writeln('║   ${error.severity.emoji} ${error.message}');
         if (error.location != null) {
-          buffer.writeln(
-              '║      Línea ${error.location!.line}, Col ${error.location!.column}');
+          buffer.writeln(tr('║      Línea {0}, Col {1}',
+              [error.location!.line, error.location!.column]));
         }
       }
     }
 
     buffer.writeln(
         '╠════════════════════════════════════════════════════════════╣');
-    buffer.writeln('║ AST GENERADO:');
+    buffer.writeln(tr('║ AST GENERADO:'));
     if (result.ast != null) {
       for (final line in result.ast!.toTreeString().split('\n')) {
         buffer.writeln('║   $line');
       }
     } else {
-      buffer.writeln('║   No se generó AST debido a errores');
+      buffer.writeln(tr('║   No se generó AST debido a errores'));
     }
 
     buffer.writeln(

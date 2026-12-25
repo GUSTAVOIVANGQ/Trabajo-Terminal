@@ -5,6 +5,7 @@ import 'profile_screen.dart';
 import 'help_screen.dart';
 import 'privacy_notice_screen.dart';
 import 'theme_settings_screen.dart';
+import '../l10n/app_text.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key, this.embedded = false});
@@ -43,7 +44,7 @@ class SettingsScreen extends StatelessWidget {
               padding:
                   const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
               child: Text(
-                'Ajustes',
+                tr('Ajustes'),
                 style: TextStyle(
                   fontSize: 32,
                   fontWeight: FontWeight.w600,
@@ -58,17 +59,17 @@ class SettingsScreen extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 children: [
-                  _buildSectionHeader(context, 'Cuenta personal'),
+                  _buildSectionHeader(context, tr('Cuenta personal')),
                   _buildListItem(
                     context,
                     icon: Icons.person_outline,
-                    title: 'Tu perfil',
+                    title: tr('Tu perfil'),
                     destination: const ProfileScreen(),
                   ),
                   _buildListItem(
                     context,
                     icon: Icons.palette_outlined,
-                    title: 'Ajustes de tema',
+                    title: tr('Ajustes de tema'),
                     destination: const ThemeSettingsScreen(),
                   ),
                   ListenableBuilder(
@@ -76,29 +77,29 @@ class SettingsScreen extends StatelessWidget {
                     builder: (context, _) => _buildListItem(
                       context,
                       icon: Icons.translate,
-                      title: 'Idioma de los diagramas',
+                      title: tr('Idioma'),
                       value: DiagramLanguageService().words.name,
-                      onTap: () => _chooseDiagramLanguage(context),
+                      onTap: () => _chooseLanguage(context),
                     ),
                   ),
                   _buildListItem(
                     context,
                     icon: Icons.lock_outline,
-                    title: 'Privacidad',
+                    title: tr('Privacidad'),
                     destination: const PrivacyNoticeScreen(),
                   ),
                   const SizedBox(height: 24),
-                  _buildSectionHeader(context, 'Soporte e información'),
+                  _buildSectionHeader(context, tr('Soporte e información')),
                   _buildListItem(
                     context,
                     icon: Icons.help_outline,
-                    title: 'Ayuda y Preguntas frecuentes',
+                    title: tr('Ayuda y Preguntas frecuentes'),
                     destination: const HelpScreen(),
                   ),
                   _buildListItem(
                     context,
                     icon: Icons.info_outline,
-                    title: 'Acerca de Flowcode',
+                    title: tr('Acerca de Flowcode'),
                     onTap: () {
                       showAboutDialog(
                         context: context,
@@ -107,8 +108,8 @@ class SettingsScreen extends StatelessWidget {
                         applicationIcon: const Icon(Icons.account_tree,
                             size: 48, color: Colors.deepPurple),
                         children: [
-                          const Text(
-                              'Aplicación para crear diagramas de flujo educativos.'),
+                          Text(tr(
+                              'Aplicación para crear diagramas de flujo educativos.')),
                         ],
                       );
                     },
@@ -123,13 +124,13 @@ class SettingsScreen extends StatelessWidget {
     return embedded ? content : Scaffold(body: content);
   }
 
-  /// Elige el idioma de las palabras de los nodos y las conexiones.
-  Future<void> _chooseDiagramLanguage(BuildContext context) async {
+  /// Elige el idioma de la app y de las palabras de los diagramas.
+  Future<void> _chooseLanguage(BuildContext context) async {
     final service = DiagramLanguageService();
     final chosen = await showDialog<FlowLanguage>(
       context: context,
       builder: (context) => SimpleDialog(
-        title: const Text('Idioma de los diagramas'),
+        title: Text(tr('Idioma')),
         children: [
           for (final entry in FlowKeywords.vocabularies.entries)
             RadioListTile<FlowLanguage>(
@@ -146,11 +147,11 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (language) =>
                   Navigator.of(context).pop(language ?? service.language),
             ),
-          const Padding(
-            padding: EdgeInsets.fromLTRB(24, 8, 24, 8),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
             child: Text(
-              'También cambia cómo se ven tus diagramas guardados. '
-              'Tus variables y mensajes quedan igual.',
+              tr('Cambia los textos de la app, las plantillas y las palabras de '
+                  'los diagramas. Tus variables y mensajes quedan igual.'),
             ),
           ),
         ],

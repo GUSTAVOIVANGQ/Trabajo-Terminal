@@ -466,7 +466,7 @@ extension _SemanticNodeAnalysis on DiagramSemanticAnalyzer {
           !_symbolTable.symbolExists(funcName)) {
         warnings.add(CompilerError.semantic(
           code: CompilerErrorCode.unknownFunction,
-          message: 'Función no reconocida: $funcName',
+          message: tr('Función no reconocida: {0}', [funcName]),
           location: SourceLocation(nodeId: node.id),
         ));
       }

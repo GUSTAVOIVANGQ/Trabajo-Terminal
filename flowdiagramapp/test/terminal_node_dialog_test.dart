@@ -1,3 +1,4 @@
+import 'package:flowdiagramapp/l10n/app_text.dart';
 import 'package:flowdiagramapp/models/diagram_node.dart';
 import 'package:flowdiagramapp/models/flow_keywords.dart';
 import 'package:flowdiagramapp/models/node_dialog_result.dart';
@@ -36,7 +37,7 @@ void main() {
     await tester.pumpAndSettle();
     await actions();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Guardar'));
+    await tester.tap(find.text(tr('Guardar')));
     await tester.pumpAndSettle();
     return (result as NodeDialogResult?)?.text;
   }

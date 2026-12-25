@@ -6,7 +6,7 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
   Widget _buildOverviewTab() {
     final metrics = _globalMetrics;
     if (metrics == null) {
-      return const Center(child: Text('No hay datos disponibles'));
+      return Center(child: Text(tr('No hay datos disponibles')));
     }
 
     return RefreshIndicator(
@@ -30,7 +30,7 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
             _buildExportInfo(),
             const SizedBox(height: 16),
             Text(
-              'Información Detallada del Sistema',
+              tr('Información Detallada del Sistema'),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -63,7 +63,7 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
               Icon(Icons.info_outline, color: Colors.blue.shade700),
               const SizedBox(width: 8),
               Text(
-                'Información de Exportación',
+                tr('Información de Exportación'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: Colors.blue.shade700,
@@ -73,22 +73,22 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
           ),
           const SizedBox(height: 12),
           Text(
-            '• Use el botón de descarga en la barra superior para exportar las métricas',
+            tr('• Use el botón de descarga en la barra superior para exportar las métricas'),
             style: TextStyle(color: Colors.blue.shade600),
           ),
           const SizedBox(height: 4),
           Text(
-            '• Los archivos se guardan en Downloads/FlowDiagramApp/ (o documentos internos)',
+            tr('• Los archivos se guardan en Downloads/FlowDiagramApp/ (o documentos internos)'),
             style: TextStyle(color: Colors.blue.shade600),
           ),
           const SizedBox(height: 4),
           Text(
-            '• Funciona completamente sin conexión a internet',
+            tr('• Funciona completamente sin conexión a internet'),
             style: TextStyle(color: Colors.blue.shade600),
           ),
           const SizedBox(height: 4),
           Text(
-            '• Formatos: TXT (reporte completo), PNG/JPG (imagen visual)',
+            tr('• Formatos: TXT (reporte completo), PNG/JPG (imagen visual)'),
             style: TextStyle(color: Colors.blue.shade600),
           ),
           if (_isExporting) ...[
@@ -102,7 +102,7 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  'Generando archivo...',
+                  tr('Generando archivo...'),
                   style: TextStyle(
                     color: Colors.blue.shade600,
                     fontStyle: FontStyle.italic,
@@ -124,7 +124,7 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Distribución de Usuarios',
+              tr('Distribución de Usuarios'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -135,7 +135,7 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
                   ? (entry.value / metrics.totalUsers * 100)
                   : 0.0;
               return _buildRoleBar(
-                entry.key == 'admin' ? 'Administradores' : 'Usuarios',
+                entry.key == 'admin' ? tr('Administradores') : tr('Usuarios'),
                 entry.value,
                 percentage,
                 entry.key == 'admin' ? Colors.purple : Colors.blue,
@@ -146,7 +146,7 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Tasa de Actividad',
+                  tr('Tasa de Actividad'),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Text(
@@ -197,26 +197,26 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Métricas de Rendimiento',
+              tr('Métricas de Rendimiento'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
             const SizedBox(height: 16),
             _buildPerformanceRow(
-              'Diagramas por Usuario',
+              tr('Diagramas por Usuario'),
               (metrics.performanceMetrics['diagrams_per_user'] ?? 0.0)
                   .toStringAsFixed(1),
               Icons.account_tree,
             ),
             _buildPerformanceRow(
-              'Validaciones por Usuario',
+              tr('Validaciones por Usuario'),
               (metrics.performanceMetrics['validations_per_user'] ?? 0.0)
                   .toStringAsFixed(1),
               Icons.check_circle,
             ),
             _buildPerformanceRow(
-              'Progreso Promedio',
+              tr('Progreso Promedio'),
               metrics.averageUserProgress.toStringAsFixed(1),
               Icons.trending_up,
             ),
@@ -251,18 +251,18 @@ mixin _AdminOverviewTabMixin on _AdminMetricsScreenStateBase {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Información del Sistema',
+              tr('Información del Sistema'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
             const SizedBox(height: 16),
             _buildInfoRow(
-              'Última Actualización',
+              tr('Última Actualización'),
               DateFormat('dd/MM/yyyy HH:mm').format(metrics.generatedAt),
             ),
             _buildInfoRow(
-              'Tiempo de Operación',
+              tr('Tiempo de Operación'),
               _calculateUptime(),
             ),
           ],

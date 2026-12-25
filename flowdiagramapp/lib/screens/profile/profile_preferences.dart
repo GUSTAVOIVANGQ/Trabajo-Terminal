@@ -37,8 +37,8 @@ mixin _ProfilePreferencesMixin on _ProfileScreenStateBase {
           SnackBar(
             content: Text(
               enabled
-                  ? 'Autoguardado activado (cada 2 segundos)'
-                  : 'Autoguardado desactivado',
+                  ? tr('Autoguardado activado (cada 2 segundos)')
+                  : tr('Autoguardado desactivado'),
             ),
             backgroundColor: Colors.green,
           ),
@@ -52,7 +52,8 @@ mixin _ProfilePreferencesMixin on _ProfileScreenStateBase {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('No se pudo actualizar el autoguardado: $e'),
+            content:
+                Text(tr('No se pudo actualizar el autoguardado: {0}', [e])),
             backgroundColor: Colors.red,
           ),
         );
@@ -111,8 +112,8 @@ mixin _ProfilePreferencesMixin on _ProfileScreenStateBase {
           SnackBar(
             content: Text(
               enabled
-                  ? 'Telemetría de uso activada'
-                  : 'Telemetría de uso desactivada',
+                  ? tr('Telemetría de uso activada')
+                  : tr('Telemetría de uso desactivada'),
             ),
             backgroundColor: Colors.green,
           ),
@@ -126,7 +127,8 @@ mixin _ProfilePreferencesMixin on _ProfileScreenStateBase {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('No se pudo actualizar el consentimiento: $e'),
+            content:
+                Text(tr('No se pudo actualizar el consentimiento: {0}', [e])),
             backgroundColor: Colors.red,
           ),
         );
@@ -166,8 +168,8 @@ mixin _ProfilePreferencesMixin on _ProfileScreenStateBase {
           SnackBar(
             content: Text(
               enabled
-                  ? 'Reporte de fallos activado'
-                  : 'Reporte de fallos desactivado',
+                  ? tr('Reporte de fallos activado')
+                  : tr('Reporte de fallos desactivado'),
             ),
             backgroundColor: Colors.green,
           ),
@@ -181,7 +183,8 @@ mixin _ProfilePreferencesMixin on _ProfileScreenStateBase {
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('No se pudo actualizar el consentimiento: $e'),
+            content:
+                Text(tr('No se pudo actualizar el consentimiento: {0}', [e])),
             backgroundColor: Colors.red,
           ),
         );

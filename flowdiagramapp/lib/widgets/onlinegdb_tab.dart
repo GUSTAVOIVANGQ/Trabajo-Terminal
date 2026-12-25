@@ -6,6 +6,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import '../l10n/app_text.dart';
 
 /// Tab that embeds OnlineGDB C compiler via WebView and auto-injects the
 /// generated C source code using JavaScript (Ace Editor API).
@@ -248,9 +249,9 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
     await _injectCode();
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Código inyectado en OnlineGDB'),
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: Text(tr('Código inyectado en OnlineGDB')),
+          duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -312,7 +313,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
             ),
             const SizedBox(height: 20),
             Text(
-              'Cargando OnlineGDB…',
+              tr('Cargando OnlineGDB…'),
               style: TextStyle(
                 fontSize: 15,
                 color: isDark ? Colors.grey[300] : Colors.grey[700],
@@ -321,7 +322,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
             ),
             const SizedBox(height: 8),
             Text(
-              'El código generado se insertará automáticamente',
+              tr('El código generado se insertará automáticamente'),
               style: TextStyle(
                 fontSize: 12,
                 color: isDark ? Colors.grey[500] : Colors.grey[500],
@@ -373,7 +374,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   .fadeIn(duration: 500.ms),
               const SizedBox(height: 32),
               Text(
-                '¡Vaya! Sin conexión',
+                tr('¡Vaya! Sin conexión'),
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -390,7 +391,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   .fadeIn(duration: 400.ms),
               const SizedBox(height: 16),
               Text(
-                'Parece que perdiste la conexión a internet.\nConéctate para ejecutar tu código en OnlineGDB.',
+                tr('Parece que perdiste la conexión a internet.\nConéctate para ejecutar tu código en OnlineGDB.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16,
@@ -426,9 +427,9 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   ),
                 ),
                 icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Reintentar conexión',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                label: Text(tr('Reintentar conexión'),
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold)),
               )
                   .animate(delay: 300.ms)
                   .slideY(
@@ -444,8 +445,8 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                     Clipboard.setData(ClipboardData(text: widget.cCode));
                     if (mounted) {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Código copiado al portapapeles'),
+                        SnackBar(
+                          content: Text(tr('Código copiado al portapapeles')),
                           behavior: SnackBarBehavior.floating,
                         ),
                       );
@@ -463,8 +464,8 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                         width: 2),
                   ),
                   icon: const Icon(Icons.copy_rounded, size: 20),
-                  label: const Text('Copiar código C en su lugar',
-                      style: TextStyle(fontWeight: FontWeight.w600)),
+                  label: Text(tr('Copiar código C en su lugar'),
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
                 )
                     .animate(delay: 400.ms)
                     .slideY(
@@ -502,7 +503,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Error al cargar OnlineGDB. $_loadError',
+                  tr('Error al cargar OnlineGDB. {0}', [_loadError]),
                   style: const TextStyle(color: Colors.white, fontSize: 12),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -516,8 +517,8 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                   });
                   _controller.reload();
                 },
-                child: const Text('Reintentar',
-                    style: TextStyle(color: Colors.white)),
+                child: Text(tr('Reintentar'),
+                    style: const TextStyle(color: Colors.white)),
               ),
             ],
           ),
@@ -536,7 +537,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
             Icon(Icons.error_outline_rounded, size: 64, color: Colors.red[400]),
             const SizedBox(height: 16),
             Text(
-              'Compilación con errores',
+              tr('Compilación con errores'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -545,7 +546,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
             ),
             const SizedBox(height: 8),
             Text(
-              'Corrige los errores del compilador antes de\nejecutar en OnlineGDB.',
+              tr('Corrige los errores del compilador antes de\nejecutar en OnlineGDB.'),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -560,7 +561,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
                 style:
                     FilledButton.styleFrom(backgroundColor: Colors.grey[800]),
                 icon: const Icon(Icons.copy_rounded, size: 16),
-                label: const Text('Copiar código C'),
+                label: Text(tr('Copiar código C')),
               ),
           ],
         ),

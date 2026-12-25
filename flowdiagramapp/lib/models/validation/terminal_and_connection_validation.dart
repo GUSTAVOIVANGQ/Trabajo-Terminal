@@ -11,13 +11,13 @@ ValidationResult _validateStartNode(List<DiagramNode> nodes) {
 
   if (startNodes.isEmpty) {
     return ValidationResult.withError(
-      "El diagrama debe tener un nodo terminal de inicio (Inicio o Start).",
+      tr("El diagrama debe tener un nodo terminal de inicio (Inicio o Start)."),
     );
   }
 
   if (startNodes.length > 1) {
     return ValidationResult.withError(
-      "El diagrama solo puede tener un nodo terminal de inicio.",
+      tr("El diagrama solo puede tener un nodo terminal de inicio."),
     );
   }
 
@@ -32,7 +32,7 @@ ValidationResult _validateEndNode(List<DiagramNode> nodes) {
 
   if (endNodes.isEmpty) {
     return ValidationResult.withError(
-      "El diagrama debe tener al menos un nodo terminal de fin (Fin o End).",
+      tr("El diagrama debe tener al menos un nodo terminal de fin (Fin o End)."),
     );
   }
 
@@ -57,7 +57,7 @@ ValidationResult _validateConnections(
     if (startNodeOutputs.isEmpty) {
       result = result.merge(
         ValidationResult.withError(
-          "El nodo terminal de inicio debe tener al menos una conexión de salida.",
+          tr("El nodo terminal de inicio debe tener al menos una conexión de salida."),
         ),
       );
     }
@@ -74,7 +74,7 @@ ValidationResult _validateConnections(
     if (endNodeOutputs.isNotEmpty) {
       result = result.merge(
         ValidationResult.withError(
-          "Un nodo terminal de fin no puede tener conexiones de salida.",
+          tr("Un nodo terminal de fin no puede tener conexiones de salida."),
         ),
       );
       break;
@@ -91,13 +91,15 @@ ValidationResult _validateConnections(
     if (outputs.isEmpty) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El nodo de decisión '${decisionNode.text}' no tiene conexiones de salida.",
+          tr('El nodo de decisión \'{0}\' no tiene conexiones de salida.',
+              [decisionNode.text]),
         ),
       );
     } else if (outputs.length < 2) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El nodo de decisión '${decisionNode.text}' debe tener al menos dos salidas (verdadero/falso).",
+          tr('El nodo de decisión \'{0}\' debe tener al menos dos salidas (verdadero/falso).',
+              [decisionNode.text]),
         ),
       );
     }
@@ -115,7 +117,8 @@ ValidationResult _validateConnections(
     if (inputs.isEmpty) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El nodo de bucle '${loopNode.text}' debe tener al menos una conexión de entrada.",
+          tr('El nodo de bucle \'{0}\' debe tener al menos una conexión de entrada.',
+              [loopNode.text]),
         ),
       );
     }
@@ -123,7 +126,8 @@ ValidationResult _validateConnections(
     if (outputs.isEmpty) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El nodo de bucle '${loopNode.text}' debe tener al menos una conexión de salida.",
+          tr('El nodo de bucle \'{0}\' debe tener al menos una conexión de salida.',
+              [loopNode.text]),
         ),
       );
     }
@@ -141,7 +145,8 @@ ValidationResult _validateConnections(
     if (!hasLoopback && outputs.isNotEmpty) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El nodo de bucle '${loopNode.text}' debería tener una conexión de retorno para formar un ciclo.",
+          tr('El nodo de bucle \'{0}\' debería tener una conexión de retorno para formar un ciclo.',
+              [loopNode.text]),
         ),
       );
     }
@@ -182,7 +187,12 @@ ValidationResult _validateNoDisconnectedNodes(
       if (incomingConnections.isEmpty && outgoingConnections.isEmpty) {
         result = result.merge(
           ValidationResult.withWarning(
-            "El nodo '${node.text.isEmpty ? _getNodeTypeName(node.type) : node.text}' (${node.type.isoName}) debe tener al menos una conexión entrante o saliente.",
+            tr(
+                'El nodo \'{0}\' ({1}) debe tener al menos una conexión entrante o saliente.',
+                [
+                  node.text.isEmpty ? _getNodeTypeName(node.type) : node.text,
+                  node.type.isoName
+                ]),
           ),
         );
       }
@@ -197,7 +207,8 @@ ValidationResult _validateNoDisconnectedNodes(
     if (incomingConnections.isEmpty) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El nodo '${node.text.isEmpty ? _getNodeTypeName(node.type) : node.text}' no tiene conexiones entrantes.",
+          tr('El nodo \'{0}\' no tiene conexiones entrantes.',
+              [node.text.isEmpty ? _getNodeTypeName(node.type) : node.text]),
         ),
       );
     }
@@ -211,7 +222,8 @@ ValidationResult _validateNoDisconnectedNodes(
     if (outgoingConnections.isEmpty && !isEndTerminal && !isDataStorage) {
       result = result.merge(
         ValidationResult.withWarning(
-          "El nodo '${node.text.isEmpty ? _getNodeTypeName(node.type) : node.text}' no tiene conexiones salientes.",
+          tr('El nodo \'{0}\' no tiene conexiones salientes.',
+              [node.text.isEmpty ? _getNodeTypeName(node.type) : node.text]),
         ),
       );
     }
@@ -225,19 +237,19 @@ String _getNodeTypeName(NodeType type) {
     case NodeType.terminal:
       return 'Terminal';
     case NodeType.process:
-      return 'Proceso';
+      return tr('Proceso');
     case NodeType.decision:
-      return 'Decisión';
+      return tr('Decisión');
     case NodeType.data:
-      return 'Dato';
+      return tr('Dato');
     case NodeType.preparation:
-      return 'Preparación/Inicialización';
+      return tr('Preparación/Inicialización');
     case NodeType.predefinedProcess:
-      return 'Subproceso/Función';
+      return tr('Subproceso/Función');
     case NodeType.collate:
-      return 'Collate (Intercalar)';
+      return tr('Intercalar');
     case NodeType.summingJunction:
-      return 'Summing Junction (Unión)';
+      return tr('Unión');
     default:
       return type.isoName;
   }

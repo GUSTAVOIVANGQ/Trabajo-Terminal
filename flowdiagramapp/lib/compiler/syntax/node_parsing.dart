@@ -113,7 +113,7 @@ extension _SyntaxNodeParsing on DiagramSyntaxAnalyzer {
     } catch (e) {
       _addError(
         CompilerErrorCode.invalidExpression,
-        'Expresión de condición inválida',
+        tr('Expresión de condición inválida'),
         _getPosition(),
       );
     }

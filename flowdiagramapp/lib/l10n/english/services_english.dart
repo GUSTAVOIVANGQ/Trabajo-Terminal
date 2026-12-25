@@ -1,0 +1,342 @@
+/// Resultados del compilador, métricas, cuentas y exportación.
+const Map<String, String> servicesEnglish = {
+  'General': 'Overview',
+  'Léxico': 'Lexical',
+  'Sintáctico': 'Syntactic',
+  'Semántico': 'Semantic',
+  'Optimización': 'Optimization',
+  'Código': 'Code',
+  'Ejecutar': 'Run',
+  'Validación Estructural con Errores': 'Structural Validation with Errors',
+  'Compilación Exitosa': 'Compilation Successful',
+  'Compilación con Errores': 'Compilation with Errors',
+  'Tiempo total: {0}ms': 'Total time: {0}ms',
+  'Insertar código': 'Insert code',
+  'Reporte copiado al portapapeles': 'Report copied to the clipboard',
+  'Copiar Reporte': 'Copy Report',
+  'La validación estructural falló. Corrige los errores antes de ejecutar el análisis léxico.':
+      'The structural validation failed. Fix the errors before running the lexical analysis.',
+  'No hay resultados de análisis léxico':
+      'There are no lexical analysis results',
+  '📊 Resumen del Análisis Léxico': '📊 Lexical Analysis Summary',
+  'Identificadores': 'Identifiers',
+  'Literales': 'Literals',
+  'Operadores': 'Operators',
+  '🔤 Flujo de Tokens': '🔤 Token Stream',
+  '📦 Tokens por Nodo': '📦 Tokens per Node',
+  'Nodo: {0}': 'Node: {0}',
+  '{0} tokens • {1}': '{0} tokens • {1}',
+  'La validación estructural falló. Corrige los errores antes de ejecutar el análisis sintáctico.':
+      'The structural validation failed. Fix the errors before running the syntactic analysis.',
+  'No hay resultados de análisis sintáctico':
+      'There are no syntactic analysis results',
+  '📊 Resumen del Análisis Sintáctico': '📊 Syntactic Analysis Summary',
+  'Nodos AST': 'AST Nodes',
+  'Expresiones': 'Expressions',
+  'Sentencias': 'Statements',
+  'Errores': 'Errors',
+  '🌳 Árbol de Sintaxis Abstracta (AST)': '🌳 Abstract Syntax Tree (AST)',
+  '📋 Análisis por Nodo': '📋 Analysis per Node',
+  'Sintaxis válida - {0} sentencias': 'Valid syntax - {0} statements',
+  'AST': 'AST',
+  'La validación estructural falló. Corrige los errores antes de ejecutar el análisis semántico.':
+      'The structural validation failed. Fix the errors before running the semantic analysis.',
+  'No hay resultados de análisis semántico':
+      'There are no semantic analysis results',
+  '📊 Resumen del Análisis Semántico': '📊 Semantic Analysis Summary',
+  'Símbolos': 'Symbols',
+  'Variables': 'Variables',
+  'Advertencias': 'Warnings',
+  '📋 Tabla de Símbolos': '📋 Symbol Table',
+  'Categoría': 'Category',
+  'Inicializado': 'Initialized',
+  'Usado': 'Used',
+  'Scope': 'Scope',
+  'Global': 'Global',
+  'Local': 'Local',
+  '❌ Errores Semánticos': '❌ Semantic Errors',
+  '⚠️ Advertencias': '⚠️ Warnings',
+  'La validación estructural falló. Corrige los errores antes de ejecutar las optimizaciones.':
+      'The structural validation failed. Fix the errors before running the optimizations.',
+  'Optimización no ejecutada\n(nivel de optimización = 0)':
+      'Optimization not run\n(optimization level = 0)',
+  '📊 Resumen de Optimización': '📊 Optimization Summary',
+  'Const. Plegadas': 'Folded Const.',
+  'Cód. Muerto': 'Dead Code',
+  'Simplificadas': 'Simplified',
+  'Flujo Ctrl.': 'Control Flow',
+  'Reducción': 'Reduction',
+  '🔄 Pasadas de Optimización': '🔄 Optimization Passes',
+  '📋 Cambios Aplicados': '📋 Applied Changes',
+  'Generación de código detenida debido a errores en la validación estructural.':
+      'Code generation stopped because of errors in the structural validation.',
+  'Generación de código pendiente (Fase 5)':
+      'Code generation pending (Phase 5)',
+  'Código C Generado': 'Generated C Code',
+  'Código copiado al portapapeles': 'Code copied to the clipboard',
+  'Copiar': 'Copy',
+  '🔎 Validación Estructural (Fase 0)': '🔎 Structural Validation (Phase 0)',
+  'Validación estructural ✓': 'Structural validation ✓',
+  'Errores ({0})': 'Errors ({0})',
+  'Advertencias ({0})': 'Warnings ({0})',
+  '📊 Métricas de Compilación': '📊 Compilation Metrics',
+  'Nodos': 'Nodes',
+  '⏱️ Tiempos por Fase': '⏱️ Time per Phase',
+  '📋 Log de Compilación': '📋 Compilation Log',
+  '❌ Errores': '❌ Errors',
+  '{0}: {1}ms': '{0}: {1}ms',
+  'Nodo: {0} | Línea: {1}': 'Node: {0} | Line: {1}',
+  'FlowCode - Reporte de Métricas': 'FlowCode - Metrics Report',
+  'Generado el: {0}': 'Generated on: {0}',
+  'Resumen General': 'General Summary',
+  'Total Usuarios': 'Total Users',
+  'Usuarios Activos': 'Active Users',
+  'Diagramas Creados': 'Diagrams Created',
+  'Métricas Técnicas': 'Technical Metrics',
+  'Precisión del Compilador': 'Compiler Accuracy',
+  'Detección de Errores': 'Error Detection',
+  'Total Validaciones': 'Total Validations',
+  'Métricas Educativas': 'Educational Metrics',
+  'Tiempo Promedio de Sesión': 'Average Session Time',
+  'Progreso Promedio de Usuario': 'Average User Progress',
+  'Total de Diagramas': 'Total Diagrams',
+  'Usuarios Activos vs Total': 'Active vs Total Users',
+  'Top 5 Usuarios Más Activos': 'Top 5 Most Active Users',
+  'No hay datos de usuarios disponibles': 'There is no user data available',
+  'Diagramas': 'Diagrams',
+  'Éxito (%)': 'Success (%)',
+  'Último Acceso': 'Last Access',
+  'FlowCode - Panel Administrativo': 'FlowCode - Administration Panel',
+  'Página 1 de 1': 'Page 1 of 1',
+  'Código inyectado en OnlineGDB': 'Code inserted in OnlineGDB',
+  'Cargando OnlineGDB…': 'Loading OnlineGDB…',
+  'El código generado se insertará automáticamente':
+      'The generated code will be inserted automatically',
+  '¡Vaya! Sin conexión': 'Oops! No connection',
+  'Parece que perdiste la conexión a internet.\nConéctate para ejecutar tu código en OnlineGDB.':
+      'It looks like you lost your internet connection.\nConnect to run your code in OnlineGDB.',
+  'Reintentar conexión': 'Retry connection',
+  'Copiar código C en su lugar': 'Copy the C code instead',
+  'Error al cargar OnlineGDB. {0}': 'Error loading OnlineGDB. {0}',
+  'Reintentar': 'Retry',
+  'Compilación con errores': 'Compilation with errors',
+  'Corrige los errores del compilador antes de\nejecutar en OnlineGDB.':
+      'Fix the compiler errors before\nrunning in OnlineGDB.',
+  'Copiar código C': 'Copy C code',
+  '99.5% (30 días)': '99.5% (30 days)',
+  'Acceso denegado: Solo administradores pueden ver esta sección':
+      'Access denied: Only administrators can see this section',
+  'Panel de Administrador': 'Administrator Panel',
+  'Resumen': 'Summary',
+  'Usuarios': 'Users',
+  'Análisis': 'Analysis',
+  'Exportar TXT': 'Export TXT',
+  'Exportar PNG': 'Export PNG',
+  'Exportar JPG': 'Export JPG',
+  'Cargando métricas del sistema...': 'Loading system metrics...',
+  'Error al cargar métricas': 'Error loading metrics',
+  'No hay datos disponibles': 'No data available',
+  'Análisis Detallado': 'Detailed Analysis',
+  'Top 10 Usuarios': 'Top 10 Users',
+  '{0} diagramas, {1} validaciones': '{0} diagrams, {1} validations',
+  '{0} pts': '{0} pts',
+  'Tendencias del Sistema': 'System Trends',
+  'Crecimiento de Usuarios': 'User Growth',
+  'Última semana': 'Last week',
+  'Actividad de Diagramas': 'Diagram Activity',
+  'Último mes': 'Last month',
+  'Uso de Plantillas': 'Template Usage',
+  'Recomendaciones del Sistema': 'System Recommendations',
+  'Añadir más plantillas de ejercicios para mantener el engagement':
+      'Add more exercise templates to keep users engaged',
+  'Implementar sistema de logros para aumentar la motivación':
+      'Add an achievement system to increase motivation',
+  'Crear tutoriales para usuarios con baja actividad':
+      'Create tutorials for users with low activity',
+  'No hay datos para exportar': 'There is no data to export',
+  'Permisos de almacenamiento denegados': 'Storage permissions denied',
+  'Formato no soportado: {0}': 'Unsupported format: {0}',
+  'Archivo exportado: {0}': 'File exported: {0}',
+  'Error al exportar: {0}': 'Error exporting: {0}',
+  'Archivo Exportado': 'File Exported',
+  'El archivo se ha guardado exitosamente:': 'The file was saved successfully:',
+  'Archivo:': 'File:',
+  'Ubicación:': 'Location:',
+  '💡 Puedes encontrar este archivo en tu gestor de archivos o en la carpeta de Descargas.':
+      '💡 You can find this file in your file manager or in the Downloads folder.',
+  'Información Detallada del Sistema': 'Detailed System Information',
+  'Información de Exportación': 'Export Information',
+  '• Use el botón de descarga en la barra superior para exportar las métricas':
+      '• Use the download button in the top bar to export the metrics',
+  '• Los archivos se guardan en Downloads/FlowDiagramApp/ (o documentos internos)':
+      '• Files are saved in Downloads/FlowDiagramApp/ (or internal documents)',
+  '• Funciona completamente sin conexión a internet':
+      '• Works completely without an internet connection',
+  '• Formatos: TXT (reporte completo), PNG/JPG (imagen visual)':
+      '• Formats: TXT (full report), PNG/JPG (visual image)',
+  'Generando archivo...': 'Generating file...',
+  'Distribución de Usuarios': 'User Distribution',
+  'Administradores': 'Administrators',
+  'Tasa de Actividad': 'Activity Rate',
+  'Métricas de Rendimiento': 'Performance Metrics',
+  'Diagramas por Usuario': 'Diagrams per User',
+  'Validaciones por Usuario': 'Validations per User',
+  'Progreso Promedio': 'Average Progress',
+  'Información del Sistema': 'System Information',
+  'Última Actualización': 'Last Update',
+  'Tiempo de Operación': 'Uptime',
+  'Usuario no válido': 'Invalid user',
+  'Datos de usuario corruptos': 'Corrupted user data',
+  'Usuario sin nombre': 'User without a name',
+  'Sin email': 'No email',
+  'Sin datos de métricas': 'No metrics data',
+  'Validaciones': 'Validations',
+  'Tasa Éxito': 'Success Rate',
+  'Sin conexión a internet. Si ya iniciaste sesión antes, usa "Continuar última sesión" para trabajar offline.':
+      'No internet connection. If you have signed in before, use "Continue last session" to work offline.',
+  'Error al iniciar sesión': 'Error signing in',
+  'Error al iniciar sesión: {0}': 'Error signing in: {0}',
+  'No hay sesión guardada. Conéctate a internet para iniciar sesión.':
+      'There is no saved session. Connect to the internet to sign in.',
+  'La sesión expiró. Conéctate a internet para iniciar sesión nuevamente.':
+      'The session expired. Connect to the internet to sign in again.',
+  'Los datos de sesión no coinciden. Inicia sesión nuevamente.':
+      'The session data does not match. Sign in again.',
+  'Se requiere conexión a internet para registrar un nuevo usuario':
+      'An internet connection is required to register a new user',
+  'Error al crear usuario': 'Error creating the user',
+  'Error al registrar usuario: {0}': 'Error registering the user: {0}',
+  'Se requiere conexión a internet para eliminar la cuenta':
+      'An internet connection is required to delete the account',
+  'No hay usuario autenticado': 'There is no authenticated user',
+  'Los usuarios invitados no tienen cuenta que eliminar. Cierra sesión para salir.':
+      'Guest users have no account to delete. Sign out to leave.',
+  'No se puede verificar el email del usuario':
+      'The user\'s email could not be verified',
+  'Verificando credenciales...': 'Checking credentials...',
+  'Eliminando diagramas sincronizados...': 'Deleting synced diagrams...',
+  'Eliminando datos de usuario...': 'Deleting user data...',
+  'Eliminando métricas...': 'Deleting metrics...',
+  'Eliminando cuenta de autenticación...':
+      'Deleting the authentication account...',
+  'Limpiando datos locales...': 'Clearing local data...',
+  'Cuenta eliminada exitosamente': 'Account deleted successfully',
+  'Contraseña incorrecta. Verifica e intenta de nuevo.':
+      'Wrong password. Check it and try again.',
+  'Por seguridad, cierra sesión e inicia sesión nuevamente antes de eliminar tu cuenta.':
+      'For your security, sign out and sign in again before deleting your account.',
+  'Demasiados intentos. Espera un momento e intenta de nuevo.':
+      'Too many attempts. Wait a moment and try again.',
+  'Error de autenticación: {0}': 'Authentication error: {0}',
+  'Error al eliminar cuenta: {0}': 'Error deleting the account: {0}',
+  'Se requiere conexión a internet para actualizar tu nombre.':
+      'An internet connection is required to update your name.',
+  'Los usuarios invitados no pueden cambiar su nombre.':
+      'Guest users cannot change their name.',
+  'Error al actualizar el nombre: {0}': 'Error updating the name: {0}',
+  'Se requiere conexión a internet para sincronizar':
+      'An internet connection is required to sync',
+  'No hay usuario autenticado en Firebase':
+      'There is no authenticated user in Firebase',
+  'Error al sincronizar usuario: {0}': 'Error syncing the user: {0}',
+  'Sin conexión a internet': 'No internet connection',
+  'No existe una cuenta con este correo electrónico.':
+      'There is no account with this email.',
+  'Contraseña incorrecta.': 'Wrong password.',
+  'El formato del correo electrónico no es válido.':
+      'The email format is not valid.',
+  'Esta cuenta ha sido deshabilitada.': 'This account has been disabled.',
+  'Demasiados intentos fallidos. Intenta más tarde.':
+      'Too many failed attempts. Try again later.',
+  'El correo ya está registrado. Intenta iniciar sesión.':
+      'This email is already registered. Try signing in.',
+  'El método de autenticación no está habilitado.':
+      'This sign-in method is not enabled.',
+  'Error de red. Verifica tu conexión a internet.':
+      'Network error. Check your internet connection.',
+  'Permisos de almacenamiento denegados. Por favor, habilita los permisos en Configuración de la app.':
+      'Storage permissions denied. Please enable the permissions in the app settings.',
+  'Error al decodificar imagen PNG': 'Error decoding the PNG image',
+  'Generado: {0}': 'Generated: {0}',
+  'Diagrama de Flujo - {0}': 'Flowchart - {0}',
+  'PDF generado y enviado al sistema para guardar/compartir':
+      'PDF generated and sent to the system to save/share',
+  'El código a exportar está vacío': 'The code to export is empty',
+  'Error al exportar archivo .c: {0}': 'Error exporting the .c file: {0}',
+  'Error al exportar proyecto JSON: {0}':
+      'Error exporting the JSON project: {0}',
+  'El archivo no es un proyecto válido de FlowCode.':
+      'The file is not a valid FlowCode project.',
+  'Proyecto importado': 'Imported project',
+  'Nodo fuente no encontrado: {0}': 'Source node not found: {0}',
+  'Nodo destino no encontrado: {0}': 'Target node not found: {0}',
+  'Error al importar proyecto: {0}': 'Error importing the project: {0}',
+  'El código a compartir está vacío': 'The code to share is empty',
+  'Código C generado por FlowCode: {0}': 'C code generated by FlowCode: {0}',
+  'FlowCode - Código C - {0}': 'FlowCode - C code - {0}',
+  'Permisos no requeridos en esta plataforma':
+      'No permissions are required on this platform',
+  'Android 13+: Las imágenes se guardarán en Galería > FlowDiagramApp':
+      'Android 13+: Images will be saved in Gallery > FlowDiagramApp',
+  'Android 10+: Las imágenes se guardarán en Galería > FlowDiagramApp':
+      'Android 10+: Images will be saved in Gallery > FlowDiagramApp',
+  'Permisos de almacenamiento concedidos': 'Storage permissions granted',
+  'Se requieren permisos de almacenamiento': 'Storage permissions are required',
+  'Galería > Pictures > FlowDiagramApp': 'Gallery > Pictures > FlowDiagramApp',
+  'Imágenes: Galería > FlowDiagramApp\nPDF y Código: Carpeta de Descargas (Downloads)':
+      'Images: Gallery > FlowDiagramApp\nPDF and Code: Downloads folder',
+  'Carpeta de descargas o documentos del sistema':
+      'Downloads folder or system documents',
+  'Error al convertir imagen renderizada a bytes PNG':
+      'Error converting the rendered image to PNG bytes',
+  'FLOWDIAGRAM APP - REPORTE DE MÉTRICAS': 'FLOWDIAGRAM APP - METRICS REPORT',
+  'RESUMEN GENERAL': 'GENERAL SUMMARY',
+  'Total Usuarios: {0}': 'Total Users: {0}',
+  'Usuarios Activos: {0}': 'Active Users: {0}',
+  'Diagramas Creados: {0}': 'Diagrams Created: {0}',
+  'MÉTRICAS TÉCNICAS': 'TECHNICAL METRICS',
+  'Tasa de Finalización: {0}%': 'Completion Rate: {0}%',
+  'Tasa de Errores: {0}%': 'Error Rate: {0}%',
+  'Total Validaciones: {0}': 'Total Validations: {0}',
+  'MÉTRICAS EDUCATIVAS': 'EDUCATIONAL METRICS',
+  'Tiempo Promedio de Sesión: {0} min': 'Average Session Time: {0} min',
+  'Progreso Promedio de Usuario: {0}%': 'Average User Progress: {0}%',
+  'Usuarios Activos vs Total: {0}/{1}': 'Active vs Total Users: {0}/{1}',
+  'TOP 5 USUARIOS MÁS ACTIVOS': 'TOP 5 MOST ACTIVE USERS',
+  '   Diagramas: {0}': '   Diagrams: {0}',
+  '   Éxito: {0}%': '   Success: {0}%',
+  '   Último acceso: {0}': '   Last access: {0}',
+  'Error al generar PNG: {0}': 'Error generating PNG: {0}',
+  'Error al generar JPG: {0}': 'Error generating JPG: {0}',
+  'Usuario no autenticado': 'User not authenticated',
+  'Acceso denegado: Solo administradores pueden ver métricas globales':
+      'Access denied: Only administrators can see global metrics',
+  'Se requiere conexión a internet para obtener métricas globales':
+      'An internet connection is required to get global metrics',
+  'Error obteniendo métricas globales: {0}':
+      'Error getting global metrics: {0}',
+  'Acceso denegado: Solo administradores pueden ver métricas de usuarios':
+      'Access denied: Only administrators can see user metrics',
+  'Se requiere conexión a internet para obtener métricas de usuarios':
+      'An internet connection is required to get user metrics',
+  'Error obteniendo métricas de usuarios: {0}':
+      'Error getting user metrics: {0}',
+  'Error generando métricas globales: {0}':
+      'Error generating global metrics: {0}',
+  'Subidos: {0}, Descargados: {1}, Conflictos: {2}':
+      'Uploaded: {0}, Downloaded: {1}, Conflicts: {2}',
+  'Los usuarios invitados no pueden sincronizar. Inicia sesión con una cuenta.':
+      'Guest users cannot sync. Sign in with an account.',
+  'Error subiendo {0}: {1}': 'Error uploading {0}: {1}',
+  'Error actualizando {0}: {1}': 'Error updating {0}: {1}',
+  'Error descargando {0}: {1}': 'Error downloading {0}: {1}',
+  'Error descargando diagrama desde Firebase: {0}':
+      'Error downloading a diagram from Firebase: {0}',
+  'Error general de sincronización: {0}': 'General sync error: {0}',
+  'Los usuarios invitados no pueden sincronizar': 'Guest users cannot sync',
+  'Error descargando diagrama: {0}': 'Error downloading the diagram: {0}',
+  'Validación estructural ✗': 'Structural validation ✗',
+  'Advertencia': 'Warning',
+  'completada': 'completed',
+  'Fase': 'Phase',
+};

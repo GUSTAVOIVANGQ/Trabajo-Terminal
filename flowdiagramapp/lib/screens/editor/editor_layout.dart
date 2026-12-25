@@ -18,13 +18,13 @@ mixin _EditorLayoutMixin
       IconButton(
         key: EditorTutorialKeys.undoButton,
         icon: const Icon(Icons.undo),
-        tooltip: 'Deshacer',
+        tooltip: tr('Deshacer'),
         onPressed: _canUndo ? _undo : null,
       ),
       IconButton(
         key: EditorTutorialKeys.redoButton,
         icon: const Icon(Icons.redo),
-        tooltip: 'Rehacer',
+        tooltip: tr('Rehacer'),
         onPressed: _canRedo ? _redo : null,
       ),
       // Botón para guardar diagrama
@@ -35,7 +35,7 @@ mixin _EditorLayoutMixin
           icon: _hasUnsavedChanges
               ? const Icon(Icons.save, color: Colors.amber)
               : const Icon(Icons.save),
-          tooltip: 'Guardar diagrama',
+          tooltip: tr('Guardar diagrama'),
           onPressed: _showSaveDiagramDialog,
         ),
       ),
@@ -43,7 +43,7 @@ mixin _EditorLayoutMixin
       IconButton(
         key: EditorTutorialKeys.loadButton,
         icon: const Icon(Icons.folder_open),
-        tooltip: 'Cargar diagrama',
+        tooltip: tr('Cargar diagrama'),
         onPressed: () => _navigateToLoadDiagram(context),
       ),
       // Botón de compilación: ejecuta el conversor completo (validación + análisis + generación)
@@ -52,7 +52,7 @@ mixin _EditorLayoutMixin
         child: IconButton(
           key: EditorTutorialKeys.compileButton,
           icon: const Icon(Icons.code),
-          tooltip: 'Generar código',
+          tooltip: tr('Generar código'),
           onPressed: _compileWithFullPipeline,
         ),
       ),
@@ -112,7 +112,7 @@ mixin _EditorLayoutMixin
       PopupMenuButton<String>(
         key: EditorTutorialKeys.exportButton,
         icon: const Icon(Icons.file_download),
-        tooltip: 'Exportar diagrama',
+        tooltip: tr('Exportar diagrama'),
         onSelected: (value) {
           if (value == 'png') {
             _exportDiagramAsPNG();
@@ -133,55 +133,55 @@ mixin _EditorLayoutMixin
           }
         },
         itemBuilder: (context) => [
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'png',
             child: Row(
               children: [
-                Icon(Icons.image),
-                SizedBox(width: 8),
-                Text('Exportar como PNG'),
+                const Icon(Icons.image),
+                const SizedBox(width: 8),
+                Text(tr('Exportar como PNG')),
               ],
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'jpg',
             child: Row(
               children: [
-                Icon(Icons.photo),
-                SizedBox(width: 8),
-                Text('Exportar como JPG'),
+                const Icon(Icons.photo),
+                const SizedBox(width: 8),
+                Text(tr('Exportar como JPG')),
               ],
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'pdf',
             child: Row(
               children: [
-                Icon(Icons.picture_as_pdf),
-                SizedBox(width: 8),
-                Text('Exportar como PDF'),
+                const Icon(Icons.picture_as_pdf),
+                const SizedBox(width: 8),
+                Text(tr('Exportar como PDF')),
               ],
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'c',
             child: Row(
               children: [
-                Icon(Icons.description),
-                SizedBox(width: 8),
-                Text('Exportar código .c'),
+                const Icon(Icons.description),
+                const SizedBox(width: 8),
+                Text(tr('Exportar código .c')),
               ],
             ),
           ),
-          const PopupMenuItem(
+          PopupMenuItem(
             value: 'json',
             child: Row(
               children: [
-                Icon(Icons.data_object, color: Colors.teal),
-                SizedBox(width: 8),
+                const Icon(Icons.data_object, color: Colors.teal),
+                const SizedBox(width: 8),
                 Text(
-                  'Exportar proyecto (.json)',
-                  style: TextStyle(color: Colors.teal),
+                  tr('Exportar proyecto (.json)'),
+                  style: const TextStyle(color: Colors.teal),
                 ),
               ],
             ),
@@ -283,7 +283,7 @@ mixin _EditorLayoutMixin
               isConnecting = false;
               connectionStart = null;
             } else {
-              _showSnackBar('No puedes conectar un nodo consigo mismo');
+              _showSnackBar(tr('No puedes conectar un nodo consigo mismo'));
             }
           } else {
             // Si no estamos en modo conexión, simplemente seleccionamos el nodo
@@ -392,9 +392,9 @@ mixin _EditorLayoutMixin
             color: Colors.blue.withOpacity(0.8),
             borderRadius: BorderRadius.circular(20),
           ),
-          child: const Text(
-            'Modo conexión: Toca otro nodo para conectar',
-            style: TextStyle(
+          child: Text(
+            tr('Modo conexión: Toca otro nodo para conectar'),
+            style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.bold,
             ),
@@ -442,19 +442,19 @@ mixin _EditorLayoutMixin
                   // Editar nodo
                   IconButton(
                     icon: const Icon(Icons.edit_outlined),
-                    tooltip: 'Editar nodo',
+                    tooltip: tr('Editar nodo'),
                     onPressed: () => _editSelectedNode(),
                   ),
                   // Cambiar color
                   IconButton(
                     icon: const Icon(Icons.palette_outlined),
-                    tooltip: 'Cambiar color',
+                    tooltip: tr('Cambiar color'),
                     onPressed: () => _showColorPicker(),
                   ),
                   // Crear conexión
                   IconButton(
                     icon: const Icon(Icons.link),
-                    tooltip: 'Crear conexión',
+                    tooltip: tr('Crear conexión'),
                     onPressed: () {
                       setState(() {
                         connectionStart = selectedNode;
@@ -467,7 +467,7 @@ mixin _EditorLayoutMixin
                   // Eliminar nodo
                   IconButton(
                     icon: const Icon(Icons.delete_outline, color: Colors.red),
-                    tooltip: 'Eliminar nodo',
+                    tooltip: tr('Eliminar nodo'),
                     onPressed: () => _deleteSelectedNode(),
                   ),
                 ],
@@ -498,7 +498,7 @@ mixin _EditorLayoutMixin
                 // Etiqueta
                 IconButton(
                   icon: const Icon(Icons.label_outline),
-                  tooltip: 'Editar etiqueta',
+                  tooltip: tr('Editar etiqueta'),
                   onPressed: () async {
                     final conn = selectedConnection!;
                     await _editConnectionLabel(conn);
@@ -511,8 +511,8 @@ mixin _EditorLayoutMixin
                       ? Icons.timeline
                       : Icons.turn_left),
                   tooltip: selectedConnection!.isLoopBack
-                      ? 'Cambiar a recta'
-                      : 'Cambiar a cuadrada',
+                      ? tr('Cambiar a recta')
+                      : tr('Cambiar a cuadrada'),
                   onPressed: () {
                     _toggleConnectionType(selectedConnection!);
                   },
@@ -520,7 +520,7 @@ mixin _EditorLayoutMixin
                 // Más opciones (abre el diálogo completo)
                 IconButton(
                   icon: const Icon(Icons.tune),
-                  tooltip: 'Más opciones',
+                  tooltip: tr('Más opciones'),
                   onPressed: () =>
                       _showConnectionOptionsDialog(selectedConnection!),
                 ),
@@ -528,7 +528,7 @@ mixin _EditorLayoutMixin
                 // Eliminar
                 IconButton(
                   icon: const Icon(Icons.delete_outline, color: Colors.red),
-                  tooltip: 'Eliminar flecha',
+                  tooltip: tr('Eliminar flecha'),
                   onPressed: () {
                     final conn = selectedConnection!;
                     setState(() {
@@ -575,7 +575,7 @@ mixin _EditorLayoutMixin
                   },
                   heroTag: 'cancel',
                   mini: true,
-                  tooltip: 'Cancelar conexión',
+                  tooltip: tr('Cancelar conexión'),
                   backgroundColor: Colors.red,
                   child: const Icon(Icons.close),
                 ),
@@ -586,7 +586,7 @@ mixin _EditorLayoutMixin
                     : () => _zoomCanvas(zoomIn: true),
                 heroTag: 'zoom_in',
                 mini: true,
-                tooltip: 'Acercar (+)',
+                tooltip: tr('Acercar (+)'),
                 child: const Icon(Icons.zoom_in),
               ),
               const SizedBox(height: 8),
@@ -596,14 +596,14 @@ mixin _EditorLayoutMixin
                     : () => _zoomCanvas(zoomIn: false),
                 heroTag: 'zoom_out',
                 mini: true,
-                tooltip: 'Alejar (-)',
+                tooltip: tr('Alejar (-)'),
                 child: const Icon(Icons.zoom_out),
               ),
               const SizedBox(height: 8),
               FloatingActionButton(
                 onPressed: _fitDiagram,
                 heroTag: 'center',
-                tooltip: 'Centrar diagrama',
+                tooltip: tr('Centrar diagrama'),
                 child: const Icon(Icons.center_focus_strong),
               ),
             ],

@@ -5,7 +5,7 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
   Widget _buildUsersTab() {
     final usersMetrics = _usersMetrics;
     if (usersMetrics == null || usersMetrics.isEmpty) {
-      return const Center(child: Text('No hay datos de usuarios disponibles'));
+      return Center(child: Text(tr('No hay datos de usuarios disponibles')));
     }
 
     return RefreshIndicator(
@@ -27,10 +27,10 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
 
     // Verificar que user no sea null
     if (user == null) {
-      return const Card(
+      return Card(
         child: ListTile(
-          title: Text('Usuario no válido'),
-          subtitle: Text('Datos de usuario corruptos'),
+          title: Text(tr('Usuario no válido')),
+          subtitle: Text(tr('Datos de usuario corruptos')),
         ),
       );
     }
@@ -50,9 +50,9 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
                   color: Colors.white, fontWeight: FontWeight.bold),
             ),
           ),
-          title: Text(user.displayName ?? 'Usuario sin nombre'),
-          subtitle: Text(user.email ?? 'Sin email'),
-          trailing: const Text('Sin datos de métricas'),
+          title: Text(user.displayName ?? tr('Usuario sin nombre')),
+          subtitle: Text(user.email ?? tr('Sin email')),
+          trailing: Text(tr('Sin datos de métricas')),
         ),
       );
     }
@@ -71,13 +71,13 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
           ),
         ),
         title: Text(
-          user.displayName ?? 'Usuario sin nombre',
+          user.displayName ?? tr('Usuario sin nombre'),
           style: const TextStyle(fontWeight: FontWeight.bold),
         ),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(user.email ?? 'Sin email'),
+            Text(user.email ?? tr('Sin email')),
             const SizedBox(height: 4),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -86,7 +86,7 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
-                user.isAdmin == true ? 'Admin' : 'Usuario',
+                user.isAdmin == true ? 'Admin' : tr('Usuario'),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: 12,
@@ -105,7 +105,7 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
                   children: [
                     Expanded(
                       child: _buildUserMetricItem(
-                        'Diagramas',
+                        tr('Diagramas'),
                         summary.totalDiagrams.toString(),
                         Icons.account_tree,
                         Colors.green,
@@ -113,7 +113,7 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
                     ),
                     Expanded(
                       child: _buildUserMetricItem(
-                        'Validaciones',
+                        tr('Validaciones'),
                         summary.totalValidations.toString(),
                         Icons.check_circle,
                         Colors.blue,
@@ -126,7 +126,7 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
                   children: [
                     Expanded(
                       child: _buildUserMetricItem(
-                        'Tasa Éxito',
+                        tr('Tasa Éxito'),
                         '${(summary.successRate * 100).toStringAsFixed(1)}%',
                         Icons.trending_up,
                         Colors.orange,
@@ -134,7 +134,7 @@ mixin _AdminUsersTabMixin on _AdminMetricsScreenStateBase {
                     ),
                     Expanded(
                       child: _buildUserMetricItem(
-                        'Último Acceso',
+                        tr('Último Acceso'),
                         _formatLastLogin(user.lastLogin),
                         Icons.access_time,
                         Colors.purple,

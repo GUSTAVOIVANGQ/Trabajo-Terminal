@@ -125,8 +125,8 @@ extension _OptimizerConstantFolding on DiagramCodeOptimizer {
           _tryEvaluateBinary(left, expr.operator, right, expr.position);
       if (result != null) {
         _constantsFolded++;
-        _changes
-            .add('Plegado: ${_nodeToString(expr)} → ${_nodeToString(result)}');
+        _changes.add(tr('Plegado: {0} → {1}',
+            [_nodeToString(expr), _nodeToString(result)]));
         return result;
       }
 
@@ -147,8 +147,8 @@ extension _OptimizerConstantFolding on DiagramCodeOptimizer {
       final result = _tryEvaluateUnary(expr.operator, operand, expr.position);
       if (result != null) {
         _constantsFolded++;
-        _changes
-            .add('Plegado: ${_nodeToString(expr)} → ${_nodeToString(result)}');
+        _changes.add(tr('Plegado: {0} → {1}',
+            [_nodeToString(expr), _nodeToString(result)]));
         return result;
       }
 

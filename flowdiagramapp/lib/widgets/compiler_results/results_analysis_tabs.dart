@@ -7,7 +7,7 @@ mixin _ResultsAnalysisTabsMixin
     // Requerir validación estructural antes de mostrar fases
     if (widget.structuralResult != null && !widget.structuralResult!.isValid) {
       return _buildEmptyState(
-        'La validación estructural falló. Corrige los errores antes de ejecutar el análisis léxico.',
+        tr('La validación estructural falló. Corrige los errores antes de ejecutar el análisis léxico.'),
         Icons.error,
         isDark,
       );
@@ -16,7 +16,7 @@ mixin _ResultsAnalysisTabsMixin
 
     if (lexicalResult == null) {
       return _buildEmptyState(
-        'No hay resultados de análisis léxico',
+        tr('No hay resultados de análisis léxico'),
         Icons.text_fields,
         isDark,
       );
@@ -42,7 +42,7 @@ mixin _ResultsAnalysisTabsMixin
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Summary cards
-          _buildSectionTitle('📊 Resumen del Análisis Léxico', theme),
+          _buildSectionTitle(tr('📊 Resumen del Análisis Léxico'), theme),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
@@ -56,21 +56,21 @@ mixin _ResultsAnalysisTabsMixin
                 isDark,
               ),
               _buildMetricCard(
-                'Identificadores',
+                tr('Identificadores'),
                 '$identifierCount',
                 Icons.label,
                 Colors.blue,
                 isDark,
               ),
               _buildMetricCard(
-                'Literales',
+                tr('Literales'),
                 '$literalCount',
                 Icons.format_quote,
                 Colors.green,
                 isDark,
               ),
               _buildMetricCard(
-                'Operadores',
+                tr('Operadores'),
                 '$operatorCount',
                 Icons.calculate,
                 Colors.orange,
@@ -82,7 +82,7 @@ mixin _ResultsAnalysisTabsMixin
           const SizedBox(height: 24),
 
           // Token stream
-          _buildSectionTitle('🔤 Flujo de Tokens', theme),
+          _buildSectionTitle(tr('🔤 Flujo de Tokens'), theme),
           const SizedBox(height: 12),
           Container(
             height: 300,
@@ -106,16 +106,17 @@ mixin _ResultsAnalysisTabsMixin
           const SizedBox(height: 24),
 
           // Node results
-          _buildSectionTitle('📦 Tokens por Nodo', theme),
+          _buildSectionTitle(tr('📦 Tokens por Nodo'), theme),
           const SizedBox(height: 12),
           ...lexicalResult.nodeResults.map((nodeResult) {
             return ExpansionTile(
               title: Text(
-                'Nodo: ${nodeResult.nodeType.name}',
+                tr('Nodo: {0}', [nodeResult.nodeType.name]),
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               subtitle: Text(
-                '${nodeResult.tokens.length} tokens • ${nodeResult.originalText}',
+                tr('{0} tokens • {1}',
+                    [nodeResult.tokens.length, nodeResult.originalText]),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -140,7 +141,7 @@ mixin _ResultsAnalysisTabsMixin
   Widget _buildSyntacticTab(ThemeData theme, bool isDark) {
     if (widget.structuralResult != null && !widget.structuralResult!.isValid) {
       return _buildEmptyState(
-        'La validación estructural falló. Corrige los errores antes de ejecutar el análisis sintáctico.',
+        tr('La validación estructural falló. Corrige los errores antes de ejecutar el análisis sintáctico.'),
         Icons.error,
         isDark,
       );
@@ -150,7 +151,7 @@ mixin _ResultsAnalysisTabsMixin
 
     if (syntaxResult == null) {
       return _buildEmptyState(
-        'No hay resultados de análisis sintáctico',
+        tr('No hay resultados de análisis sintáctico'),
         Icons.account_tree,
         isDark,
       );
@@ -167,35 +168,35 @@ mixin _ResultsAnalysisTabsMixin
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Summary
-          _buildSectionTitle('📊 Resumen del Análisis Sintáctico', theme),
+          _buildSectionTitle(tr('📊 Resumen del Análisis Sintáctico'), theme),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
               _buildMetricCard(
-                'Nodos AST',
+                tr('Nodos AST'),
                 '$totalNodes',
                 Icons.account_tree,
                 Colors.blue,
                 isDark,
               ),
               _buildMetricCard(
-                'Expresiones',
+                tr('Expresiones'),
                 '$expressionCount',
                 Icons.functions,
                 Colors.purple,
                 isDark,
               ),
               _buildMetricCard(
-                'Sentencias',
+                tr('Sentencias'),
                 '$statementCount',
                 Icons.code,
                 Colors.teal,
                 isDark,
               ),
               _buildMetricCard(
-                'Errores',
+                tr('Errores'),
                 '$errorCount',
                 Icons.error,
                 errorCount > 0 ? Colors.red : Colors.green,
@@ -207,7 +208,7 @@ mixin _ResultsAnalysisTabsMixin
           const SizedBox(height: 24),
 
           // AST visualization
-          _buildSectionTitle('🌳 Árbol de Sintaxis Abstracta (AST)', theme),
+          _buildSectionTitle(tr('🌳 Árbol de Sintaxis Abstracta (AST)'), theme),
           const SizedBox(height: 12),
           if (ast != null)
             Container(
@@ -235,7 +236,7 @@ mixin _ResultsAnalysisTabsMixin
           const SizedBox(height: 24),
 
           // Node analysis results
-          _buildSectionTitle('📋 Análisis por Nodo', theme),
+          _buildSectionTitle(tr('📋 Análisis por Nodo'), theme),
           const SizedBox(height: 12),
           ...syntaxResult.nodeResults.map((nodeResult) {
             return Card(
@@ -245,14 +246,15 @@ mixin _ResultsAnalysisTabsMixin
                   nodeResult.isValid ? Icons.check_circle : Icons.error_outline,
                   color: nodeResult.isValid ? Colors.green : Colors.red,
                 ),
-                title: Text('Nodo: ${nodeResult.nodeType}'),
+                title: Text(tr('Nodo: {0}', [nodeResult.nodeType])),
                 subtitle: Text(
                   nodeResult.isValid
-                      ? 'Sintaxis válida - ${nodeResult.statements.length} sentencias'
+                      ? tr('Sintaxis válida - {0} sentencias',
+                          [nodeResult.statements.length])
                       : nodeResult.errors.map((e) => e.message).join(', '),
                 ),
                 trailing: nodeResult.statements.isNotEmpty
-                    ? const Chip(label: Text('AST'))
+                    ? Chip(label: Text(tr('AST')))
                     : null,
               ),
             );
@@ -265,7 +267,7 @@ mixin _ResultsAnalysisTabsMixin
   Widget _buildSemanticTab(ThemeData theme, bool isDark) {
     if (widget.structuralResult != null && !widget.structuralResult!.isValid) {
       return _buildEmptyState(
-        'La validación estructural falló. Corrige los errores antes de ejecutar el análisis semántico.',
+        tr('La validación estructural falló. Corrige los errores antes de ejecutar el análisis semántico.'),
         Icons.error,
         isDark,
       );
@@ -275,7 +277,7 @@ mixin _ResultsAnalysisTabsMixin
 
     if (semanticResult == null) {
       return _buildEmptyState(
-        'No hay resultados de análisis semántico',
+        tr('No hay resultados de análisis semántico'),
         Icons.psychology,
         isDark,
       );
@@ -293,35 +295,35 @@ mixin _ResultsAnalysisTabsMixin
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Summary
-          _buildSectionTitle('📊 Resumen del Análisis Semántico', theme),
+          _buildSectionTitle(tr('📊 Resumen del Análisis Semántico'), theme),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
               _buildMetricCard(
-                'Símbolos',
+                tr('Símbolos'),
                 '${symbolTable?.symbolCount ?? 0}',
                 Icons.table_chart,
                 Colors.teal,
                 isDark,
               ),
               _buildMetricCard(
-                'Variables',
+                tr('Variables'),
                 '$variableCount',
                 Icons.data_object,
                 Colors.blue,
                 isDark,
               ),
               _buildMetricCard(
-                'Errores',
+                tr('Errores'),
                 '${semanticResult.errorCount}',
                 Icons.error,
                 semanticResult.errorCount > 0 ? Colors.red : Colors.green,
                 isDark,
               ),
               _buildMetricCard(
-                'Advertencias',
+                tr('Advertencias'),
                 '${semanticResult.warningCount}',
                 Icons.warning,
                 semanticResult.warningCount > 0 ? Colors.orange : Colors.green,
@@ -334,7 +336,7 @@ mixin _ResultsAnalysisTabsMixin
 
           // Symbol table
           if (symbolTable != null && symbolTable.allSymbols.isNotEmpty) ...[
-            _buildSectionTitle('📋 Tabla de Símbolos', theme),
+            _buildSectionTitle(tr('📋 Tabla de Símbolos'), theme),
             const SizedBox(height: 12),
             Container(
               decoration: BoxDecoration(
@@ -349,13 +351,13 @@ mixin _ResultsAnalysisTabsMixin
                   headingRowColor: WidgetStateProperty.all(
                     isDark ? Colors.grey[850] : Colors.grey[100],
                   ),
-                  columns: const [
-                    DataColumn(label: Text('Nombre')),
-                    DataColumn(label: Text('Tipo')),
-                    DataColumn(label: Text('Categoría')),
-                    DataColumn(label: Text('Inicializado')),
-                    DataColumn(label: Text('Usado')),
-                    DataColumn(label: Text('Scope')),
+                  columns: [
+                    DataColumn(label: Text(tr('Nombre'))),
+                    DataColumn(label: Text(tr('Tipo'))),
+                    DataColumn(label: Text(tr('Categoría'))),
+                    DataColumn(label: Text(tr('Inicializado'))),
+                    DataColumn(label: Text(tr('Usado'))),
+                    DataColumn(label: Text(tr('Scope'))),
                   ],
                   rows: symbolTable.allSymbols.map((symbol) {
                     return DataRow(
@@ -387,7 +389,7 @@ mixin _ResultsAnalysisTabsMixin
                           color: symbol.isUsed ? Colors.green : Colors.orange,
                         )),
                         DataCell(Text(
-                          symbol.scopeLevel == 0 ? 'Global' : 'Local',
+                          symbol.scopeLevel == 0 ? tr('Global') : tr('Local'),
                         )),
                       ],
                     );
@@ -401,7 +403,7 @@ mixin _ResultsAnalysisTabsMixin
 
           // Semantic errors
           if (semanticResult.errors.isNotEmpty) ...[
-            _buildSectionTitle('❌ Errores Semánticos', theme),
+            _buildSectionTitle(tr('❌ Errores Semánticos'), theme),
             const SizedBox(height: 12),
             ...semanticResult.errors.map((e) => _buildErrorCard(e, isDark)),
           ],
@@ -409,7 +411,7 @@ mixin _ResultsAnalysisTabsMixin
           // Warnings
           if (semanticResult.warnings.isNotEmpty) ...[
             const SizedBox(height: 24),
-            _buildSectionTitle('⚠️ Advertencias', theme),
+            _buildSectionTitle(tr('⚠️ Advertencias'), theme),
             const SizedBox(height: 12),
             ...semanticResult.warnings.map((w) => _buildErrorCard(w, isDark)),
           ],

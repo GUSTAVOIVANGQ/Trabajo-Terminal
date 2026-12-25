@@ -9,6 +9,7 @@ import 'subprocess_node_dialog.dart';
 import 'connector_node_dialog.dart';
 import 'comment_node_dialog.dart';
 import 'terminal_node_dialog.dart';
+import '../l10n/app_text.dart';
 
 class NodeEditorDialog extends StatefulWidget {
   final DiagramNode node;
@@ -93,30 +94,30 @@ class _NodeEditorDialogState extends State<NodeEditorDialog> {
 
     switch (widget.node.type) {
       case NodeType.process:
-        dialogTitle = 'Editar Proceso';
-        hintText = 'Describe el proceso (ej: suma = a + b)';
+        dialogTitle = tr('Editar Proceso');
+        hintText = tr('Describe el proceso (ej: suma = a + b)');
         break;
       case NodeType.decision:
-        dialogTitle = 'Editar Condición';
-        hintText = '¿Condición? (ej: edad >= 18)';
+        dialogTitle = tr('Editar Condición');
+        hintText = tr('¿Condición? (ej: edad >= 18)');
         break;
       case NodeType.preparation:
-        dialogTitle = 'Editar Preparación';
-        hintText = 'Inicialización de bucle (ej: i = 0, contador = 1)';
+        dialogTitle = tr('Editar Preparación');
+        hintText = tr('Inicialización de bucle (ej: i = 0, contador = 1)');
         break;
       case NodeType.data:
-        dialogTitle = 'Editar Dato';
+        dialogTitle = tr('Editar Dato');
         hintText =
-            'Describe entrada o salida (ej: leer edad, mostrar resultado)';
+            tr('Describe entrada o salida (ej: leer edad, mostrar resultado)');
         break;
       case NodeType.predefinedProcess:
-        dialogTitle = 'Editar Subproceso/Función';
-        hintText = 'Nombre de la función (ej: calcularPromedio)';
+        dialogTitle = tr('Editar Subproceso/Función');
+        hintText = tr('Nombre de la función (ej: calcularPromedio)');
         break;
       // ISO 5807 symbols without specialized dialogs use default
       default:
-        dialogTitle = 'Editar ${widget.node.type.isoName}';
-        hintText = 'Ingrese el texto del nodo';
+        dialogTitle = tr('Editar {0}', [widget.node.type.isoName]);
+        hintText = tr('Ingrese el texto del nodo');
         break;
     }
 
@@ -127,14 +128,14 @@ class _NodeEditorDialogState extends State<NodeEditorDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Tipo: ${_getNodeTypeName(widget.node.type)}',
+            tr('Tipo: {0}', [_getNodeTypeName(widget.node.type)]),
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _textController,
             decoration: InputDecoration(
-              labelText: 'Texto',
+              labelText: tr('Texto'),
               hintText: hintText,
               border: const OutlineInputBorder(),
             ),
@@ -145,13 +146,13 @@ class _NodeEditorDialogState extends State<NodeEditorDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: () {
             Navigator.of(context).pop(_textController.text);
           },
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );
@@ -160,17 +161,17 @@ class _NodeEditorDialogState extends State<NodeEditorDialog> {
   String _getNodeTypeName(NodeType type) {
     switch (type) {
       case NodeType.terminal:
-        return 'Terminal (Inicio/Fin)';
+        return tr('Terminal (Inicio/Fin)');
       case NodeType.process:
-        return 'Proceso';
+        return tr('Proceso');
       case NodeType.decision:
-        return 'Decisión';
+        return tr('Decisión');
       case NodeType.preparation:
-        return 'Preparación';
+        return tr('Preparación');
       case NodeType.data:
-        return 'Dato (Entrada/Salida)';
+        return tr('Dato (Entrada/Salida)');
       case NodeType.predefinedProcess:
-        return 'Subproceso/Función';
+        return tr('Subproceso/Función');
       default:
         return type.isoName;
     }

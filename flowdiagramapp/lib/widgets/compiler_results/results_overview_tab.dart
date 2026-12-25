@@ -17,7 +17,7 @@ mixin _ResultsOverviewTabMixin
         children: [
           // Structural validation summary (Fase 0) - Expandible
           if (structural != null) ...[
-            _buildSectionTitle('🔎 Validación Estructural (Fase 0)', theme),
+            _buildSectionTitle(tr('🔎 Validación Estructural (Fase 0)'), theme),
             const SizedBox(height: 8),
             ExpansionTile(
               tilePadding: const EdgeInsets.symmetric(horizontal: 8),
@@ -30,8 +30,8 @@ mixin _ResultsOverviewTabMixin
               ),
               title: Text(
                 structural.isValid
-                    ? 'Validación estructural ✓'
-                    : 'Validación estructural ✗ (${structural.errors.length} ${structural.errors.length == 1 ? 'error' : 'errores'})',
+                    ? tr('Validación estructural ✓')
+                    : '${tr('Validación estructural ✗')} (${errorCountText(structural.errors.length)})',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
@@ -43,7 +43,7 @@ mixin _ResultsOverviewTabMixin
               ),
               subtitle: structural.warnings.isNotEmpty
                   ? Text(
-                      '${structural.warnings.length} ${structural.warnings.length == 1 ? 'advertencia' : 'advertencias'}',
+                      warningCountText(structural.warnings.length),
                       style: TextStyle(color: Colors.orange[600]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -63,7 +63,7 @@ mixin _ResultsOverviewTabMixin
                                 color: Colors.red, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              'Errores (${structural.errors.length})',
+                              tr('Errores ({0})', [structural.errors.length]),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.red[700],
@@ -121,7 +121,8 @@ mixin _ResultsOverviewTabMixin
                                 color: Colors.orange, size: 20),
                             const SizedBox(width: 8),
                             Text(
-                              'Advertencias (${structural.warnings.length})',
+                              tr('Advertencias ({0})',
+                                  [structural.warnings.length]),
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.orange[700],
@@ -172,14 +173,14 @@ mixin _ResultsOverviewTabMixin
           ],
 
           // Metrics cards
-          _buildSectionTitle('📊 Métricas de Compilación', theme),
+          _buildSectionTitle(tr('📊 Métricas de Compilación'), theme),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
               _buildMetricCard(
-                'Nodos',
+                tr('Nodos'),
                 '${metrics.nodesProcessed}',
                 Icons.widgets,
                 Colors.blue,
@@ -193,21 +194,21 @@ mixin _ResultsOverviewTabMixin
                 isDark,
               ),
               _buildMetricCard(
-                'Símbolos',
+                tr('Símbolos'),
                 '${metrics.symbolsInTable}',
                 Icons.table_chart,
                 Colors.teal,
                 isDark,
               ),
               _buildMetricCard(
-                'Errores',
+                tr('Errores'),
                 '${metrics.errorCount}',
                 Icons.error_outline,
                 metrics.errorCount > 0 ? Colors.red : Colors.green,
                 isDark,
               ),
               _buildMetricCard(
-                'Advertencias',
+                tr('Advertencias'),
                 '${metrics.warningCount}',
                 Icons.warning_amber,
                 metrics.warningCount > 0 ? Colors.orange : Colors.green,
@@ -219,14 +220,14 @@ mixin _ResultsOverviewTabMixin
           const SizedBox(height: 24),
 
           // Timing breakdown
-          _buildSectionTitle('⏱️ Tiempos por Fase', theme),
+          _buildSectionTitle(tr('⏱️ Tiempos por Fase'), theme),
           const SizedBox(height: 12),
           _buildTimingBar(metrics, isDark),
 
           const SizedBox(height: 24),
 
           // Messages log
-          _buildSectionTitle('📋 Log de Compilación', theme),
+          _buildSectionTitle(tr('📋 Log de Compilación'), theme),
           const SizedBox(height: 12),
           Container(
             padding: const EdgeInsets.all(12),
@@ -246,14 +247,15 @@ mixin _ResultsOverviewTabMixin
                 if (msg.contains('Error') || msg.contains('error')) {
                   icon = Icons.error_outline;
                   color = Colors.red;
-                } else if (msg.contains('Advertencia') ||
+                } else if (msg.contains(tr('Advertencia')) ||
                     msg.contains('warning')) {
                   icon = Icons.warning_amber;
                   color = Colors.orange;
-                } else if (msg.contains('✓') || msg.contains('completada')) {
+                } else if (msg.contains('✓') ||
+                    msg.contains(tr('completada'))) {
                   icon = Icons.check_circle_outline;
                   color = Colors.green;
-                } else if (msg.startsWith('Fase')) {
+                } else if (msg.startsWith(tr('Fase'))) {
                   icon = Icons.play_circle_outline;
                   color = Colors.blue;
                 }
@@ -285,7 +287,7 @@ mixin _ResultsOverviewTabMixin
           // Errors section
           if (errors.hasErrors) ...[
             const SizedBox(height: 24),
-            _buildSectionTitle('❌ Errores', theme),
+            _buildSectionTitle(tr('❌ Errores'), theme),
             const SizedBox(height: 12),
             ...errors
                 .getBySeverity(CompilerSeverity.error)
@@ -295,7 +297,7 @@ mixin _ResultsOverviewTabMixin
           // Warnings section
           if (errors.warningCount > 0) ...[
             const SizedBox(height: 24),
-            _buildSectionTitle('⚠️ Advertencias', theme),
+            _buildSectionTitle(tr('⚠️ Advertencias'), theme),
             const SizedBox(height: 12),
             ...errors
                 .getBySeverity(CompilerSeverity.warning)

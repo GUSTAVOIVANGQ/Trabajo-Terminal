@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
 import '../models/node_dialog_result.dart';
+import '../l10n/app_text.dart';
 
 class ProcessNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -115,7 +116,7 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
           Icon(Icons.crop_square_rounded,
               color: Theme.of(context).colorScheme.primary),
           const SizedBox(width: 8),
-          const Text('Proceso'),
+          Text(tr('Proceso')),
         ],
       ),
       content: SingleChildScrollView(
@@ -141,12 +142,12 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
                     Icon(Icons.info_outline,
                         size: 18, color: Theme.of(context).colorScheme.primary),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
-                        'Un proceso realiza una operación que cambia el valor '
-                        'o el estado de los datos: cálculos, asignaciones, '
-                        'incrementos, etc.',
-                        style: TextStyle(fontSize: 13),
+                        tr('Un proceso realiza una operación que cambia el valor '
+                            'o el estado de los datos: cálculos, asignaciones, '
+                            'incrementos, etc.'),
+                        style: const TextStyle(fontSize: 13),
                       ),
                     ),
                   ],
@@ -155,14 +156,15 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
               const SizedBox(height: 20),
 
               // Selector de modo
-              const Text('Tipo de operación',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              Text(tr('Tipo de operación'),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: _ModeCard(
-                      label: 'Asignación',
+                      label: tr('Asignación'),
                       icon: Icons.drive_file_rename_outline,
                       example: 'x = 5',
                       selected: _mode == 'assignment',
@@ -172,9 +174,9 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _ModeCard(
-                      label: 'Operación',
+                      label: tr('Operación'),
                       icon: Icons.calculate_outlined,
-                      example: 'suma = a + b',
+                      example: tr('suma = a + b'),
                       selected: _mode == 'arithmetic',
                       onTap: () => setState(() => _mode = 'arithmetic'),
                     ),
@@ -182,9 +184,9 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: _ModeCard(
-                      label: 'Libre',
+                      label: tr('Libre'),
                       icon: Icons.edit_outlined,
-                      example: 'cualquier texto',
+                      example: tr('cualquier texto'),
                       selected: _mode == 'free',
                       onTap: () => setState(() => _mode = 'free'),
                     ),
@@ -209,14 +211,14 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: preview.isEmpty
               ? null
               : () =>
                   Navigator.of(context).pop(NodeDialogResult.simple(preview)),
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );
@@ -224,8 +226,8 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
 
   List<Widget> _buildAssignmentFields() {
     return [
-      const Text('Asignación',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('Asignación'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 8),
       Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -234,10 +236,10 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
             flex: 5,
             child: TextField(
               controller: _assignVarController,
-              decoration: const InputDecoration(
-                labelText: 'Variable',
-                hintText: 'contador',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: tr('Variable'),
+                hintText: tr('contador'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -251,10 +253,10 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
             flex: 6,
             child: TextField(
               controller: _assignValueController,
-              decoration: const InputDecoration(
-                labelText: 'Valor',
-                hintText: '0  ó  edad',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: tr('Valor'),
+                hintText: tr('0  ó  edad'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -263,7 +265,7 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
       ),
       const SizedBox(height: 6),
       Text(
-        'El valor puede ser un número, otra variable o una expresión.',
+        tr('El valor puede ser un número, otra variable o una expresión.'),
         style: TextStyle(
             fontSize: 12,
             color: Theme.of(context).colorScheme.onSurfaceVariant),
@@ -273,8 +275,8 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
 
   List<Widget> _buildArithmeticFields() {
     return [
-      const Text('Operación matemática',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('Operación matemática'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 8),
       // Fila 1: resultado =
       Row(
@@ -282,10 +284,10 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
           Expanded(
             child: TextField(
               controller: _arithResultController,
-              decoration: const InputDecoration(
-                labelText: 'Resultado',
-                hintText: 'suma',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                labelText: tr('Resultado'),
+                hintText: tr('suma'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -298,10 +300,10 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
           Expanded(
             child: TextField(
               controller: _arithOp1Controller,
-              decoration: const InputDecoration(
-                labelText: 'Operando 1',
+              decoration: InputDecoration(
+                labelText: tr('Operando 1'),
                 hintText: 'a',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -335,10 +337,10 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
           Expanded(
             child: TextField(
               controller: _arithOp2Controller,
-              decoration: const InputDecoration(
-                labelText: 'Operando 2',
+              decoration: InputDecoration(
+                labelText: tr('Operando 2'),
                 hintText: 'b',
-                border: OutlineInputBorder(),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -350,15 +352,15 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
 
   List<Widget> _buildFreeFields() {
     return [
-      const Text('Descripción del proceso',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+      Text(tr('Descripción del proceso'),
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
       const SizedBox(height: 8),
       TextField(
         controller: _freeController,
         maxLines: 3,
-        decoration: const InputDecoration(
-          hintText: 'Ej: intercambiar A y B\n    contador = contador + 1',
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          hintText: tr('Ej: intercambiar A y B\n    contador = contador + 1'),
+          border: const OutlineInputBorder(),
         ),
         onChanged: (_) => setState(() {}),
       ),
@@ -381,7 +383,7 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
               Icon(Icons.visibility,
                   size: 16, color: Theme.of(context).colorScheme.primary),
               const SizedBox(width: 6),
-              Text('Vista previa',
+              Text(tr('Vista previa'),
                   style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Theme.of(context).colorScheme.primary,
@@ -390,7 +392,7 @@ class _ProcessNodeDialogState extends State<ProcessNodeDialog> {
           ),
           const SizedBox(height: 8),
           Text(
-            preview.isEmpty ? '(completa los campos)' : preview,
+            preview.isEmpty ? tr('(completa los campos)') : preview,
             style: TextStyle(
               fontFamily: 'monospace',
               fontSize: 14,

@@ -7,16 +7,16 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Cerrar Sesión'),
-        content: const Text('¿Estás seguro de que deseas cerrar sesión?'),
+        title: Text(tr('Cerrar Sesión')),
+        content: Text(tr('¿Estás seguro de que deseas cerrar sesión?')),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Cerrar Sesión'),
+            child: Text(tr('Cerrar Sesión')),
           ),
         ],
       ),
@@ -45,8 +45,14 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
           SnackBar(
             content: Text(
               result.success
-                  ? '✓ Sincronización completada: ${result.uploaded} subidos, ${result.downloaded} descargados'
-                  : '⚠ Sincronización parcial: ${result.errors.join(", ")}',
+                  ? tr(
+                      '✓ Sincronización completada: {0} subidos, {1} descargados',
+                      [
+                          result.uploaded,
+                          result.downloaded
+                        ])
+                  : tr('⚠ Sincronización parcial: {0}',
+                      [result.errors.join(", ")]),
             ),
             backgroundColor: result.success ? Colors.green : Colors.orange,
             duration: const Duration(seconds: 4),
@@ -57,7 +63,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text(tr('Error: {0}', [e.toString()])),
             backgroundColor: Colors.red,
           ),
         );
@@ -86,7 +92,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
               const Icon(Icons.warning_amber_rounded,
                   color: Colors.red, size: 28),
               const SizedBox(width: 8),
-              const Text('Eliminar cuenta'),
+              Text(tr('Eliminar cuenta')),
             ],
           ),
           content: SingleChildScrollView(
@@ -94,20 +100,20 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  '⚠️ Esta acción es IRREVERSIBLE',
-                  style: TextStyle(
+                Text(
+                  tr('⚠️ Esta acción es IRREVERSIBLE'),
+                  style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Colors.red,
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Se eliminarán permanentemente:\n'
-                  '• Tu cuenta de usuario\n'
-                  '• Todos tus diagramas sincronizados\n'
-                  '• Tus métricas y progreso\n'
-                  '• Todos los datos asociados',
+                Text(
+                  tr('Se eliminarán permanentemente:\n'
+                      '• Tu cuenta de usuario\n'
+                      '• Todos tus diagramas sincronizados\n'
+                      '• Tus métricas y progreso\n'
+                      '• Todos los datos asociados'),
                 ),
                 const SizedBox(height: 16),
                 TextField(
@@ -115,8 +121,8 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                   obscureText: true,
                   enabled: !isProcessing,
                   decoration: InputDecoration(
-                    labelText: 'Confirma tu contraseña',
-                    hintText: 'Ingresa tu contraseña actual',
+                    labelText: tr('Confirma tu contraseña'),
+                    hintText: tr('Ingresa tu contraseña actual'),
                     border: const OutlineInputBorder(),
                     errorText: errorMessage,
                     prefixIcon: const Icon(Icons.lock),
@@ -149,7 +155,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
             TextButton(
               onPressed:
                   isProcessing ? null : () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -158,7 +164,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                   : () async {
                       if (passwordController.text.isEmpty) {
                         setDialogState(() {
-                          errorMessage = 'Ingresa tu contraseña';
+                          errorMessage = tr('Ingresa tu contraseña');
                         });
                         return;
                       }
@@ -166,7 +172,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                       setDialogState(() {
                         isProcessing = true;
                         errorMessage = null;
-                        progressMessage = 'Iniciando...';
+                        progressMessage = tr('Iniciando...');
                       });
 
                       try {
@@ -210,7 +216,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                         color: Colors.white,
                       ),
                     )
-                  : const Text('Eliminar cuenta'),
+                  : Text(tr('Eliminar cuenta')),
             ),
           ],
         ),
@@ -222,8 +228,8 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
     if (confirmed == true && mounted) {
       // Cuenta eliminada exitosamente, redirigir a login
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tu cuenta ha sido eliminada'),
+        SnackBar(
+          content: Text(tr('Tu cuenta ha sido eliminada')),
           backgroundColor: Colors.green,
         ),
       );
@@ -240,20 +246,20 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Eliminar datos locales'),
-        content: const Text(
-          '¿Estás seguro de que deseas eliminar todos tus diagramas guardados localmente?\n\n'
-          'Esta acción no se puede deshacer.',
+        title: Text(tr('Eliminar datos locales')),
+        content: Text(
+          tr('¿Estás seguro de que deseas eliminar todos tus diagramas guardados localmente?\n\n'
+              'Esta acción no se puede deshacer.'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
+            child: Text(tr('Cancelar')),
           ),
           FilledButton(
             style: FilledButton.styleFrom(backgroundColor: Colors.red),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Eliminar'),
+            child: Text(tr('Eliminar')),
           ),
         ],
       ),
@@ -272,8 +278,8 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('✓ Datos locales eliminados'),
+          SnackBar(
+            content: Text(tr('✓ Datos locales eliminados')),
             backgroundColor: Colors.green,
           ),
         );
@@ -282,7 +288,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${e.toString()}'),
+            content: Text(tr('Error: {0}', [e.toString()])),
             backgroundColor: Colors.red,
           ),
         );
@@ -317,7 +323,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                   Icon(Icons.security,
                       color: isDark ? Colors.blue[300] : Colors.blue),
                   const SizedBox(width: 8),
-                  Text('Datos del Usuario',
+                  Text(tr('Datos del Usuario'),
                       style: TextStyle(
                           color: isDark ? Colors.white : Colors.black87)),
                 ],
@@ -333,39 +339,41 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                         color: Colors.red.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Row(
+                      child: Row(
                         children: [
-                          Icon(Icons.info_outline, color: Colors.red, size: 20),
-                          SizedBox(width: 8),
+                          const Icon(Icons.info_outline,
+                              color: Colors.red, size: 20),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              'Información confidencial. No compartas tu ID.',
-                              style: TextStyle(color: Colors.red, fontSize: 12),
+                              tr('Información confidencial. No compartas tu ID.'),
+                              style: const TextStyle(
+                                  color: Colors.red, fontSize: 12),
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 16),
-                    _buildDialogInfoRow(Icons.badge_outlined, 'ID de Usuario',
-                        maskedUid, isDark),
+                    _buildDialogInfoRow(Icons.badge_outlined,
+                        tr('ID de Usuario'), maskedUid, isDark),
                     const Divider(),
                     _buildDialogInfoRow(
-                        Icons.email_outlined, 'Email', user.email, isDark),
+                        Icons.email_outlined, tr('Email'), user.email, isDark),
                     const Divider(),
                     _buildDialogInfoRow(
                       Icons.person_outline,
-                      'Nombre',
+                      tr('Nombre'),
                       user.displayName.isNotEmpty
                           ? user.displayName
-                          : 'No especificado',
+                          : tr('No especificado'),
                       isDark,
                       trailing: IconButton(
                         icon: const Icon(Icons.edit,
                             size: 18, color: Colors.blue),
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
-                        tooltip: 'Editar nombre',
+                        tooltip: tr('Editar nombre'),
                         onPressed: () async {
                           await _showEditNameDialog();
                           setDialogState(
@@ -379,7 +387,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Cerrar'),
+                  child: Text(tr('Cerrar')),
                 ),
               ],
             );
@@ -405,7 +413,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
           final isDark = Theme.of(context).brightness == Brightness.dark;
           return AlertDialog(
             backgroundColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-            title: Text('Editar Nombre',
+            title: Text(tr('Editar Nombre'),
                 style:
                     TextStyle(color: isDark ? Colors.white : Colors.black87)),
             content: Column(
@@ -415,7 +423,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                   controller: nameController,
                   enabled: !isSaving,
                   decoration: InputDecoration(
-                    labelText: 'Nuevo nombre',
+                    labelText: tr('Nuevo nombre'),
                     border: const OutlineInputBorder(),
                     labelStyle: TextStyle(
                         color: isDark ? Colors.grey[400] : Colors.grey[600]),
@@ -428,7 +436,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
             actions: [
               TextButton(
                 onPressed: isSaving ? null : () => Navigator.pop(context),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
               FilledButton(
                 onPressed: isSaving
@@ -447,9 +455,9 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                             setState(() {}); // Actualiza la pantalla principal
                             Navigator.pop(context);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                  content:
-                                      Text('Nombre actualizado correctamente'),
+                              SnackBar(
+                                  content: Text(
+                                      tr('Nombre actualizado correctamente')),
                                   backgroundColor: Colors.green),
                             );
                           }
@@ -470,7 +478,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                         height: 16,
                         child: CircularProgressIndicator(
                             strokeWidth: 2, color: Colors.white))
-                    : const Text('Guardar'),
+                    : Text(tr('Guardar')),
               ),
             ],
           );

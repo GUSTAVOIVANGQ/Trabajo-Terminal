@@ -3,6 +3,7 @@ import '../models/tutorial_step.dart';
 import '../services/tutorial_service.dart';
 import '../widgets/tutorial_widget.dart';
 import '../widgets/gradient_scaffold.dart';
+import '../l10n/app_text.dart';
 
 /// Pantalla que muestra la lista de todas las guías de uso disponibles
 class TutorialListScreen extends StatefulWidget {
@@ -46,12 +47,12 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
   @override
   Widget build(BuildContext context) {
     return GradientScaffold(
-      title: 'Guías de Uso',
+      title: tr('Guías de Uso'),
       actions: [
         IconButton(
           icon: const Icon(Icons.info_outline, color: Colors.white),
           onPressed: _showAboutDialog,
-          tooltip: 'Acerca de la applicación',
+          tooltip: tr('Acerca de la applicación'),
         ),
       ],
       body: Container(
@@ -63,42 +64,42 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
             _buildAppTourCard(),
             const SizedBox(height: 24),
             _buildCategorySection(
-              'Comenzar',
+              tr('Comenzar'),
               TutorialCategory.welcome,
               Icons.waving_hand,
               Colors.blue,
             ),
             const SizedBox(height: 16),
             _buildCategorySection(
-              'Funcionalidades Principales',
+              tr('Funcionalidades Principales'),
               TutorialCategory.basics,
               Icons.explore,
               Colors.green,
             ),
             const SizedBox(height: 16),
             _buildCategorySection(
-              'Símbolos de Nodos',
+              tr('Símbolos de Nodos'),
               TutorialCategory.nodes,
               Icons.account_tree,
               Colors.purple,
             ),
             const SizedBox(height: 16),
             _buildCategorySection(
-              'Conexiones',
+              tr('Conexiones'),
               TutorialCategory.connections,
               Icons.share,
               Colors.orange,
             ),
             const SizedBox(height: 16),
             _buildCategorySection(
-              'Validación',
+              tr('Validación'),
               TutorialCategory.validation,
               Icons.check_circle_outline,
               Colors.teal,
             ),
             const SizedBox(height: 16),
             _buildCategorySection(
-              'Generación de Código',
+              tr('Generación de Código'),
               TutorialCategory.codeGeneration,
               Icons.code,
               Colors.indigo,
@@ -135,9 +136,9 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
               size: 40,
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Centro de Ayuda',
-              style: TextStyle(
+            Text(
+              tr('Centro de Ayuda'),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
@@ -145,7 +146,7 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Aquí encontrarás guías para crear diagramas de flujo y usar las funciones de la aplicación.',
+              tr('Aquí encontrarás guías para crear diagramas de flujo y usar las funciones de la aplicación.'),
               style: TextStyle(
                 color: Colors.white.withOpacity(0.9),
                 fontSize: 16,
@@ -158,7 +159,12 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
                 const Icon(Icons.emoji_events, color: Colors.amber, size: 20),
                 const SizedBox(width: 8),
                 Text(
-                  '${_completionStatus.values.where((completed) => completed).length}/${_allTutorials.length} completadas',
+                  tr('{0}/{1} completadas', [
+                    _completionStatus.values
+                        .where((completed) => completed)
+                        .length,
+                    _allTutorials.length
+                  ]),
                   style: const TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,
@@ -210,7 +216,7 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Tour interactivo de la App',
+                      tr('Tour interactivo de la App'),
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -219,7 +225,7 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Un recorrido rápido por las áreas principales de la aplicación.',
+                      tr('Un recorrido rápido por las áreas principales de la aplicación.'),
                       style: TextStyle(
                         fontSize: 14,
                         color: Theme.of(context)
@@ -347,7 +353,7 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${tutorial.estimatedMinutes} min',
+                          tr('{0} min', [tutorial.estimatedMinutes]),
                           style: TextStyle(
                             fontSize: 12,
                             color: Theme.of(context)
@@ -367,7 +373,7 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          '${tutorial.steps.length} pasos',
+                          tr('{0} pasos', [tutorial.steps.length]),
                           style: TextStyle(
                             fontSize: 12,
                             color: Theme.of(context)
@@ -410,33 +416,33 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Acerca de las Guías'),
-        content: const SingleChildScrollView(
+        title: Text(tr('Acerca de las Guías')),
+        content: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Propósito de las Guías',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                tr('Propósito de las Guías'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               Text(
-                'Estas guías están diseñadas para ayudarte a familiarizarte con las funcionalidades de la aplicación de forma rápida y sencilla.',
+                tr('Estas guías están diseñadas para ayudarte a familiarizarte con las funcionalidades de la aplicación de forma rápida y sencilla.'),
               ),
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
               Text(
-                '¿Qué encontrarás aquí?',
-                style: TextStyle(fontWeight: FontWeight.bold),
+                tr('¿Qué encontrarás aquí?'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
-              SizedBox(height: 8),
-              Text('• Descripción de los símbolos y su uso.'),
-              Text('• Cómo realizar diferentes operaciones.'),
-              Text('• Ejemplos de diagramas de flujo.'),
-              Text('• Cómo seguir el flujo de un diagrama.'),
-              SizedBox(height: 16),
+              const SizedBox(height: 8),
+              Text(tr('• Descripción de los símbolos y su uso.')),
+              Text(tr('• Cómo realizar diferentes operaciones.')),
+              Text(tr('• Ejemplos de diagramas de flujo.')),
+              Text(tr('• Cómo seguir el flujo de un diagrama.')),
+              const SizedBox(height: 16),
               Text(
-                'Explora las guías a tu ritmo para sacar el máximo provecho de la aplicación.',
+                tr('Explora las guías a tu ritmo para sacar el máximo provecho de la aplicación.'),
               ),
             ],
           ),
@@ -444,7 +450,7 @@ class _TutorialListScreenState extends State<TutorialListScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Entendido'),
+            child: Text(tr('Entendido')),
           ),
         ],
       ),

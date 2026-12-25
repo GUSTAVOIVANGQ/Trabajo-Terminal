@@ -77,10 +77,10 @@ mixin _EditorPersistenceMixin
 
       if (!_isStored) {
         final String draftName = currentDiagram?.name ??
-            'borrador_${DateFormat('yyyyMMdd_HHmmss').format(now)}';
+            '${tr('borrador')}_${DateFormat('yyyyMMdd_HHmmss').format(now)}';
         final draftDiagram = SavedDiagram(
           name: draftName,
-          description: currentDiagram?.description ?? 'Autoguardado',
+          description: currentDiagram?.description ?? tr('Autoguardado'),
           createdAt: now,
           updatedAt: now,
           nodes: nodes,
@@ -130,19 +130,19 @@ mixin _EditorPersistenceMixin
     final bool shouldDiscard = await showDialog<bool>(
           context: context,
           builder: (context) => AlertDialog(
-            title: const Text('¿Descartar cambios?'),
-            content: const Text(
-              'Hay cambios sin guardar. ¿Estás seguro de que quieres salir sin guardar?',
+            title: Text(tr('¿Descartar cambios?')),
+            content: Text(
+              tr('Hay cambios sin guardar. ¿Estás seguro de que quieres salir sin guardar?'),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(context).pop(false),
-                child: const Text('Cancelar'),
+                child: Text(tr('Cancelar')),
               ),
               FilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
                 style: FilledButton.styleFrom(backgroundColor: Colors.red),
-                child: const Text('Descartar'),
+                child: Text(tr('Descartar')),
               ),
             ],
           ),
@@ -220,25 +220,25 @@ mixin _EditorPersistenceMixin
       final bool? shouldProceed = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Cambios sin guardar'),
-          content: const Text(
-            'Hay cambios sin guardar. ¿Deseas guardar antes de continuar?',
+          title: Text(tr('Cambios sin guardar')),
+          content: Text(
+            tr('Hay cambios sin guardar. ¿Deseas guardar antes de continuar?'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('No guardar'),
+              child: Text(tr('No guardar')),
             ),
             TextButton(
               onPressed: () async {
                 Navigator.of(context).pop();
                 await _showSaveDiagramDialog();
               },
-              child: const Text('Guardar'),
+              child: Text(tr('Guardar')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(null),
-              child: const Text('Cancelar'),
+              child: Text(tr('Cancelar')),
             ),
           ],
         ),

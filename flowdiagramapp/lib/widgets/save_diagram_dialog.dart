@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_text.dart';
 
 class SaveDiagramDialog extends StatefulWidget {
   final String? initialName;
@@ -40,7 +41,8 @@ class _SaveDiagramDialogState extends State<SaveDiagramDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(widget.isUpdate ? 'Actualizar diagrama' : 'Guardar diagrama'),
+      title: Text(
+          widget.isUpdate ? tr('Actualizar diagrama') : tr('Guardar diagrama')),
       content: Form(
         key: _formKey,
         child: Column(
@@ -49,13 +51,13 @@ class _SaveDiagramDialogState extends State<SaveDiagramDialog> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: const InputDecoration(
-                labelText: 'Nombre del diagrama',
-                hintText: 'Ej: Cálculo de factorial',
+              decoration: InputDecoration(
+                labelText: tr('Nombre del diagrama'),
+                hintText: tr('Ej: Cálculo de factorial'),
               ),
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Por favor, ingresa un nombre';
+                  return tr('Por favor, ingresa un nombre');
                 }
                 return null;
               },
@@ -63,9 +65,9 @@ class _SaveDiagramDialogState extends State<SaveDiagramDialog> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _descriptionController,
-              decoration: const InputDecoration(
-                labelText: 'Descripción (opcional)',
-                hintText: 'Añade una breve descripción',
+              decoration: InputDecoration(
+                labelText: tr('Descripción (opcional)'),
+                hintText: tr('Añade una breve descripción'),
               ),
               maxLines: 3,
             ),
@@ -75,7 +77,7 @@ class _SaveDiagramDialogState extends State<SaveDiagramDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: () {
@@ -86,7 +88,7 @@ class _SaveDiagramDialogState extends State<SaveDiagramDialog> {
               });
             }
           },
-          child: Text(widget.isUpdate ? 'Actualizar' : 'Guardar'),
+          child: Text(widget.isUpdate ? tr('Actualizar') : tr('Guardar')),
         ),
       ],
     );

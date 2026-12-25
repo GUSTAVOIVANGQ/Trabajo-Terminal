@@ -91,8 +91,8 @@ mixin _ProfileImageMixin on _ProfileScreenStateBase {
         });
 
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Foto de perfil actualizada localmente'),
+          SnackBar(
+            content: Text(tr('Foto de perfil actualizada localmente')),
             backgroundColor: Colors.green,
           ),
         );
@@ -101,7 +101,7 @@ mixin _ProfileImageMixin on _ProfileScreenStateBase {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('No se pudo actualizar la foto: $e'),
+            content: Text(tr('No se pudo actualizar la foto: {0}', [e])),
             backgroundColor: Colors.red,
           ),
         );

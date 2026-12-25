@@ -35,19 +35,19 @@ mixin _EditorTourMixin on _EditorScreenStateBase {
                 color: Colors.black.withOpacity(0.7),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text("Panel de Herramientas",
-                      style: TextStyle(
+                  Text(tr("Panel de Herramientas"),
+                      style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
                           fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Text(
-                      "Aquí encontrarás todos los nodos disponibles. Solo toca uno para agregarlo al diagrama.",
-                      style: TextStyle(color: Colors.white, fontSize: 16)),
+                      tr("Aquí encontrarás todos los nodos disponibles. Solo toca uno para agregarlo al diagrama."),
+                      style: const TextStyle(color: Colors.white, fontSize: 16)),
                 ],
               ),
             );
@@ -75,19 +75,19 @@ mixin _EditorTourMixin on _EditorScreenStateBase {
                 color: Colors.black.withOpacity(0.8),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text("Área de Trabajo",
-                      style: TextStyle(
+                  Text(tr("Área de Trabajo"),
+                      style: const TextStyle(
                           color: Colors.white,
                           fontSize: 20,
                           fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 10),
                   Text(
-                      "Este es tu lienzo. Arrastra los nodos para moverlos. Si mantienes presionado un nodo, podrás arrastrar una flecha para conectarlo con otro.",
-                      style: TextStyle(color: Colors.white, fontSize: 16)),
+                      tr("Este es tu lienzo. Arrastra los nodos para moverlos. Si mantienes presionado un nodo, podrás arrastrar una flecha para conectarlo con otro."),
+                      style: const TextStyle(color: Colors.white, fontSize: 16)),
                 ],
               ),
             );
@@ -103,19 +103,19 @@ mixin _EditorTourMixin on _EditorScreenStateBase {
         TargetContent(
           align: ContentAlign.bottom,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Guardar Progreso",
-                    style: TextStyle(
+                Text(tr("Guardar Progreso"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
-                    "Guarda tu diagrama para no perder el trabajo. Si tienes autoguardado activado, se hará solo.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                    tr("Guarda tu diagrama para no perder el trabajo. Si tienes autoguardado activado, se hará solo."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -130,19 +130,19 @@ mixin _EditorTourMixin on _EditorScreenStateBase {
         TargetContent(
           align: ContentAlign.bottom,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Magia: Generar Código",
-                    style: TextStyle(
+                Text(tr("Magia: Generar Código"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
-                    "Presiona aquí para validar tu diagrama y convertirlo automáticamente a código fuente funcional en lenguaje C.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                    tr("Presiona aquí para validar tu diagrama y convertirlo automáticamente a código fuente funcional en lenguaje C."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -158,19 +158,19 @@ mixin _EditorTourMixin on _EditorScreenStateBase {
         TargetContent(
           align: ContentAlign.top,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Control de Vista",
-                    style: TextStyle(
+                Text(tr("Control de Vista"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
-                    "Usa estos botones para acercar, alejar o centrar el diagrama en la pantalla.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                    tr("Usa estos botones para acercar, alejar o centrar el diagrama en la pantalla."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -181,7 +181,7 @@ mixin _EditorTourMixin on _EditorScreenStateBase {
     TutorialCoachMark(
       targets: targets,
       colorShadow: Colors.black,
-      textSkip: "SALTAR",
+      textSkip: tr("SALTAR"),
       paddingFocus: 10,
       opacityShadow: 0.8,
     ).show(context: context);

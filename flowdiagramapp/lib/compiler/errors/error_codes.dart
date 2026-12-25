@@ -54,17 +54,17 @@ extension CompilerPhaseExtension on CompilerPhase {
   String get displayName {
     switch (this) {
       case CompilerPhase.structural:
-        return 'Validación Estructural';
+        return tr('Validación Estructural');
       case CompilerPhase.lexical:
-        return 'Análisis Léxico';
+        return tr('Análisis Léxico');
       case CompilerPhase.syntactic:
-        return 'Análisis Sintáctico';
+        return tr('Análisis Sintáctico');
       case CompilerPhase.semantic:
-        return 'Análisis Semántico';
+        return tr('Análisis Semántico');
       case CompilerPhase.optimization:
-        return 'Optimización';
+        return tr('Optimización');
       case CompilerPhase.codeGen:
-        return 'Generación de Código';
+        return tr('Generación de Código');
     }
   }
 
@@ -256,95 +256,95 @@ extension CompilerErrorCodeExtension on CompilerErrorCode {
   String get description {
     switch (this) {
       case CompilerErrorCode.unexpectedCharacter:
-        return 'Carácter inesperado encontrado';
+        return tr('Carácter inesperado encontrado');
       case CompilerErrorCode.unterminatedString:
-        return 'Cadena de texto no terminada';
+        return tr('Cadena de texto no terminada');
       case CompilerErrorCode.unterminatedComment:
-        return 'Comentario no terminado';
+        return tr('Comentario no terminado');
       case CompilerErrorCode.invalidNumber:
-        return 'Número inválido';
+        return tr('Número inválido');
       case CompilerErrorCode.invalidIdentifier:
-        return 'Identificador inválido';
+        return tr('Identificador inválido');
       case CompilerErrorCode.invalidEscapeSequence:
-        return 'Secuencia de escape inválida';
+        return tr('Secuencia de escape inválida');
       case CompilerErrorCode.numberOverflow:
-        return 'Número demasiado grande';
+        return tr('Número demasiado grande');
       case CompilerErrorCode.emptyCharLiteral:
-        return 'Literal de carácter vacío';
+        return tr('Literal de carácter vacío');
       case CompilerErrorCode.multiCharacterLiteral:
-        return 'Literal de carácter con múltiples caracteres';
+        return tr('Literal de carácter con múltiples caracteres');
       case CompilerErrorCode.invalidFormatSpecifier:
-        return 'Especificador de formato inválido';
+        return tr('Especificador de formato inválido');
       case CompilerErrorCode.unexpectedToken:
-        return 'Token inesperado';
+        return tr('Token inesperado');
       case CompilerErrorCode.missingToken:
-        return 'Token faltante';
+        return tr('Token faltante');
       case CompilerErrorCode.unbalancedParentheses:
-        return 'Paréntesis desbalanceados';
+        return tr('Paréntesis desbalanceados');
       case CompilerErrorCode.unbalancedBraces:
-        return 'Llaves desbalanceadas';
+        return tr('Llaves desbalanceadas');
       case CompilerErrorCode.unbalancedBrackets:
-        return 'Corchetes desbalanceados';
+        return tr('Corchetes desbalanceados');
       case CompilerErrorCode.invalidExpression:
-        return 'Expresión inválida';
+        return tr('Expresión inválida');
       case CompilerErrorCode.missingSemicolon:
-        return 'Punto y coma faltante';
+        return tr('Punto y coma faltante');
       case CompilerErrorCode.invalidAssignment:
-        return 'Asignación inválida';
+        return tr('Asignación inválida');
       case CompilerErrorCode.invalidDeclaration:
-        return 'Declaración inválida';
+        return tr('Declaración inválida');
       case CompilerErrorCode.invalidStatement:
-        return 'Sentencia inválida';
+        return tr('Sentencia inválida');
       case CompilerErrorCode.undeclaredVariable:
-        return 'Variable no declarada';
+        return tr('Variable no declarada');
       case CompilerErrorCode.duplicateDeclaration:
-        return 'Declaración duplicada';
+        return tr('Declaración duplicada');
       case CompilerErrorCode.typeMismatch:
-        return 'Tipos incompatibles';
+        return tr('Tipos incompatibles');
       case CompilerErrorCode.invalidOperation:
-        return 'Operación inválida';
+        return tr('Operación inválida');
       case CompilerErrorCode.uninitializedVariable:
-        return 'Variable no inicializada';
+        return tr('Variable no inicializada');
       case CompilerErrorCode.unusedVariable:
-        return 'Variable no utilizada';
+        return tr('Variable no utilizada');
       case CompilerErrorCode.invalidTypeConversion:
-        return 'Conversión de tipo inválida';
+        return tr('Conversión de tipo inválida');
       case CompilerErrorCode.divisionByZero:
-        return 'División por cero';
+        return tr('División por cero');
       case CompilerErrorCode.invalidArrayIndex:
-        return 'Índice de arreglo inválido';
+        return tr('Índice de arreglo inválido');
       case CompilerErrorCode.outOfScope:
-        return 'Variable fuera de alcance';
+        return tr('Variable fuera de alcance');
       case CompilerErrorCode.unknownFunction:
-        return 'Función no reconocida';
+        return tr('Función no reconocida');
       case CompilerErrorCode.missingStartNode:
-        return 'Falta nodo de inicio';
+        return tr('Falta nodo de inicio');
       case CompilerErrorCode.missingEndNode:
-        return 'Falta nodo de fin';
+        return tr('Falta nodo de fin');
       case CompilerErrorCode.multipleStartNodes:
-        return 'Múltiples nodos de inicio';
+        return tr('Múltiples nodos de inicio');
       case CompilerErrorCode.disconnectedNode:
-        return 'Nodo desconectado';
+        return tr('Nodo desconectado');
       case CompilerErrorCode.invalidConnection:
-        return 'Conexión inválida';
+        return tr('Conexión inválida');
       case CompilerErrorCode.infiniteLoop:
-        return 'Posible bucle infinito';
+        return tr('Posible bucle infinito');
       case CompilerErrorCode.unreachableNode:
-        return 'Nodo inalcanzable';
+        return tr('Nodo inalcanzable');
       case CompilerErrorCode.invalidDecisionBranch:
-        return 'Rama de decisión inválida';
+        return tr('Rama de decisión inválida');
       case CompilerErrorCode.missingReturnPath:
-        return 'Falta ruta de retorno';
+        return tr('Falta ruta de retorno');
       case CompilerErrorCode.cyclicDependency:
-        return 'Dependencia cíclica';
+        return tr('Dependencia cíclica');
       case CompilerErrorCode.unsupportedConstruct:
-        return 'Construcción no soportada';
+        return tr('Construcción no soportada');
       case CompilerErrorCode.codeGenerationFailed:
-        return 'Generación de código fallida';
+        return tr('Generación de código fallida');
       case CompilerErrorCode.templateError:
-        return 'Error en plantilla';
+        return tr('Error en plantilla');
       case CompilerErrorCode.unknown:
-        return 'Error desconocido';
+        return tr('Error desconocido');
     }
   }
 }

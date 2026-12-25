@@ -1,3 +1,4 @@
+import 'package:flowdiagramapp/l10n/app_text.dart';
 import 'package:flowdiagramapp/compiler/compiler_pipeline.dart';
 import 'package:flowdiagramapp/models/diagram_node.dart';
 import 'package:flowdiagramapp/models/diagram_text.dart';
@@ -124,7 +125,7 @@ void main() {
   testWidgets('se elige en Ajustes', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: SettingsScreen()));
     expect(find.text('Español'), findsOneWidget);
-    await tester.tap(find.text('Idioma de los diagramas'));
+    await tester.tap(find.text('Idioma'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('English'));
     await tester.pumpAndSettle();
@@ -157,7 +158,7 @@ void main() {
     ));
     await tester.tap(find.text('abrir'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Guardar'));
+    await tester.tap(find.text(tr('Guardar')));
     await tester.pumpAndSettle();
     expect((result as NodeDialogResult).text, 'Print "Total", x');
   });

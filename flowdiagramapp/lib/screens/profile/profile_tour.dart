@@ -22,19 +22,19 @@ mixin _ProfileTourMixin on _ProfileScreenStateBase {
         TargetContent(
           align: ContentAlign.bottom,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Personaliza tu perfil",
-                    style: TextStyle(
+                Text(tr("Personaliza tu perfil"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
                 Text(
-                    "Aquí puedes ver tu información básica y cambiar tu foto de perfil tocando el ícono de cámara.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                    tr("Aquí puedes ver tu información básica y cambiar tu foto de perfil tocando el ícono de cámara."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -50,18 +50,18 @@ mixin _ProfileTourMixin on _ProfileScreenStateBase {
         TargetContent(
           align: ContentAlign.top,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Configuración de la app",
-                    style: TextStyle(
+                Text(tr("Configuración de la app"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
-                Text("Ajusta el tema, autoguardado y permisos.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                const SizedBox(height: 10),
+                Text(tr("Ajusta el tema, autoguardado y permisos."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -77,18 +77,18 @@ mixin _ProfileTourMixin on _ProfileScreenStateBase {
         TargetContent(
           align: ContentAlign.top,
           builder: (context, controller) {
-            return const Column(
+            return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Sincronización y datos",
-                    style: TextStyle(
+                Text(tr("Sincronización y datos"),
+                    style: const TextStyle(
                         color: Colors.white,
                         fontSize: 20,
                         fontWeight: FontWeight.bold)),
-                SizedBox(height: 10),
-                Text("Respalda tus diagramas en la nube.",
-                    style: TextStyle(color: Colors.white, fontSize: 16)),
+                const SizedBox(height: 10),
+                Text(tr("Respalda tus diagramas en la nube."),
+                    style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );
           },
@@ -99,7 +99,7 @@ mixin _ProfileTourMixin on _ProfileScreenStateBase {
     TutorialCoachMark(
       targets: targets,
       colorShadow: Colors.black,
-      textSkip: "SALTAR",
+      textSkip: tr("SALTAR"),
       paddingFocus: 10,
       opacityShadow: 0.8,
     ).show(context: context);

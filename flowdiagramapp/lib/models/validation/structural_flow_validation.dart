@@ -125,8 +125,10 @@ ValidationResult _validateStructuralFlowTypeA(
       result = result.merge(ValidationResult(
         isValid: false,
         errors: [
-          'Nodo $label no es alcanzable desde ningún nodo de Inicio '
+          tr(
+              'Nodo {0} no es alcanzable desde ningún nodo de Inicio '
               '(camino sin acceso).',
+              [label]),
         ],
       ));
     }
@@ -177,9 +179,11 @@ ValidationResult _validateStructuralFlowTypeB(
       result = result.merge(ValidationResult(
         isValid: false,
         errors: [
-          'Nodo $label es alcanzable desde Inicio pero no tiene '
+          tr(
+              'Nodo {0} es alcanzable desde Inicio pero no tiene '
               'ningún camino que llegue a un nodo de Fin '
               '(camino sin fin detectado).',
+              [label]),
         ],
       ));
     }

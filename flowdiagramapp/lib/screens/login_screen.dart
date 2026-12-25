@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'register_screen.dart';
 import 'load_diagram_screen.dart';
+import '../l10n/app_text.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -67,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
       final message = e.toString().replaceFirst('Exception: ', '');
 
       // Activar aviso de modo offline si el error lo indica
-      if (message.contains('Sin conexión')) {
+      if (message.contains(tr('Sin conexión'))) {
         setState(() => _isOfflineMode = true);
       }
 
@@ -88,8 +89,8 @@ class _LoginScreenState extends State<LoginScreen> {
       if (user != null && mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content:
-                Text('Bienvenido de vuelta, ${user.displayName} (offline)'),
+            content: Text(
+                tr('Bienvenido de vuelta, {0} (offline)', [user.displayName])),
             backgroundColor: Colors.orange[700],
             behavior: SnackBarBehavior.floating,
             duration: const Duration(seconds: 3),
@@ -112,18 +113,18 @@ class _LoginScreenState extends State<LoginScreen> {
       await _authService.signInAsGuest();
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Bienvenido como invitado 👋'),
+          SnackBar(
+            content: Text(tr('Bienvenido como invitado 👋')),
             backgroundColor: Colors.green,
             behavior: SnackBarBehavior.floating,
-            duration: Duration(seconds: 2),
+            duration: const Duration(seconds: 2),
           ),
         );
         _navigateToDiagramScreen();
       }
     } catch (e) {
       if (!mounted) return;
-      _showError('Error al continuar como invitado: $e');
+      _showError(tr('Error al continuar como invitado: {0}', [e]));
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -215,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 8),
 
                     Text(
-                      'Diseña algoritmos con diagramas de flujo',
+                      tr('Diseña algoritmos con diagramas de flujo'),
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                             color: isDark ? Colors.grey[400] : Colors.grey[700],
                           ),
@@ -231,7 +232,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _emailController,
                       decoration: InputDecoration(
-                        labelText: 'Correo electrónico',
+                        labelText: tr('Correo electrónico'),
                         prefixIcon: const Icon(Icons.email_outlined),
                         filled: true,
                         fillColor: isDark ? Colors.grey[900] : Colors.grey[100],
@@ -244,11 +245,12 @@ class _LoginScreenState extends State<LoginScreen> {
                       textInputAction: TextInputAction.next,
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Por favor ingresa tu correo electrónico';
+                          return tr('Por favor ingresa tu correo electrónico');
                         }
                         if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
                             .hasMatch(value)) {
-                          return 'Por favor ingresa un correo electrónico válido';
+                          return tr(
+                              'Por favor ingresa un correo electrónico válido');
                         }
                         return null;
                       },
@@ -260,7 +262,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextFormField(
                       controller: _passwordController,
                       decoration: InputDecoration(
-                        labelText: 'Contraseña',
+                        labelText: tr('Contraseña'),
                         prefixIcon: const Icon(Icons.lock_outlined),
                         filled: true,
                         fillColor: isDark ? Colors.grey[900] : Colors.grey[100],
@@ -281,10 +283,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       onFieldSubmitted: (_) => _signIn(),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Por favor ingresa tu contraseña';
+                          return tr('Por favor ingresa tu contraseña');
                         }
                         if (value.length < 6) {
-                          return 'La contraseña debe tener al menos 6 caracteres';
+                          return tr(
+                              'La contraseña debe tener al menos 6 caracteres');
                         }
                         return null;
                       },
@@ -330,9 +333,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       Colors.white),
                                 ),
                               )
-                            : const Text(
-                                'Iniciar Sesión',
-                                style: TextStyle(
+                            : Text(
+                                tr('Iniciar Sesión'),
+                                style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 16,
                                     fontWeight: FontWeight.bold),
@@ -350,8 +353,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: OutlinedButton.icon(
                           onPressed: _isLoading ? null : _continueLastSession,
                           icon: const Icon(Icons.wifi_off),
-                          label:
-                              const Text('Continuar última sesión (offline)'),
+                          label: Text(tr('Continuar última sesión (offline)')),
                           style: OutlinedButton.styleFrom(
                             side: BorderSide(
                               color: Colors.orange[700]!,
@@ -366,7 +368,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Continúa sin internet con tu sesión anterior guardada',
+                        tr('Continúa sin internet con tu sesión anterior guardada'),
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Colors.grey[600],
                               fontStyle: FontStyle.italic,
@@ -384,7 +386,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           child: Text(
-                            'o',
+                            tr('o'),
                             style: TextStyle(color: Colors.grey[600]),
                           ),
                         ),
@@ -401,7 +403,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: OutlinedButton.icon(
                         onPressed: _isLoading ? null : _continueAsGuest,
                         icon: const Icon(Icons.person_outline),
-                        label: const Text('Continuar como Invitado'),
+                        label: Text(tr('Continuar como Invitado')),
                         style: OutlinedButton.styleFrom(
                           side: BorderSide(color: primaryColor, width: 2),
                           shape: RoundedRectangleBorder(
@@ -414,7 +416,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     const SizedBox(height: 6),
 
                     Text(
-                      'Como invitado puedes usar el editor y compilador sin conexión.\nTus diagramas no se sincronizarán.',
+                      tr('Como invitado puedes usar el editor y compilador sin conexión.\nTus diagramas no se sincronizarán.'),
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Colors.grey[600],
                             fontStyle: FontStyle.italic,
@@ -433,7 +435,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   builder: (_) => const RegisterScreen(),
                                 ),
                               ),
-                      child: const Text('¿No tienes cuenta? Regístrate aquí'),
+                      child: Text(tr('¿No tienes cuenta? Regístrate aquí')),
                     ),
 
                     const SizedBox(height: 20),
@@ -463,8 +465,10 @@ class _LoginScreenState extends State<LoginScreen> {
           Expanded(
             child: Text(
               _hasLastSession
-                  ? 'Sin conexión. Usa "Continuar última sesión" para acceder offline, o conéctate para iniciar con tus credenciales.'
-                  : 'Sin conexión a internet. Conéctate para iniciar sesión o usa el modo invitado.',
+                  ? tr(
+                      'Sin conexión. Usa "Continuar última sesión" para acceder offline, o conéctate para iniciar con tus credenciales.')
+                  : tr(
+                      'Sin conexión a internet. Conéctate para iniciar sesión o usa el modo invitado.'),
               style: TextStyle(color: Colors.orange[700], fontSize: 12),
             ),
           ),

@@ -1,3 +1,5 @@
+import '../l10n/app_text.dart';
+
 /// Compiler Errors for FlowCode Diagram Compiler
 /// Defines error types and error handling for all compilation phases
 ///
@@ -25,9 +27,10 @@ class SourceLocation {
   @override
   String toString() {
     if (nodeId != null) {
-      return 'nodo "${nodeName ?? nodeId}", línea $line, columna $column';
+      return tr('nodo "{0}", línea {1}, columna {2}',
+          [nodeName ?? nodeId, line, column]);
     }
-    return 'línea $line, columna $column';
+    return tr('línea {0}, columna {1}', [line, column]);
   }
 
   String toShortString() => '($line:$column)';
@@ -140,11 +143,11 @@ class CompilerError {
     buffer.write(message);
 
     if (location != null) {
-      buffer.write(' en $location');
+      buffer.write(tr(' en {0}', [location]));
     }
 
     if (problematicText != null) {
-      buffer.write(' (texto: "$problematicText")');
+      buffer.write(tr(' (texto: "{0}")', [problematicText]));
     }
 
     return buffer.toString();
@@ -156,19 +159,19 @@ class CompilerError {
 
     buffer
         .writeln('${severity.emoji} ${severity.prefix} [${code.numericCode}]');
-    buffer.writeln('Fase: ${phase.displayName}');
-    buffer.writeln('Mensaje: $message');
+    buffer.writeln(tr('Fase: {0}', [phase.displayName]));
+    buffer.writeln(tr('Mensaje: {0}', [message]));
 
     if (location != null) {
-      buffer.writeln('Ubicación: $location');
+      buffer.writeln(tr('Ubicación: {0}', [location]));
     }
 
     if (problematicText != null) {
-      buffer.writeln('Texto problemático: "$problematicText"');
+      buffer.writeln(tr('Texto problemático: "{0}"', [problematicText]));
     }
 
     if (suggestion != null) {
-      buffer.writeln('Sugerencia: $suggestion');
+      buffer.writeln(tr('Sugerencia: {0}', [suggestion]));
     }
 
     return buffer.toString();
@@ -219,10 +222,10 @@ class LexicalError extends CompilerError {
       String char, SourceLocation location) {
     return LexicalError(
       code: CompilerErrorCode.unexpectedCharacter,
-      message: 'Carácter inesperado: "$char"',
+      message: tr('Carácter inesperado: "{0}"', [char]),
       location: location,
       problematicText: char,
-      suggestion: 'Verifica que el carácter sea válido en este contexto',
+      suggestion: tr('Verifica que el carácter sea válido en este contexto'),
     );
   }
 
@@ -230,9 +233,9 @@ class LexicalError extends CompilerError {
   factory LexicalError.unterminatedString(SourceLocation location) {
     return LexicalError(
       code: CompilerErrorCode.unterminatedString,
-      message: 'Cadena de texto no terminada',
+      message: tr('Cadena de texto no terminada'),
       location: location,
-      suggestion: 'Añade las comillas de cierre al final de la cadena',
+      suggestion: tr('Añade las comillas de cierre al final de la cadena'),
     );
   }
 
@@ -240,10 +243,10 @@ class LexicalError extends CompilerError {
   factory LexicalError.invalidNumber(String text, SourceLocation location) {
     return LexicalError(
       code: CompilerErrorCode.invalidNumber,
-      message: 'Número inválido: "$text"',
+      message: tr('Número inválido: "{0}"', [text]),
       location: location,
       problematicText: text,
-      suggestion: 'Verifica el formato del número',
+      suggestion: tr('Verifica el formato del número'),
     );
   }
 
@@ -251,11 +254,11 @@ class LexicalError extends CompilerError {
   factory LexicalError.invalidIdentifier(String text, SourceLocation location) {
     return LexicalError(
       code: CompilerErrorCode.invalidIdentifier,
-      message: 'Identificador inválido: "$text"',
+      message: tr('Identificador inválido: "{0}"', [text]),
       location: location,
       problematicText: text,
       suggestion:
-          'Los identificadores deben comenzar con una letra o guión bajo',
+          tr('Los identificadores deben comenzar con una letra o guión bajo'),
     );
   }
 }
@@ -284,13 +287,15 @@ class SyntaxError extends CompilerError {
       {String? expected}) {
     return SyntaxError(
       code: CompilerErrorCode.unexpectedToken,
-      message:
-          'Token inesperado: "$token"${expected != null ? ", se esperaba $expected" : ""}',
+      message: tr('Token inesperado: "{0}"{1}', [
+        token,
+        expected != null ? tr(', se esperaba {0}', [expected]) : ""
+      ]),
       location: location,
       problematicText: token,
       suggestion: expected != null
-          ? 'Reemplaza "$token" con $expected'
-          : 'Verifica la sintaxis en esta posición',
+          ? tr('Reemplaza "{0}" con {1}', [token, expected])
+          : tr('Verifica la sintaxis en esta posición'),
     );
   }
 
@@ -298,9 +303,9 @@ class SyntaxError extends CompilerError {
   factory SyntaxError.missingToken(String expected, SourceLocation location) {
     return SyntaxError(
       code: CompilerErrorCode.missingToken,
-      message: 'Se esperaba: $expected',
+      message: tr('Se esperaba: {0}', [expected]),
       location: location,
-      suggestion: 'Añade $expected en esta posición',
+      suggestion: tr('Añade {0} en esta posición', [expected]),
     );
   }
 
@@ -310,12 +315,12 @@ class SyntaxError extends CompilerError {
     return SyntaxError(
       code: CompilerErrorCode.unbalancedParentheses,
       message: missing
-          ? 'Falta paréntesis de cierre ")"'
-          : 'Paréntesis de cierre ")" sin paréntesis de apertura',
+          ? tr('Falta paréntesis de cierre ")"')
+          : tr('Paréntesis de cierre ")" sin paréntesis de apertura'),
       location: location,
       suggestion: missing
-          ? 'Añade ")" para cerrar el paréntesis'
-          : 'Elimina ")" o añade "(" correspondiente',
+          ? tr('Añade ")" para cerrar el paréntesis')
+          : tr('Elimina ")" o añade "(" correspondiente'),
     );
   }
 
@@ -325,12 +330,12 @@ class SyntaxError extends CompilerError {
     return SyntaxError(
       code: CompilerErrorCode.unbalancedBrackets,
       message: missing
-          ? 'Falta corchete de cierre "]"'
-          : 'Corchete de cierre "]" sin corchete de apertura',
+          ? tr('Falta corchete de cierre "]"')
+          : tr('Corchete de cierre "]" sin corchete de apertura'),
       location: location,
       suggestion: missing
-          ? 'Añade "]" para cerrar el corchete'
-          : 'Elimina "]" o añade "[" correspondiente',
+          ? tr('Añade "]" para cerrar el corchete')
+          : tr('Elimina "]" o añade "[" correspondiente'),
     );
   }
 
@@ -340,12 +345,12 @@ class SyntaxError extends CompilerError {
     return SyntaxError(
       code: CompilerErrorCode.unbalancedBraces,
       message: missing
-          ? 'Falta llave de cierre "}"'
-          : 'Llave de cierre "}" sin llave de apertura',
+          ? tr('Falta llave de cierre "}"')
+          : tr('Llave de cierre "}" sin llave de apertura'),
       location: location,
       suggestion: missing
-          ? 'Añade "}" para cerrar la llave'
-          : 'Elimina "}" o añade "{" correspondiente',
+          ? tr('Añade "}" para cerrar la llave')
+          : tr('Elimina "}" o añade "{" correspondiente'),
     );
   }
 
@@ -354,9 +359,10 @@ class SyntaxError extends CompilerError {
       {String? details}) {
     return SyntaxError(
       code: CompilerErrorCode.invalidExpression,
-      message: 'Expresión inválida${details != null ? ": $details" : ""}',
+      message:
+          tr('Expresión inválida{0}', [details != null ? ": $details" : ""]),
       location: location,
-      suggestion: 'Verifica la sintaxis de la expresión',
+      suggestion: tr('Verifica la sintaxis de la expresión'),
     );
   }
 
@@ -365,10 +371,11 @@ class SyntaxError extends CompilerError {
       {String? details}) {
     return SyntaxError(
       code: CompilerErrorCode.invalidAssignment,
-      message: 'Asignación inválida${details != null ? ": $details" : ""}',
+      message:
+          tr('Asignación inválida{0}', [details != null ? ": $details" : ""]),
       location: location,
-      suggestion:
-          'El lado izquierdo de una asignación debe ser una variable o elemento de arreglo',
+      suggestion: tr(
+          'El lado izquierdo de una asignación debe ser una variable o elemento de arreglo'),
     );
   }
 
@@ -377,9 +384,10 @@ class SyntaxError extends CompilerError {
       {String? details}) {
     return SyntaxError(
       code: CompilerErrorCode.invalidDeclaration,
-      message: 'Declaración inválida${details != null ? ": $details" : ""}',
+      message:
+          tr('Declaración inválida{0}', [details != null ? ": $details" : ""]),
       location: location,
-      suggestion: 'Verifica el formato: tipo nombre [= valor];',
+      suggestion: tr('Verifica el formato: tipo nombre [= valor];'),
     );
   }
 
@@ -388,9 +396,10 @@ class SyntaxError extends CompilerError {
       {String? details}) {
     return SyntaxError(
       code: CompilerErrorCode.invalidStatement,
-      message: 'Sentencia inválida${details != null ? ": $details" : ""}',
+      message:
+          tr('Sentencia inválida{0}', [details != null ? ": $details" : ""]),
       location: location,
-      suggestion: 'Verifica la sintaxis de la sentencia',
+      suggestion: tr('Verifica la sintaxis de la sentencia'),
     );
   }
 
@@ -398,9 +407,9 @@ class SyntaxError extends CompilerError {
   factory SyntaxError.missingSemicolon(SourceLocation location) {
     return SyntaxError(
       code: CompilerErrorCode.missingSemicolon,
-      message: 'Falta punto y coma ";"',
+      message: tr('Falta punto y coma ";"'),
       location: location,
-      suggestion: 'Añade ";" al final de la sentencia',
+      suggestion: tr('Añade ";" al final de la sentencia'),
     );
   }
 }
@@ -469,15 +478,15 @@ class CompilerErrorCollection {
     final warnings = warningCount;
 
     if (errors == 0 && warnings == 0) {
-      return '✅ Sin errores ni advertencias';
+      return tr('✅ Sin errores ni advertencias');
     }
 
     final parts = <String>[];
     if (errors > 0) {
-      parts.add('$errors error${errors > 1 ? 'es' : ''}');
+      parts.add(errorCountText(errors));
     }
     if (warnings > 0) {
-      parts.add('$warnings advertencia${warnings > 1 ? 's' : ''}');
+      parts.add(warningCountText(warnings));
     }
 
     return parts.join(', ');
@@ -489,3 +498,11 @@ class CompilerErrorCollection {
     return _errors.map((e) => e.toString()).join('\n');
   }
 }
+
+/// "1 error", "3 errores"…
+String errorCountText(int count) =>
+    count == 1 ? tr('1 error') : tr('{0} errores', [count]);
+
+/// "1 advertencia", "3 advertencias"…
+String warningCountText(int count) =>
+    count == 1 ? tr('1 advertencia') : tr('{0} advertencias', [count]);

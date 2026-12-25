@@ -158,8 +158,9 @@ extension _SemanticTypeChecking on DiagramSemanticAnalyzer {
     if (indexType != null && indexType != DataType.integer) {
       _warnings.add(CompilerError.semantic(
         code: CompilerErrorCode.invalidArrayIndex,
-        message:
-            'El índice del arreglo debe ser de tipo entero, pero es ${indexType.cRepresentation}',
+        message: tr(
+            'El índice del arreglo debe ser de tipo entero, pero es {0}',
+            [indexType.cRepresentation]),
         location: SourceLocation(nodeId: nodeId),
       ));
     }

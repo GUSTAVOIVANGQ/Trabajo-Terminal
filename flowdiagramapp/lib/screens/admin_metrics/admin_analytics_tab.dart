@@ -5,7 +5,7 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
   Widget _buildAnalyticsTab() {
     final metrics = _globalMetrics;
     if (metrics == null) {
-      return const Center(child: Text('No hay datos disponibles'));
+      return Center(child: Text(tr('No hay datos disponibles')));
     }
 
     return RefreshIndicator(
@@ -17,7 +17,7 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Análisis Detallado',
+              tr('Análisis Detallado'),
               style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -42,7 +42,7 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Top 10 Usuarios',
+              tr('Top 10 Usuarios'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
@@ -102,11 +102,12 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  user['displayName'] ?? 'Usuario',
+                  user['displayName'] ?? tr('Usuario'),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
                 Text(
-                  '${user['diagramas']} diagramas, ${user['validaciones']} validaciones',
+                  tr('{0} diagramas, {1} validaciones',
+                      [user['diagramas'], user['validaciones']]),
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.grey[600],
@@ -116,7 +117,7 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
             ),
           ),
           Text(
-            '${(user['progreso'] as double).toStringAsFixed(0)} pts',
+            tr('{0} pts', [(user['progreso'] as double).toStringAsFixed(0)]),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: rankColor,
@@ -135,30 +136,30 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Tendencias del Sistema',
+              tr('Tendencias del Sistema'),
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.bold,
                   ),
             ),
             const SizedBox(height: 16),
             _buildTrendItem(
-              'Crecimiento de Usuarios',
+              tr('Crecimiento de Usuarios'),
               '+12%',
-              'Última semana',
+              tr('Última semana'),
               Icons.trending_up,
               Colors.green,
             ),
             _buildTrendItem(
-              'Actividad de Diagramas',
+              tr('Actividad de Diagramas'),
               '+8%',
-              'Último mes',
+              tr('Último mes'),
               Icons.account_tree,
               Colors.blue,
             ),
             _buildTrendItem(
-              'Uso de Plantillas',
+              tr('Uso de Plantillas'),
               '+15%',
-              'Última semana',
+              tr('Última semana'),
               Icons.description,
               Colors.orange,
             ),
@@ -231,7 +232,7 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
                 const Icon(Icons.lightbulb, color: Colors.amber),
                 const SizedBox(width: 8),
                 Text(
-                  'Recomendaciones del Sistema',
+                  tr('Recomendaciones del Sistema'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
@@ -240,15 +241,15 @@ mixin _AdminAnalyticsTabMixin on _AdminMetricsScreenStateBase {
             ),
             const SizedBox(height: 16),
             _buildRecommendationItem(
-              'Añadir más plantillas de ejercicios para mantener el engagement',
+              tr('Añadir más plantillas de ejercicios para mantener el engagement'),
               Icons.add_circle_outline,
             ),
             _buildRecommendationItem(
-              'Implementar sistema de logros para aumentar la motivación',
+              tr('Implementar sistema de logros para aumentar la motivación'),
               Icons.emoji_events,
             ),
             _buildRecommendationItem(
-              'Crear tutoriales para usuarios con baja actividad',
+              tr('Crear tutoriales para usuarios con baja actividad'),
               Icons.school,
             ),
           ],

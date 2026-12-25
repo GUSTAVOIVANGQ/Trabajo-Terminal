@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
+import '../l10n/app_text.dart';
 
 class CommentNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -39,7 +40,7 @@ class _CommentNodeDialogState extends State<CommentNodeDialog> {
         children: [
           Icon(Icons.comment_outlined, color: Colors.amber[700]),
           const SizedBox(width: 12),
-          const Text('Anotación'),
+          Text(tr('Anotación')),
         ],
       ),
       content: SizedBox(
@@ -61,11 +62,11 @@ class _CommentNodeDialogState extends State<CommentNodeDialog> {
                 children: [
                   Icon(Icons.info_outline, size: 18, color: Colors.amber[700]),
                   const SizedBox(width: 8),
-                  const Expanded(
+                  Expanded(
                     child: Text(
-                      'La anotación agrega notas o aclaraciones al diagrama. '
-                      'Se conecta mediante una línea punteada al símbolo que explica.',
-                      style: TextStyle(fontSize: 13),
+                      tr('La anotación agrega notas o aclaraciones al diagrama. '
+                          'Se conecta mediante una línea punteada al símbolo que explica.'),
+                      style: const TextStyle(fontSize: 13),
                     ),
                   ),
                 ],
@@ -74,17 +75,17 @@ class _CommentNodeDialogState extends State<CommentNodeDialog> {
             const SizedBox(height: 20),
 
             // Campo de texto
-            const Text(
-              'Texto de la anotación',
-              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+            Text(
+              tr('Texto de la anotación'),
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: _commentController,
               maxLines: 4,
-              decoration: const InputDecoration(
-                hintText: 'Escribe la nota o aclaración...',
-                border: OutlineInputBorder(),
+              decoration: InputDecoration(
+                hintText: tr('Escribe la nota o aclaración...'),
+                border: const OutlineInputBorder(),
               ),
               onChanged: (_) => setState(() {}),
             ),
@@ -94,14 +95,14 @@ class _CommentNodeDialogState extends State<CommentNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: () {
             widget.node.text = _commentController.text.trim();
             Navigator.of(context).pop(widget.node);
           },
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );

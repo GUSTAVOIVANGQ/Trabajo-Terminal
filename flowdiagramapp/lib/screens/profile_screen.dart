@@ -16,6 +16,7 @@ import 'login_screen.dart';
 import 'admin_metrics_screen.dart';
 import '../widgets/gradient_scaffold.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
+import '../l10n/app_text.dart';
 
 part 'profile/profile_preferences.dart';
 part 'profile/profile_image.dart';
@@ -81,7 +82,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return GradientScaffold(
-      title: 'Mi Perfil',
+      title: tr('Mi Perfil'),
       actions: [
         IconButton(
           icon: const Icon(Icons.settings),
@@ -126,7 +127,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                           const SizedBox(height: 8),
                           Text(
                             user.displayName.isEmpty
-                                ? 'Usuario'
+                                ? tr('Usuario')
                                 : user.displayName,
                             style: TextStyle(
                                 fontSize: 22,
@@ -224,7 +225,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                 const SizedBox(height: 16),
 
                 _buildGradientButton(
-                  text: 'Editar Perfil',
+                  text: tr('Editar Perfil'),
                   colors: [const Color(0xFF6A11CB), const Color(0xFF2575FC)],
                   onTap: () => _showUserDetailsDialog(),
                 ),
@@ -232,27 +233,27 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                 const SizedBox(height: 24),
 
                 _buildSectionCard(
-                  title: 'Información de la cuenta',
+                  title: tr('Información de la cuenta'),
                   children: [
                     _buildListTile(
                         icon: Icons.email_outlined,
                         title: user.email,
-                        subtitle: 'Correo electrónico'),
+                        subtitle: tr('Correo electrónico')),
                     _buildListTile(
                         icon: Icons.person_outline,
                         title: user.displayName.isNotEmpty
                             ? user.displayName
-                            : 'Usuario',
-                        subtitle: 'Nombre de usuario'),
+                            : tr('Usuario'),
+                        subtitle: tr('Nombre de usuario')),
                     _buildListTile(
                         icon: Icons.calendar_today_outlined,
                         title: DateFormat("dd/MM/yyyy").format(user.createdAt),
-                        subtitle: 'Fecha de registro'),
+                        subtitle: tr('Fecha de registro')),
                     _buildListTile(
                         icon: Icons.access_time_outlined,
                         title: DateFormat("dd/MM/yyyy HH:mm")
                             .format(user.lastLogin),
-                        subtitle: 'Último acceso'),
+                        subtitle: tr('Último acceso')),
                   ],
                 ),
 
@@ -313,29 +314,29 @@ class _ProfileScreenState extends _ProfileScreenStateBase
 
                 _buildSectionCard(
                   key: _settingsKey,
-                  title: 'Configuración general',
+                  title: tr('Configuración general'),
                   children: [
                     ListenableBuilder(
                       listenable: ThemeService(),
                       builder: (context, child) {
                         return ListTile(
                           leading: const Icon(Icons.palette_outlined),
-                          title: const Text('Tema'),
+                          title: Text(tr('Tema')),
                           trailing: DropdownButtonHideUnderline(
                             child: DropdownButton<AppThemeMode>(
                               value: ThemeService().currentTheme,
-                              items: const [
+                              items: [
                                 DropdownMenuItem(
                                   value: AppThemeMode.light,
-                                  child: Text('Modo Claro'),
+                                  child: Text(tr('Modo Claro')),
                                 ),
                                 DropdownMenuItem(
                                   value: AppThemeMode.dark,
-                                  child: Text('Modo Oscuro'),
+                                  child: Text(tr('Modo Oscuro')),
                                 ),
                                 DropdownMenuItem(
                                   value: AppThemeMode.system,
-                                  child: Text('Seguir sistema'),
+                                  child: Text(tr('Seguir sistema')),
                                 ),
                               ],
                               onChanged: (AppThemeMode? mode) {
@@ -351,10 +352,10 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                     const Divider(height: 1),
                     SwitchListTile.adaptive(
                       secondary: const Icon(Icons.save_as_outlined),
-                      title: const Text('Autoguardado (2s)'),
+                      title: Text(tr('Autoguardado (2s)')),
                       subtitle: Text(_updatingAutoSavePreference
-                          ? 'Guardando...'
-                          : 'Guarda cambios automáticamente'),
+                          ? tr('Guardando...')
+                          : tr('Guarda cambios automáticamente')),
                       value: _autoSaveEnabled,
                       onChanged: _updatingAutoSavePreference
                           ? null
@@ -363,7 +364,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                     const Divider(height: 1),
                     SwitchListTile.adaptive(
                       secondary: const Icon(Icons.analytics_outlined),
-                      title: const Text('Telemetría de uso'),
+                      title: Text(tr('Telemetría de uso')),
                       value: user.isGuest ? false : _telemetryConsent,
                       onChanged: user.isGuest || _updatingTelemetryConsent
                           ? null
@@ -372,7 +373,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                     const Divider(height: 1),
                     SwitchListTile.adaptive(
                       secondary: const Icon(Icons.bug_report_outlined),
-                      title: const Text('Reportes de fallos'),
+                      title: Text(tr('Reportes de fallos')),
                       value: user.isGuest ? false : _crashReportsConsent,
                       onChanged: user.isGuest || _updatingCrashReportsConsent
                           ? null
@@ -383,7 +384,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
 
                 _buildSectionCard(
                   key: _syncKey,
-                  title: 'Datos',
+                  title: tr('Datos'),
                   children: [
                     SwitchListTile.adaptive(
                       secondary: _isSyncing
@@ -392,10 +393,11 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                               height: 24,
                               child: CircularProgressIndicator(strokeWidth: 2))
                           : const Icon(Icons.cloud_sync, color: Colors.blue),
-                      title: const Text('Sincronizar datos'),
+                      title: Text(tr('Sincronizar datos')),
                       subtitle: Text(user.isGuest
-                          ? 'No disponible para invitados'
-                          : 'Respalda tus diagramas en la nube automáticamente'),
+                          ? tr('No disponible para invitados')
+                          : tr(
+                              'Respalda tus diagramas en la nube automáticamente')),
                       value: _autoSyncEnabled,
                       onChanged: user.isGuest || _isSyncing
                           ? null
@@ -419,8 +421,8 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                           : const Icon(Icons.delete_forever, color: Colors.red),
                       title: Text(
                           user.isGuest
-                              ? 'Eliminar datos locales'
-                              : 'Eliminar cuenta',
+                              ? tr('Eliminar datos locales')
+                              : tr('Eliminar cuenta'),
                           style: const TextStyle(color: Colors.red)),
                       trailing:
                           const Icon(Icons.chevron_right, color: Colors.red),
@@ -434,12 +436,12 @@ class _ProfileScreenState extends _ProfileScreenStateBase
 
                 if (user.isAdmin) ...[
                   _buildSectionCard(
-                    title: 'Administración',
+                    title: tr('Administración'),
                     children: [
                       ListTile(
                         leading: const Icon(Icons.admin_panel_settings,
                             color: Colors.purple),
-                        title: const Text('Panel de Administración'),
+                        title: Text(tr('Panel de Administración')),
                         trailing: const Icon(Icons.chevron_right),
                         onTap: () {
                           Navigator.of(context).push(MaterialPageRoute(
@@ -454,7 +456,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                 const SizedBox(height: 16),
 
                 _buildGradientButton(
-                  text: 'Cerrar Sesión',
+                  text: tr('Cerrar Sesión'),
                   colors: [Colors.red.shade400, Colors.red.shade700],
                   onTap: _signOut,
                 ),

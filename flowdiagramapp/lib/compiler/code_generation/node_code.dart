@@ -25,7 +25,8 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
     if (code.isEmpty) return false;
     final isOnlyComment = code.every((line) => line.startsWith('/'));
     if (options.includeComments && !isOnlyComment) {
-      buffer.writeln('$indent// Proceso: ${_normalizeNodeText(node.text)}');
+      buffer.writeln(
+          tr('{0}// Proceso: {1}', [indent, _normalizeNodeText(node.text)]));
     }
     for (final line in code) {
       buffer.writeln('$indent$line');
@@ -75,7 +76,8 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
     var text = _normalizeNodeText(node.text);
     if (text.endsWith(';')) text = text.substring(0, text.length - 1).trim();
     if (text.isEmpty) return false;
-    if (options.includeComments) buffer.writeln('$indent// Dato: $text');
+    if (options.includeComments)
+      buffer.writeln(tr('{0}// Dato: {1}', [indent, text]));
 
     // printf(...) y scanf(...) ya son C.
     if (RegExp(r'^(printf|scanf)\s*\(').hasMatch(text)) {
@@ -121,8 +123,10 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
       if (target == null) {
         _reportError(
           node,
-          'No se reconoce la variable que se debe leer en '
-          '"${_normalizeNodeText(node.text)}".',
+          tr(
+              'No se reconoce la variable que se debe leer en '
+              '"{0}".',
+              [_normalizeNodeText(node.text)]),
         );
         continue;
       }

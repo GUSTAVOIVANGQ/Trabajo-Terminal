@@ -12,7 +12,8 @@ extension _FunctionChecks on AdvancedCodeGenerator {
       if (!names.add(name)) {
         _reportError(
           scope.flow.start!,
-          'Hay dos funciones llamadas "$name". Cambia el nombre de una.',
+          tr('Hay dos funciones llamadas "{0}". Cambia el nombre de una.',
+              [name]),
         );
       }
       _checkReturns(scope);
@@ -28,14 +29,18 @@ extension _FunctionChecks on AdvancedCodeGenerator {
     if (declared == DataType.void_ && returned.isNotEmpty) {
       _reportError(
         returned.first.key,
-        'La función "$name" no devuelve nada, pero tiene un nodo que '
-        'devuelve "${returned.first.value}". Elige qué tipo devuelve.',
+        tr(
+            'La función "{0}" no devuelve nada, pero tiene un nodo que '
+            'devuelve "{1}". Elige qué tipo devuelve.',
+            [name, returned.first.value]),
       );
     } else if (declared != DataType.void_ && returned.isEmpty) {
       _reportError(
         scope.flow.start!,
-        'La función "$name" debe devolver un valor. Agrega un nodo de datos '
-        'de tipo Retorno antes de su fin.',
+        tr(
+            'La función "{0}" debe devolver un valor. Agrega un nodo de datos '
+            'de tipo Retorno antes de su fin.',
+            [name]),
       );
     }
   }
@@ -84,23 +89,27 @@ extension _FunctionChecks on AdvancedCodeGenerator {
     if (argumentCount != expected) {
       _reportError(
         node,
-        'La función "$name" recibe ${_dataCount(expected)}, pero "$text" le '
-        'envía ${_dataCount(argumentCount)}.',
+        tr(
+            'La función "{0}" recibe {1}, pero "{2}" le '
+            'envía {3}.',
+            [name, _dataCount(expected), text, _dataCount(argumentCount)]),
       );
     }
     if (usesResult && function.returnType == DataType.void_) {
       _reportError(
         node,
-        'La función "$name" no devuelve nada, así que no se puede usar su '
-        'resultado en "$text".',
+        tr(
+            'La función "{0}" no devuelve nada, así que no se puede usar su '
+            'resultado en "{1}".',
+            [name, text]),
       );
     }
   }
 
   static String _dataCount(int count) => switch (count) {
-        0 => 'ningún dato',
-        1 => '1 dato',
-        _ => '$count datos',
+        0 => tr('ningún dato'),
+        1 => tr('1 dato'),
+        _ => tr('{0} datos', [count]),
       };
 
   /// Sustituye los textos entre comillas para no buscar llamadas dentro.

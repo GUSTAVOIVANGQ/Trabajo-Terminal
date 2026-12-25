@@ -8,6 +8,7 @@ import '../models/terminal_info.dart';
 import '../services/diagram_language_service.dart';
 import 'function_parameters_editor.dart';
 import 'option_card.dart';
+import '../l10n/app_text.dart';
 
 /// Diálogo de los nodos Inicio y Fin: se elige la opción, sin escribir nada.
 ///
@@ -31,16 +32,16 @@ class TerminalNodeDialog extends StatefulWidget {
 
 class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
   /// Tipos de retorno. El primero deja que se deduzca del nodo de retorno.
-  static const Map<String, String> _returnTypes = {
-    '': 'Automático',
-    'void': 'Nada (void)',
-    'int': 'Entero (int)',
-    'float': 'Decimal (float)',
-    'double': 'Decimal largo (double)',
-    'char': 'Carácter (char)',
-    'string': 'Texto (string)',
-    'bool': 'Lógico (bool)',
-  };
+  static Map<String, String> get _returnTypes => {
+        '': tr('Automático'),
+        'void': tr('Nada (void)'),
+        'int': tr('Entero (int)'),
+        'float': tr('Decimal (float)'),
+        'double': tr('Decimal largo (double)'),
+        'char': tr('Carácter (char)'),
+        'string': tr('Texto (string)'),
+        'bool': tr('Lógico (bool)'),
+      };
 
   late TerminalRole _role;
   final FlowLanguage _language = DiagramLanguageService().language;
@@ -80,7 +81,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
   String? get _functionError {
     if (_function.isEmpty) return null;
     if (_function.contains('(')) {
-      return 'Escribe solo el nombre; los parámetros van abajo';
+      return tr('Escribe solo el nombre; los parámetros van abajo');
     }
     return cNameError(_function);
   }
@@ -137,14 +138,14 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final words = FlowKeywords.vocabularies[_language]!;
-    final unit = _function.isEmpty ? 'el programa' : 'la función';
+    final unit = _function.isEmpty ? tr('el programa') : tr('la función');
 
     return AlertDialog(
       title: Row(
         children: [
           Icon(Icons.flag, color: colors.primary),
           const SizedBox(width: 8),
-          const Expanded(child: Text('Inicio / Fin')),
+          Expanded(child: Text(tr('Inicio / Fin'))),
         ],
       ),
       content: SizedBox(
@@ -159,7 +160,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                   Expanded(
                     child: OptionCard(
                       label: words.startLabel,
-                      description: 'Aquí empieza $unit',
+                      description: tr('Aquí empieza {0}', [unit]),
                       icon: Icons.play_circle_outline,
                       selected: _role == TerminalRole.start,
                       onTap: () => setState(() => _role = TerminalRole.start),
@@ -169,7 +170,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                   Expanded(
                     child: OptionCard(
                       label: words.endLabel,
-                      description: 'Aquí termina $unit',
+                      description: tr('Aquí termina {0}', [unit]),
                       icon: Icons.stop_circle_outlined,
                       selected: _role == TerminalRole.end,
                       onTap: () => setState(() => _role = TerminalRole.end),
@@ -182,7 +183,7 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                 data: Theme.of(context)
                     .copyWith(dividerColor: Colors.transparent),
                 child: ExpansionTile(
-                  title: const Text('Ajustes avanzados'),
+                  title: Text(tr('Ajustes avanzados')),
                   tilePadding: EdgeInsets.zero,
                   childrenPadding: const EdgeInsets.only(top: 8, bottom: 8),
                   initiallyExpanded: _functionController.text.isNotEmpty,
@@ -190,9 +191,9 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                     TextField(
                       controller: _functionController,
                       decoration: InputDecoration(
-                        labelText: 'Función (opcional)',
-                        hintText: 'Suma',
-                        helperText: 'Vacío: programa principal (main)',
+                        labelText: tr('Función (opcional)'),
+                        hintText: tr('Suma'),
+                        helperText: tr('Vacío: programa principal (main)'),
                         errorText: _functionError,
                         errorMaxLines: 2,
                         border: const OutlineInputBorder(),
@@ -206,9 +207,9 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
                       DropdownButtonFormField<String>(
                         value: _returnType,
                         isExpanded: true,
-                        decoration: const InputDecoration(
-                          labelText: 'Devuelve',
-                          border: OutlineInputBorder(),
+                        decoration: InputDecoration(
+                          labelText: tr('Devuelve'),
+                          border: const OutlineInputBorder(),
                         ),
                         items: [
                           for (final type in _returnTypes.entries)
@@ -245,11 +246,11 @@ class _TerminalNodeDialogState extends State<TerminalNodeDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(tr('Cancelar')),
         ),
         FilledButton(
           onPressed: _isValid ? _save : null,
-          child: const Text('Guardar'),
+          child: Text(tr('Guardar')),
         ),
       ],
     );

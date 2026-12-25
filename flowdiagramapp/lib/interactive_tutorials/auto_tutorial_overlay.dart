@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'auto_tutorial_models.dart';
 import 'auto_tutorial_script.dart';
 import '../widgets/gradient_scaffold.dart';
+import '../l10n/app_text.dart';
 
 // ---------------------------------------------------------------------------
 // Pantalla del catálogo
@@ -28,7 +29,7 @@ class AutoTutorialCatalogPage extends StatelessWidget {
     final tutorials = AutoTutorialScripts.all();
 
     return GradientScaffold(
-      title: 'Demostración',
+      title: tr('Demostración'),
       body: Container(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,7 +37,7 @@ class AutoTutorialCatalogPage extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 12, 20, 16),
               child: Text(
-                'Observa cómo FlowCode construye diagramas automáticamente y genera código C paso a paso.',
+                tr('Observa cómo FlowCode construye diagramas automáticamente y genera código C paso a paso.'),
                 style: TextStyle(
                   color: theme.colorScheme.onSurface.withOpacity(0.55),
                   fontSize: 13,
@@ -160,7 +161,7 @@ class AutoTutorialCard extends StatelessWidget {
                               size: 13, color: metaColor),
                           const SizedBox(width: 3),
                           Text(
-                            '~$minutes min',
+                            tr('~{0} min', [minutes]),
                             style: TextStyle(
                               color: metaColor,
                               fontSize: 12,

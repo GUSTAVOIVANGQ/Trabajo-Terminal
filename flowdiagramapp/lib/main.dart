@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'l10n/language_scope.dart';
 import 'services/analytics_service.dart';
 import 'services/crash_reporting_service.dart';
 import 'services/diagram_language_service.dart';
@@ -45,7 +46,7 @@ void main() async {
   await ThemeService().initialize();
   await DiagramLanguageService().initialize();
 
-  runApp(const FlowDiagramApp());
+  runApp(const LanguageScope(child: FlowDiagramApp()));
 }
 
 class FlowDiagramApp extends StatelessWidget {

@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'auto_tutorial_models.dart';
+import '../l10n/app_text.dart';
 
 typedef OnAddNodeCallback = Future<void> Function({
   required AutoTutorialNodeType type,
@@ -72,7 +73,7 @@ class AutoTutorialController extends ChangeNotifier {
       targets: targets,
       colorShadow: const Color(0xFF1A1A2E),
       opacityShadow: 0.72,
-      textSkip: 'Saltar tutorial',
+      textSkip: tr('Saltar tutorial'),
       paddingFocus: 10,
       focusAnimationDuration: const Duration(milliseconds: 350),
       unFocusAnimationDuration: const Duration(milliseconds: 250),
@@ -465,7 +466,7 @@ class _StepTooltip extends StatelessWidget {
                         ? Icons.play_arrow_rounded
                         : Icons.pause_rounded,
                     onTap: onPause,
-                    tooltip: isPaused ? 'Reanudar' : 'Pausar',
+                    tooltip: isPaused ? tr('Reanudar') : tr('Pausar'),
                     accentColor: accentColor,
                     isDark: isDark,
                   ),
@@ -473,7 +474,7 @@ class _StepTooltip extends StatelessWidget {
                   _ControlButton(
                     icon: Icons.skip_next_rounded,
                     onTap: onNext,
-                    tooltip: 'Siguiente',
+                    tooltip: tr('Siguiente'),
                     highlighted: true,
                     accentColor: accentColor,
                     isDark: isDark,
@@ -585,7 +586,8 @@ class AutoTutorialControlBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Tutorial ${state.currentStepIndex + 1}/${state.totalSteps}',
+                  tr('Tutorial {0}/{1}',
+                      [state.currentStepIndex + 1, state.totalSteps]),
                   style: TextStyle(
                     color: textColor,
                     fontSize: 12,

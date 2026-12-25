@@ -3,6 +3,7 @@
 // Reemplaza el modelo interactivo-manual por un flujo autoplay observable.
 
 import 'package:flutter/material.dart';
+import '../l10n/app_text.dart';
 
 // ---------------------------------------------------------------------------
 // Tipos de acción automática que el controlador ejecuta en el editor
@@ -158,11 +159,11 @@ extension AutoTutorialLevelUi on AutoTutorialLevel {
   String get label {
     switch (this) {
       case AutoTutorialLevel.basic:
-        return 'Básico';
+        return tr('Básico');
       case AutoTutorialLevel.intermediate:
-        return 'Intermedio';
+        return tr('Intermedio');
       case AutoTutorialLevel.advanced:
-        return 'Avanzado';
+        return tr('Avanzado');
     }
   }
 

@@ -51,7 +51,7 @@ extension _CodeGenControlFlow on AdvancedCodeGenerator {
             return;
           }
           if (options.includeComments && _scope.flow.isMain) {
-            buffer.writeln('$indent// Inicio del programa');
+            buffer.writeln(tr('{0}// Inicio del programa', [indent]));
           }
           node = _graph.next(node);
           break;
@@ -98,7 +98,8 @@ extension _CodeGenControlFlow on AdvancedCodeGenerator {
 
         default:
           if (options.includeComments) {
-            buffer.writeln('$indent// [Nodo no soportado: ${node.type.name}]');
+            buffer.writeln(
+                tr('{0}// [Nodo no soportado: {1}]', [indent, node.type.name]));
           }
           node = _graph.next(node);
           break;
@@ -113,8 +114,10 @@ extension _CodeGenControlFlow on AdvancedCodeGenerator {
     final text = _normalizeNodeText(node.text);
     _reportError(
       node,
-      'El flujo que llega a "$text" cruza varios ciclos y no se puede '
-      'expresar con if, while o for. Revisa las flechas de ese nodo.',
+      tr(
+          'El flujo que llega a "{0}" cruza varios ciclos y no se puede '
+          'expresar con if, while o for. Revisa las flechas de ese nodo.',
+          [text]),
     );
   }
 
@@ -138,7 +141,7 @@ extension _CodeGenControlFlow on AdvancedCodeGenerator {
   ) {
     final condition = _formatCondition(node.text);
     if (options.includeComments) {
-      buffer.writeln('$indent// Decisión: $condition');
+      buffer.writeln(tr('{0}// Decisión: {1}', [indent, condition]));
     }
 
     final branches = _Branches.of(_graph.outgoing(node));
@@ -313,7 +316,7 @@ extension _CodeGenControlFlow on AdvancedCodeGenerator {
     if (call.endsWith(';')) call = call.substring(0, call.length - 1).trim();
     if (call.isEmpty) return;
     if (options.includeComments) {
-      buffer.writeln('$indent// Subproceso: $call');
+      buffer.writeln(tr('{0}// Subproceso: {1}', [indent, call]));
     }
     buffer.writeln('$indent$call${call.contains('(') ? '' : '()'};');
   }

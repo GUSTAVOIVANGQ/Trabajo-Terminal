@@ -98,8 +98,8 @@ extension _OptimizerSimplification on DiagramCodeOptimizer {
           left, expr.operator, right, expr.position);
       if (simplified != null) {
         _expressionsSimplified++;
-        _changes.add(
-            'Simplificado: ${_nodeToString(expr)} → ${_nodeToString(simplified)}');
+        _changes.add(tr('Simplificado: {0} → {1}',
+            [_nodeToString(expr), _nodeToString(simplified)]));
         return simplified;
       }
 
@@ -120,7 +120,7 @@ extension _OptimizerSimplification on DiagramCodeOptimizer {
           operand is UnaryExpressionNode &&
           operand.operator == UnaryOperator.negate) {
         _expressionsSimplified++;
-        _changes.add('Simplificado: doble negación');
+        _changes.add(tr('Simplificado: doble negación'));
         return operand.operand;
       }
 
@@ -129,7 +129,7 @@ extension _OptimizerSimplification on DiagramCodeOptimizer {
           operand is UnaryExpressionNode &&
           operand.operator == UnaryOperator.not) {
         _expressionsSimplified++;
-        _changes.add('Simplificado: doble negación lógica');
+        _changes.add(tr('Simplificado: doble negación lógica'));
         return operand.operand;
       }
 

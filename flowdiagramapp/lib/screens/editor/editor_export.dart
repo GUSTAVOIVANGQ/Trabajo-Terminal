@@ -8,7 +8,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
   Future<void> _exportDiagramAsPNG() async {
     try {
       if (nodes.isEmpty) {
-        _showSnackBar('No hay nodos para exportar');
+        _showSnackBar(tr('No hay nodos para exportar'));
         return;
       }
 
@@ -19,16 +19,16 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Exportando imagen PNG...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr('Exportando imagen PNG...')),
                 ],
               ),
             ),
@@ -53,8 +53,8 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
 
       // Mostrar resultado exitoso y luego abrir el Share Sheet
       _showSuccessDialog(
-        'PNG exportado exitosamente',
-        'El diagrama se guardó en:\n$filePath',
+        tr('PNG exportado exitosamente'),
+        tr('El diagrama se guardó en:\n{0}', [filePath]),
       );
       // Abrir Share Sheet nativo para compartir la imagen guardada
       await _shareFileFromPath(filePath, 'image/png', diagramName);
@@ -63,7 +63,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       if (mounted) Navigator.of(context).pop();
 
       // Mostrar error
-      _showSnackBar('Error al exportar PNG: $e');
+      _showSnackBar(tr('Error al exportar PNG: {0}', [e]));
     }
   }
 
@@ -71,7 +71,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
   Future<void> _exportDiagramAsJPG() async {
     try {
       if (nodes.isEmpty) {
-        _showSnackBar('No hay nodos para exportar');
+        _showSnackBar(tr('No hay nodos para exportar'));
         return;
       }
 
@@ -82,16 +82,16 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Exportando imagen JPG...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr('Exportando imagen JPG...')),
                 ],
               ),
             ),
@@ -116,8 +116,8 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
 
       // Mostrar resultado exitoso y luego abrir el Share Sheet
       _showSuccessDialog(
-        'JPG exportado exitosamente',
-        'El diagrama se guardó en:\n$filePath',
+        tr('JPG exportado exitosamente'),
+        tr('El diagrama se guardó en:\n{0}', [filePath]),
       );
       // Abrir Share Sheet nativo para compartir la imagen guardada
       await _shareFileFromPath(filePath, 'image/jpeg', diagramName);
@@ -126,7 +126,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       if (mounted) Navigator.of(context).pop();
 
       // Mostrar error
-      _showSnackBar('Error al exportar JPG: $e');
+      _showSnackBar(tr('Error al exportar JPG: {0}', [e]));
     }
   }
 
@@ -134,7 +134,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
   Future<void> _exportDiagramAsPDF() async {
     try {
       if (nodes.isEmpty) {
-        _showSnackBar('No hay nodos para exportar');
+        _showSnackBar(tr('No hay nodos para exportar'));
         return;
       }
 
@@ -144,16 +144,16 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Exportando PDF...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr('Exportando PDF...')),
                 ],
               ),
             ),
@@ -184,14 +184,14 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       if (mounted) Navigator.of(context).pop();
 
       _showFileSuccessDialog(
-        'PDF exportado exitosamente',
-        'El archivo PDF se guardó en:\n$filePath',
+        tr('PDF exportado exitosamente'),
+        tr('El archivo PDF se guardó en:\n{0}', [filePath]),
       );
       // Abrir Share Sheet nativo para compartir el PDF
       await _shareFileFromPath(filePath, 'application/pdf', diagramName);
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      _showSnackBar('Error al exportar PDF: $e');
+      _showSnackBar(tr('Error al exportar PDF: {0}', [e]));
     }
   }
 
@@ -204,7 +204,8 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
         e.severity == CompilerSeverity.error ||
         e.severity == CompilerSeverity.fatal);
     final reason = errors.isEmpty ? '' : ': ${errors.first.message}';
-    _showSnackBar('El diagrama tiene errores y no se generó el código$reason');
+    _showSnackBar(
+        tr('El diagrama tiene errores y no se generó el código{0}', [reason]));
     return null;
   }
 
@@ -212,7 +213,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
   Future<void> _exportCodeAsCFile() async {
     try {
       if (nodes.isEmpty) {
-        _showSnackBar('No hay nodos para exportar');
+        _showSnackBar(tr('No hay nodos para exportar'));
         return;
       }
 
@@ -232,16 +233,16 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Exportando código .c...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr('Exportando código .c...')),
                 ],
               ),
             ),
@@ -269,14 +270,14 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       if (mounted) Navigator.of(context).pop();
 
       _showFileSuccessDialog(
-        'Código C exportado exitosamente',
-        'El archivo .c se guardó en:\n$filePath',
+        tr('Código C exportado exitosamente'),
+        tr('El archivo .c se guardó en:\n{0}', [filePath]),
       );
       // Abrir Share Sheet nativo para compartir el archivo .c
       await _shareFileFromPath(filePath, 'text/x-csrc', diagramName);
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      _showSnackBar('Error al exportar código .c: $e');
+      _showSnackBar(tr('Error al exportar código .c: {0}', [e]));
     }
   }
 
@@ -284,23 +285,23 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
   Future<void> _exportProjectAsJSON() async {
     try {
       if (nodes.isEmpty) {
-        _showSnackBar('No hay nodos para exportar');
+        _showSnackBar(tr('No hay nodos para exportar'));
         return;
       }
 
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Exportando proyecto .json...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr('Exportando proyecto .json...')),
                 ],
               ),
             ),
@@ -331,15 +332,17 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       if (mounted) Navigator.of(context).pop();
 
       _showFileSuccessDialog(
-        'Proyecto exportado exitosamente',
-        'El archivo .json se guardó en:\n$filePath\n\n'
+        tr('Proyecto exportado exitosamente'),
+        tr(
+            'El archivo .json se guardó en:\n{0}\n\n'
             'Puedes importarlo en otro dispositivo con FlowCode.',
+            [filePath]),
       );
       // Abrir Share Sheet nativo para compartir el archivo .json
       await _shareFileFromPath(filePath, 'application/json', diagramName);
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      _showSnackBar('Error al exportar proyecto: $e');
+      _showSnackBar(tr('Error al exportar proyecto: {0}', [e]));
     }
   }
 
@@ -356,14 +359,14 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       final xFile = XFile(filePath, mimeType: mimeType);
       await Share.shareXFiles(
         [xFile],
-        text: 'Diagrama de flujo: $diagramName',
-        subject: 'FlowCode - $diagramName',
+        text: tr('Diagrama de flujo: {0}', [diagramName]),
+        subject: tr('FlowCode - {0}', [diagramName]),
       );
     } catch (e) {
       // Si el share falla, no es crítico: el archivo ya fue guardado.
       // Solo mostramos un aviso discreto.
       if (mounted) {
-        _showSnackBar('No se pudo abrir el panel de compartir: $e');
+        _showSnackBar(tr('No se pudo abrir el panel de compartir: {0}', [e]));
       }
     }
   }
@@ -378,7 +381,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
   Future<void> _shareDiagramAsImage() async {
     try {
       if (nodes.isEmpty) {
-        _showSnackBar('No hay nodos para compartir');
+        _showSnackBar(tr('No hay nodos para compartir'));
         return;
       }
 
@@ -388,16 +391,16 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Preparando imagen para compartir...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr('Preparando imagen para compartir...')),
                 ],
               ),
             ),
@@ -428,7 +431,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      _showSnackBar('Error al compartir imagen: $e');
+      _showSnackBar(tr('Error al compartir imagen: {0}', [e]));
     }
   }
 
@@ -436,7 +439,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
   Future<void> _shareCodeAsText() async {
     try {
       if (nodes.isEmpty) {
-        _showSnackBar('No hay nodos para compartir');
+        _showSnackBar(tr('No hay nodos para compartir'));
         return;
       }
 
@@ -456,16 +459,16 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       showDialog(
         context: context,
         barrierDismissible: false,
-        builder: (context) => const Center(
+        builder: (context) => Center(
           child: Card(
             child: Padding(
-              padding: EdgeInsets.all(20),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
-                  Text('Preparando código para compartir...'),
+                  const CircularProgressIndicator(),
+                  const SizedBox(height: 16),
+                  Text(tr('Preparando código para compartir...')),
                 ],
               ),
             ),
@@ -494,7 +497,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) Navigator.of(context).pop();
-      _showSnackBar('Error al compartir código: $e');
+      _showSnackBar(tr('Error al compartir código: {0}', [e]));
     }
   }
 
@@ -544,7 +547,7 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Puedes encontrar la imagen en:\n📁 Descargas (Download)\n📁 Archivos > Android > data > [app] > files',
+                        tr('Puedes encontrar la imagen en:\n📁 Descargas (Download)\n📁 Archivos > Android > data > [app] > files'),
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.blue.shade700,

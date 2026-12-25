@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/tutorial_service.dart';
+import '../l10n/app_text.dart';
 
 /// Pantalla de bienvenida para usuarios nuevos
 class WelcomeScreen extends StatefulWidget {
@@ -28,50 +29,50 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   final List<WelcomePageData> _pages = [
     WelcomePageData(
       icon: Icons.account_tree,
-      title: '¡Bienvenido a FlowCode!',
-      description:
-          'Crea algoritmos de forma visual usando diagramas de flujo estándar.',
+      title: tr('¡Bienvenido a FlowCode!'),
+      description: tr(
+          'Crea algoritmos de forma visual usando diagramas de flujo estándar.'),
       color: Colors.blue,
       features: [
-        'Editor visual intuitivo',
-        'Símbolos estándar ANSI/ISO',
-        'Fácil de usar',
+        tr('Editor visual intuitivo'),
+        tr('Símbolos estándar ANSI/ISO'),
+        tr('Fácil de usar'),
       ],
     ),
     WelcomePageData(
       icon: Icons.code,
-      title: 'Genera Código Automáticamente',
-      description:
-          'Convierte tus diagramas de flujo en código C funcional con un solo clic.',
+      title: tr('Genera Código Automáticamente'),
+      description: tr(
+          'Convierte tus diagramas de flujo en código C funcional con un solo clic.'),
       color: Colors.green,
       features: [
-        'Generación automática de código',
-        'Código listo para compilar',
-        'Traducción directa de diagrama a código',
+        tr('Generación automática de código'),
+        tr('Código listo para compilar'),
+        tr('Traducción directa de diagrama a código'),
       ],
     ),
     WelcomePageData(
       icon: Icons.verified_user_outlined,
-      title: 'Valida tus Diagramas',
-      description:
-          'Asegura la integridad estructural y lógica de tus algoritmos antes de generar el código.',
+      title: tr('Valida tus Diagramas'),
+      description: tr(
+          'Asegura la integridad estructural y lógica de tus algoritmos antes de generar el código.'),
       color: Colors.purple,
       features: [
-        'Detección de errores y advertencias',
-        'Validación de nodos y conexiones',
-        'Garantiza un código funcional',
+        tr('Detección de errores y advertencias'),
+        tr('Validación de nodos y conexiones'),
+        tr('Garantiza un código funcional'),
       ],
     ),
     WelcomePageData(
       icon: Icons.check_circle_outline,
-      title: '¡Comencemos!',
-      description:
-          'Consulta las guías y plantillas para comenzar a crear tus propios algoritmos rápidamente.',
+      title: tr('¡Comencemos!'),
+      description: tr(
+          'Consulta las guías y plantillas para comenzar a crear tus propios algoritmos rápidamente.'),
       color: Colors.orange,
       features: [
-        'Guías interactivas',
-        'Plantillas de inicio',
-        'Explora a tu ritmo',
+        tr('Guías interactivas'),
+        tr('Plantillas de inicio'),
+        tr('Explora a tu ritmo'),
       ],
     ),
   ];
@@ -135,7 +136,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                 padding: const EdgeInsets.all(16),
                 child: TextButton(
                   onPressed: _complete,
-                  child: const Text('Saltar'),
+                  child: Text(tr('Saltar')),
                 ),
               ),
             ),
@@ -321,7 +322,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
             TextButton.icon(
               onPressed: _previousPage,
               icon: const Icon(Icons.arrow_back),
-              label: const Text('Anterior'),
+              label: Text(tr('Anterior')),
               style: TextButton.styleFrom(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -334,7 +335,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
           ElevatedButton.icon(
             onPressed: _nextPage,
             icon: Icon(isLast ? Icons.check : Icons.arrow_forward),
-            label: Text(isLast ? 'Comenzar' : 'Siguiente'),
+            label: Text(isLast ? tr('Comenzar') : tr('Siguiente')),
             style: ElevatedButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
               backgroundColor: _pages[_currentPage].color,

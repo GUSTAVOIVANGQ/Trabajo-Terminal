@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/app_text.dart';
 
 /// ISO 5807 Node Types for Flowchart Symbols
 /// Organized by categories according to ISO 5807 standard
@@ -95,57 +96,57 @@ extension NodeTypeExtension on NodeType {
     }
   }
 
-  /// Returns the English name according to ISO 5807
+  /// Nombre del símbolo según ISO 5807, en el idioma de la app
   String get isoName {
     switch (this) {
       case NodeType.terminal:
-        return 'Terminal';
+        return tr('Terminal');
       case NodeType.process:
-        return 'Process';
+        return tr('Proceso');
       case NodeType.decision:
-        return 'Decision';
+        return tr('Decisión');
       case NodeType.preparation:
-        return 'Preparation';
+        return tr('Preparación');
       case NodeType.data:
-        return 'Data';
+        return tr('Dato');
       case NodeType.predefinedProcess:
-        return 'Predefined Process';
+        return tr('Proceso predefinido');
       case NodeType.storedData:
-        return 'Stored Data';
+        return tr('Datos almacenados');
       case NodeType.internalStorage:
-        return 'Internal Storage';
+        return tr('Almacenamiento interno');
       case NodeType.sequentialStorage:
-        return 'Sequential Access Storage';
+        return tr('Almacenamiento secuencial');
       case NodeType.directStorage:
-        return 'Direct Access Storage';
+        return tr('Almacenamiento directo');
       case NodeType.document:
-        return 'Document';
+        return tr('Documento');
       case NodeType.manualInput:
-        return 'Manual Input';
+        return tr('Entrada manual');
       case NodeType.card:
-        return 'Card';
+        return tr('Tarjeta');
       case NodeType.punchedTape:
-        return 'Punched Tape';
+        return tr('Cinta perforada');
       case NodeType.display:
-        return 'Display';
+        return tr('Pantalla');
       case NodeType.manualOperation:
-        return 'Manual Operation';
+        return tr('Operación manual');
       case NodeType.parallelMode:
-        return 'Parallel Mode';
+        return tr('Modo paralelo');
       case NodeType.loopLimit:
-        return 'Loop Limit';
+        return tr('Límite de bucle');
       case NodeType.collate:
-        return 'Collate';
+        return tr('Intercalar');
       case NodeType.summingJunction:
-        return 'Summing Junction';
+        return tr('Unión');
       case NodeType.connector:
-        return 'Connector';
+        return tr('Conector');
       case NodeType.offPageConnector:
-        return 'Off-page Connector';
+        return tr('Conector fuera de página');
       case NodeType.annotation:
-        return 'Annotation';
+        return tr('Anotación');
       case NodeType.comment:
-        return 'Comment';
+        return tr('Comentario');
     }
   }
 
@@ -153,53 +154,53 @@ extension NodeTypeExtension on NodeType {
   String get shapeDescription {
     switch (this) {
       case NodeType.terminal:
-        return 'Cápsula';
+        return tr('Cápsula');
       case NodeType.process:
-        return 'Rectángulo';
+        return tr('Rectángulo');
       case NodeType.decision:
-        return 'Rombo';
+        return tr('Rombo');
       case NodeType.preparation:
-        return 'Hexágono';
+        return tr('Hexágono');
       case NodeType.data:
-        return 'Paralelogramo';
+        return tr('Paralelogramo');
       case NodeType.predefinedProcess:
-        return 'Rectángulo con doble borde';
+        return tr('Rectángulo con doble borde');
       case NodeType.storedData:
-        return 'Rectángulo con base curva';
+        return tr('Rectángulo con base curva');
       case NodeType.internalStorage:
-        return 'Rectángulo con líneas internas';
+        return tr('Rectángulo con líneas internas');
       case NodeType.sequentialStorage:
-        return 'Cinta magnética';
+        return tr('Cinta magnética');
       case NodeType.directStorage:
-        return 'Cilindro';
+        return tr('Cilindro');
       case NodeType.document:
-        return 'Rectángulo con borde ondulado';
+        return tr('Rectángulo con borde ondulado');
       case NodeType.manualInput:
-        return 'Paralelogramo inclinado';
+        return tr('Paralelogramo inclinado');
       case NodeType.card:
-        return 'Rectángulo con esquina cortada';
+        return tr('Rectángulo con esquina cortada');
       case NodeType.punchedTape:
-        return 'Rectángulo ondulado';
+        return tr('Rectángulo ondulado');
       case NodeType.display:
-        return 'Forma de pantalla';
+        return tr('Forma de pantalla');
       case NodeType.manualOperation:
-        return 'Trapecio';
+        return tr('Trapecio');
       case NodeType.parallelMode:
-        return 'Barras horizontales';
+        return tr('Barras horizontales');
       case NodeType.loopLimit:
-        return 'Rectángulo con esquinas recortadas';
+        return tr('Rectángulo con esquinas recortadas');
       case NodeType.collate:
-        return 'Círculo con cruz diagonal (X)';
+        return tr('Círculo con cruz diagonal (X)');
       case NodeType.summingJunction:
-        return 'Círculo con cruz (+)';
+        return tr('Círculo con cruz (+)');
       case NodeType.connector:
-        return 'Círculo';
+        return tr('Círculo');
       case NodeType.offPageConnector:
-        return 'Pentágono';
+        return tr('Pentágono');
       case NodeType.annotation:
-        return 'Llave / corchete';
+        return tr('Llave / corchete');
       case NodeType.comment:
-        return 'Rectángulo discontinuo';
+        return tr('Rectángulo discontinuo');
     }
   }
 }
@@ -380,7 +381,7 @@ class DiagramNode {
 
       case NodeType.predefinedProcess:
         // Rectángulo con dos líneas verticales en los laterales
-        final double lineOffset = 12.0;
+        const double lineOffset = 12.0;
         path.addRect(Rect.fromLTWH(0, 0, size.width, size.height));
         path.moveTo(lineOffset, 0);
         path.lineTo(lineOffset, size.height);

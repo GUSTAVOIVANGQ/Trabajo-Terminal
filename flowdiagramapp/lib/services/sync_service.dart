@@ -3,6 +3,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import '../models/saved_diagram.dart';
 import 'database_service.dart';
 import 'auth_service.dart';
+import '../l10n/app_text.dart';
 
 /// Resultado de una operación de sincronización
 class SyncResult {
@@ -22,7 +23,8 @@ class SyncResult {
 
   @override
   String toString() {
-    return 'Subidos: $uploaded, Descargados: $downloaded, Conflictos: $conflicts';
+    return tr('Subidos: {0}, Descargados: {1}, Conflictos: {2}',
+        [uploaded, downloaded, conflicts]);
   }
 }
 
@@ -76,7 +78,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Sin conexión a internet'],
+        errors: [tr('Sin conexión a internet')],
         success: false,
       );
     }
@@ -88,7 +90,7 @@ class SyncService {
         downloaded: 0,
         conflicts: 0,
         errors: [
-          'Los usuarios invitados no pueden sincronizar. Inicia sesión con una cuenta.'
+          tr('Los usuarios invitados no pueden sincronizar. Inicia sesión con una cuenta.')
         ],
         success: false,
       );
@@ -100,7 +102,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Usuario no autenticado'],
+        errors: [tr('Usuario no autenticado')],
         success: false,
       );
     }
@@ -140,7 +142,7 @@ class SyncService {
             await collection.doc(diagramKey).set(_diagramToFirestore(diagram));
             uploaded++;
           } catch (e) {
-            errors.add('Error subiendo ${diagram.name}: $e');
+            errors.add(tr('Error subiendo {0}: {1}', [diagram.name, e]));
           }
         } else {
           // Diagrama existe en ambos lados - comparar fechas
@@ -156,7 +158,7 @@ class SyncService {
                   .set(_diagramToFirestore(diagram));
               uploaded++;
             } catch (e) {
-              errors.add('Error actualizando ${diagram.name}: $e');
+              errors.add(tr('Error actualizando {0}: {1}', [diagram.name, e]));
             }
           } else if (firebaseUpdated.isAfter(localUpdated)) {
             // Firebase es más reciente - descargar
@@ -169,7 +171,7 @@ class SyncService {
               await _databaseService.updateDiagram(updatedDiagram);
               downloaded++;
             } catch (e) {
-              errors.add('Error descargando ${diagram.name}: $e');
+              errors.add(tr('Error descargando {0}: {1}', [diagram.name, e]));
               conflicts++;
             }
           }
@@ -188,7 +190,8 @@ class SyncService {
             await _databaseService.saveDiagram(newDiagram);
             downloaded++;
           } catch (e) {
-            errors.add('Error descargando diagrama desde Firebase: $e');
+            errors
+                .add(tr('Error descargando diagrama desde Firebase: {0}', [e]));
           }
         }
       }
@@ -205,7 +208,10 @@ class SyncService {
         uploaded: uploaded,
         downloaded: downloaded,
         conflicts: conflicts,
-        errors: [...errors, 'Error general de sincronización: $e'],
+        errors: [
+          ...errors,
+          tr('Error general de sincronización: {0}', [e])
+        ],
         success: false,
       );
     }
@@ -222,7 +228,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Sin conexión a internet'],
+        errors: [tr('Sin conexión a internet')],
         success: false,
       );
     }
@@ -232,7 +238,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Los usuarios invitados no pueden sincronizar'],
+        errors: [tr('Los usuarios invitados no pueden sincronizar')],
         success: false,
       );
     }
@@ -243,7 +249,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Usuario no autenticado'],
+        errors: [tr('Usuario no autenticado')],
         success: false,
       );
     }
@@ -259,7 +265,7 @@ class SyncService {
           await collection.doc(diagramKey).set(_diagramToFirestore(diagram));
           uploaded++;
         } catch (e) {
-          errors.add('Error subiendo ${diagram.name}: $e');
+          errors.add(tr('Error subiendo {0}: {1}', [diagram.name, e]));
         }
       }
 
@@ -275,7 +281,10 @@ class SyncService {
         uploaded: uploaded,
         downloaded: 0,
         conflicts: 0,
-        errors: [...errors, 'Error: $e'],
+        errors: [
+          ...errors,
+          tr('Error: {0}', [e])
+        ],
         success: false,
       );
     }
@@ -292,7 +301,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Sin conexión a internet'],
+        errors: [tr('Sin conexión a internet')],
         success: false,
       );
     }
@@ -302,7 +311,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Los usuarios invitados no pueden sincronizar'],
+        errors: [tr('Los usuarios invitados no pueden sincronizar')],
         success: false,
       );
     }
@@ -313,7 +322,7 @@ class SyncService {
         uploaded: 0,
         downloaded: 0,
         conflicts: 0,
-        errors: ['Usuario no autenticado'],
+        errors: [tr('Usuario no autenticado')],
         success: false,
       );
     }
@@ -332,7 +341,7 @@ class SyncService {
           await _databaseService.saveDiagram(diagram);
           downloaded++;
         } catch (e) {
-          errors.add('Error descargando diagrama: $e');
+          errors.add(tr('Error descargando diagrama: {0}', [e]));
         }
       }
 
@@ -348,7 +357,10 @@ class SyncService {
         uploaded: 0,
         downloaded: downloaded,
         conflicts: 0,
-        errors: [...errors, 'Error: $e'],
+        errors: [
+          ...errors,
+          tr('Error: {0}', [e])
+        ],
         success: false,
       );
     }
@@ -358,7 +370,7 @@ class SyncService {
   Future<void> deleteAllFirebaseDiagrams(String userId) async {
     final hasInternet = await _hasInternetConnection();
     if (!hasInternet) {
-      throw Exception('Sin conexión a internet');
+      throw Exception(tr('Sin conexión a internet'));
     }
 
     final collection = _getUserDiagramsCollection(userId);

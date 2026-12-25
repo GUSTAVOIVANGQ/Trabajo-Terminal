@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:intl/intl.dart';
 import '../models/metric_model.dart';
+import '../l10n/app_text.dart';
 
 class ExportService {
   /// Genera un archivo de texto con las métricas del administrador en formato simple
@@ -17,54 +18,60 @@ class ExportService {
     final buffer = StringBuffer();
 
     // Encabezado
-    buffer.writeln('FLOWDIAGRAM APP - REPORTE DE MÉTRICAS');
+    buffer.writeln(tr('FLOWDIAGRAM APP - REPORTE DE MÉTRICAS'));
     buffer.writeln('=' * 50);
-    buffer.writeln(
-        'Generado el: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}');
+    buffer.writeln(tr('Generado el: {0}',
+        [DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())]));
     buffer.writeln();
 
     // Resumen General
-    buffer.writeln('RESUMEN GENERAL');
+    buffer.writeln(tr('RESUMEN GENERAL'));
     buffer.writeln('-' * 20);
-    buffer.writeln('Total Usuarios: ${metrics.totalUsers}');
-    buffer.writeln('Usuarios Activos: ${metrics.activeUsers}');
-    buffer.writeln('Diagramas Creados: ${metrics.totalDiagrams}');
+    buffer.writeln(tr('Total Usuarios: {0}', [metrics.totalUsers]));
+    buffer.writeln(tr('Usuarios Activos: {0}', [metrics.activeUsers]));
+    buffer.writeln(tr('Diagramas Creados: {0}', [metrics.totalDiagrams]));
     buffer.writeln();
 
     // Métricas Técnicas
-    buffer.writeln('MÉTRICAS TÉCNICAS');
+    buffer.writeln(tr('MÉTRICAS TÉCNICAS'));
     buffer.writeln('-' * 20);
-    buffer.writeln(
-        'Tasa de Finalización: ${(metrics.performanceMetrics['completionRate'] ?? 0.0 * 100).toStringAsFixed(1)}%');
-    buffer.writeln(
-        'Tasa de Errores: ${(metrics.performanceMetrics['errorRate'] ?? 0.0 * 100).toStringAsFixed(1)}%');
-    buffer.writeln('Total Validaciones: ${metrics.totalValidations}');
+    buffer.writeln(tr('Tasa de Finalización: {0}%', [
+      (metrics.performanceMetrics['completionRate'] ?? 0.0 * 100)
+          .toStringAsFixed(1)
+    ]));
+    buffer.writeln(tr('Tasa de Errores: {0}%', [
+      (metrics.performanceMetrics['errorRate'] ?? 0.0 * 100).toStringAsFixed(1)
+    ]));
+    buffer.writeln(tr('Total Validaciones: {0}', [metrics.totalValidations]));
     buffer.writeln();
 
     // Métricas Educativas
-    buffer.writeln('MÉTRICAS EDUCATIVAS');
+    buffer.writeln(tr('MÉTRICAS EDUCATIVAS'));
     buffer.writeln('-' * 20);
-    buffer.writeln(
-        'Tiempo Promedio de Sesión: ${(metrics.performanceMetrics['averageSessionTime'] ?? 0.0).toStringAsFixed(1)} min');
-    buffer.writeln(
-        'Progreso Promedio de Usuario: ${(metrics.averageUserProgress * 100).toStringAsFixed(1)}%');
-    buffer.writeln(
-        'Usuarios Activos vs Total: ${metrics.activeUsers}/${metrics.totalUsers}');
+    buffer.writeln(tr('Tiempo Promedio de Sesión: {0} min', [
+      (metrics.performanceMetrics['averageSessionTime'] ?? 0.0)
+          .toStringAsFixed(1)
+    ]));
+    buffer.writeln(tr('Progreso Promedio de Usuario: {0}%',
+        [(metrics.averageUserProgress * 100).toStringAsFixed(1)]));
+    buffer.writeln(tr('Usuarios Activos vs Total: {0}/{1}',
+        [metrics.activeUsers, metrics.totalUsers]));
     buffer.writeln();
 
     // Top 5 Usuarios
     if (usersMetrics.isNotEmpty) {
-      buffer.writeln('TOP 5 USUARIOS MÁS ACTIVOS');
+      buffer.writeln(tr('TOP 5 USUARIOS MÁS ACTIVOS'));
       buffer.writeln('-' * 30);
       final topUsers = usersMetrics.take(5).toList();
       for (int i = 0; i < topUsers.length; i++) {
         final user = topUsers[i];
         buffer.writeln('${i + 1}. ${user['email'] ?? 'N/A'}');
-        buffer.writeln('   Diagramas: ${user['diagramas_creados'] ?? 0}');
-        buffer.writeln(
-            '   Éxito: ${((user['tasa_exito'] ?? 0) * 100).toStringAsFixed(1)}%');
-        buffer.writeln(
-            '   Último acceso: ${_formatDateForText(user['ultimo_acceso'])}');
+        buffer
+            .writeln(tr('   Diagramas: {0}', [user['diagramas_creados'] ?? 0]));
+        buffer.writeln(tr('   Éxito: {0}%',
+            [((user['tasa_exito'] ?? 0) * 100).toStringAsFixed(1)]));
+        buffer.writeln(tr('   Último acceso: {0}',
+            [_formatDateForText(user['ultimo_acceso'])]));
         buffer.writeln();
       }
     }
@@ -96,7 +103,7 @@ class ExportService {
 
       return file.path;
     } catch (e) {
-      throw Exception('Error al generar PNG: $e');
+      throw Exception(tr('Error al generar PNG: {0}', [e]));
     }
   }
 
@@ -120,7 +127,7 @@ class ExportService {
 
       return file.path;
     } catch (e) {
-      throw Exception('Error al generar JPG: $e');
+      throw Exception(tr('Error al generar JPG: {0}', [e]));
     }
   }
 

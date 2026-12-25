@@ -17,6 +17,7 @@ import 'package:printing/printing.dart';
 import '../models/diagram_node.dart';
 import '../models/saved_diagram.dart';
 import '../widgets/flow_diagram_canvas_final.dart';
+import '../l10n/app_text.dart';
 
 class DiagramExportService {
   // Cache para la versión de Android SDK
@@ -50,14 +51,14 @@ class DiagramExportService {
   }) async {
     try {
       if (nodes.isEmpty) {
-        throw Exception('No hay nodos para exportar');
+        throw Exception(tr('No hay nodos para exportar'));
       }
 
       // Solicitar permisos de almacenamiento
       bool hasPermission = await _requestStoragePermission();
       if (!hasPermission) {
-        throw Exception(
-            'Permisos de almacenamiento denegados. Por favor, habilita los permisos en Configuración de la app.');
+        throw Exception(tr(
+            'Permisos de almacenamiento denegados. Por favor, habilita los permisos en Configuración de la app.'));
       }
 
       final Uint8List pngBytes = await _renderDiagramAsPngBytes(
@@ -75,7 +76,7 @@ class DiagramExportService {
       // Guardar directamente sin saver_gallery (compatible con Android 16+)
       return await _saveToDownloads(pngBytes, fileName);
     } catch (e) {
-      throw Exception('Error al exportar PNG: $e');
+      throw Exception(tr('Error al exportar PNG: {0}', [e]));
     }
   }
 
@@ -90,14 +91,14 @@ class DiagramExportService {
   }) async {
     try {
       if (nodes.isEmpty) {
-        throw Exception('No hay nodos para exportar');
+        throw Exception(tr('No hay nodos para exportar'));
       }
 
       // Solicitar permisos de almacenamiento
       bool hasPermission = await _requestStoragePermission();
       if (!hasPermission) {
-        throw Exception(
-            'Permisos de almacenamiento denegados. Por favor, habilita los permisos en Configuración de la app.');
+        throw Exception(tr(
+            'Permisos de almacenamiento denegados. Por favor, habilita los permisos en Configuración de la app.'));
       }
 
       final Uint8List pngBytes = await _renderDiagramAsPngBytes(
@@ -110,7 +111,7 @@ class DiagramExportService {
       // Convertir PNG a JPG
       final img.Image? pngImage = img.decodePng(pngBytes);
       if (pngImage == null) {
-        throw Exception('Error al decodificar imagen PNG');
+        throw Exception(tr('Error al decodificar imagen PNG'));
       }
       final img.Image jpgImage = img.fill(
         img.Image(width: pngImage.width, height: pngImage.height),
@@ -128,7 +129,7 @@ class DiagramExportService {
       // Guardar directamente sin saver_gallery (compatible con Android 16+)
       return await _saveToDownloads(jpgBytes, fileName);
     } catch (e) {
-      throw Exception('Error al exportar JPG: $e');
+      throw Exception(tr('Error al exportar JPG: {0}', [e]));
     }
   }
 
@@ -142,7 +143,7 @@ class DiagramExportService {
   }) async {
     try {
       if (nodes.isEmpty) {
-        throw Exception('No hay nodos para exportar');
+        throw Exception(tr('No hay nodos para exportar'));
       }
 
       final Uint8List pngBytes = await _renderDiagramAsPngBytes(
@@ -169,7 +170,7 @@ class DiagramExportService {
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: [
                 pw.Text(
-                  'FlowCode - $diagramName',
+                  tr('FlowCode - {0}', [diagramName]),
                   style: pw.TextStyle(
                     fontSize: 16,
                     fontWeight: pw.FontWeight.bold,
@@ -177,7 +178,8 @@ class DiagramExportService {
                 ),
                 pw.SizedBox(height: 8),
                 pw.Text(
-                  'Generado: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())}',
+                  tr('Generado: {0}',
+                      [DateFormat('dd/MM/yyyy HH:mm').format(DateTime.now())]),
                   style: const pw.TextStyle(fontSize: 10),
                 ),
                 pw.SizedBox(height: 16),
@@ -203,14 +205,14 @@ class DiagramExportService {
         await Printing.sharePdf(
           bytes: pdfBytes,
           filename: fileName,
-          subject: 'Diagrama de Flujo - $diagramName',
+          subject: tr('Diagrama de Flujo - {0}', [diagramName]),
         );
-        return 'PDF generado y enviado al sistema para guardar/compartir';
+        return tr('PDF generado y enviado al sistema para guardar/compartir');
       }
 
       return await _saveToDownloads(pdfBytes, fileName);
     } catch (e) {
-      throw Exception('Error al exportar PDF: $e');
+      throw Exception(tr('Error al exportar PDF: {0}', [e]));
     }
   }
 
@@ -221,7 +223,7 @@ class DiagramExportService {
   }) async {
     try {
       if (code.trim().isEmpty) {
-        throw Exception('El código a exportar está vacío');
+        throw Exception(tr('El código a exportar está vacío'));
       }
 
       final String timestamp =
@@ -232,7 +234,7 @@ class DiagramExportService {
       final Uint8List codeBytes = Uint8List.fromList(utf8.encode(code));
       return await _saveToDownloads(codeBytes, fileName);
     } catch (e) {
-      throw Exception('Error al exportar archivo .c: $e');
+      throw Exception(tr('Error al exportar archivo .c: {0}', [e]));
     }
   }
 
@@ -247,7 +249,7 @@ class DiagramExportService {
   }) async {
     try {
       if (nodes.isEmpty) {
-        throw Exception('No hay nodos para exportar');
+        throw Exception(tr('No hay nodos para exportar'));
       }
 
       // Serializar nodos
@@ -300,7 +302,7 @@ class DiagramExportService {
 
       return await _saveToDownloads(jsonBytes, fileName);
     } catch (e) {
-      throw Exception('Error al exportar proyecto JSON: $e');
+      throw Exception(tr('Error al exportar proyecto JSON: {0}', [e]));
     }
   }
 
@@ -319,10 +321,10 @@ class DiagramExportService {
 
       // Validar que sea un archivo FlowCode
       if (data['flowcode_version'] == null && data['nodes'] == null) {
-        throw Exception('El archivo no es un proyecto válido de FlowCode.');
+        throw Exception(tr('El archivo no es un proyecto válido de FlowCode.'));
       }
 
-      final String name = (data['name'] as String?) ?? 'Proyecto importado';
+      final String name = (data['name'] as String?) ?? tr('Proyecto importado');
       final String description = (data['description'] as String?) ?? '';
 
       // Deserializar nodos
@@ -351,13 +353,13 @@ class DiagramExportService {
         final map = connData as Map<String, dynamic>;
         final sourceNode = nodes.firstWhere(
           (n) => n.id == map['source_id'],
-          orElse: () =>
-              throw Exception('Nodo fuente no encontrado: ${map["source_id"]}'),
+          orElse: () => throw Exception(
+              tr('Nodo fuente no encontrado: {0}', [map["source_id"]])),
         );
         final targetNode = nodes.firstWhere(
           (n) => n.id == map['target_id'],
           orElse: () => throw Exception(
-              'Nodo destino no encontrado: ${map["target_id"]}'),
+              tr('Nodo destino no encontrado: {0}', [map["target_id"]])),
         );
         return Connection(
           source: sourceNode,
@@ -379,7 +381,7 @@ class DiagramExportService {
         description: description
       );
     } catch (e) {
-      throw Exception('Error al importar proyecto: $e');
+      throw Exception(tr('Error al importar proyecto: {0}', [e]));
     }
   }
 
@@ -404,7 +406,7 @@ class DiagramExportService {
   }) async {
     try {
       if (nodes.isEmpty) {
-        throw Exception('No hay nodos para compartir');
+        throw Exception(tr('No hay nodos para compartir'));
       }
 
       final Uint8List pngBytes = await _renderDiagramAsPngBytes(
@@ -426,11 +428,11 @@ class DiagramExportService {
       final XFile xFile = XFile(tempPath, mimeType: 'image/png');
       await Share.shareXFiles(
         [xFile],
-        text: 'Diagrama de flujo: $diagramName',
-        subject: 'FlowCode - $diagramName',
+        text: tr('Diagrama de flujo: {0}', [diagramName]),
+        subject: tr('FlowCode - {0}', [diagramName]),
       );
     } catch (e) {
-      throw Exception('Error al compartir imagen: $e');
+      throw Exception(tr('Error al compartir imagen: {0}', [e]));
     }
   }
 
@@ -441,7 +443,7 @@ class DiagramExportService {
   }) async {
     try {
       if (code.trim().isEmpty) {
-        throw Exception('El código a compartir está vacío');
+        throw Exception(tr('El código a compartir está vacío'));
       }
 
       // Guardar en directorio accesible por saver_gallery/share en Android 16
@@ -456,11 +458,11 @@ class DiagramExportService {
       final XFile xFile = XFile(tempPath, mimeType: 'text/plain');
       await Share.shareXFiles(
         [xFile],
-        text: 'Código C generado por FlowCode: $diagramName',
-        subject: 'FlowCode - Código C - $diagramName',
+        text: tr('Código C generado por FlowCode: {0}', [diagramName]),
+        subject: tr('FlowCode - Código C - {0}', [diagramName]),
       );
     } catch (e) {
-      throw Exception('Error al compartir código: $e');
+      throw Exception(tr('Error al compartir código: {0}', [e]));
     }
   }
 
@@ -586,7 +588,7 @@ class DiagramExportService {
       return PermissionCheckResult(
         hasPermission: true,
         sdkVersion: 0,
-        message: 'Permisos no requeridos en esta plataforma',
+        message: tr('Permisos no requeridos en esta plataforma'),
       );
     }
 
@@ -597,16 +599,16 @@ class DiagramExportService {
       return PermissionCheckResult(
         hasPermission: true,
         sdkVersion: sdkVersion,
-        message:
-            'Android 13+: Las imágenes se guardarán en Galería > FlowDiagramApp',
+        message: tr(
+            'Android 13+: Las imágenes se guardarán en Galería > FlowDiagramApp'),
         photosPermissionGranted: status.isGranted || status.isLimited,
       );
     } else if (sdkVersion >= 29) {
       return PermissionCheckResult(
         hasPermission: true,
         sdkVersion: sdkVersion,
-        message:
-            'Android 10+: Las imágenes se guardarán en Galería > FlowDiagramApp',
+        message: tr(
+            'Android 10+: Las imágenes se guardarán en Galería > FlowDiagramApp'),
       );
     } else {
       final status = await Permission.storage.status;
@@ -614,8 +616,8 @@ class DiagramExportService {
         hasPermission: status.isGranted,
         sdkVersion: sdkVersion,
         message: status.isGranted
-            ? 'Permisos de almacenamiento concedidos'
-            : 'Se requieren permisos de almacenamiento',
+            ? tr('Permisos de almacenamiento concedidos')
+            : tr('Se requieren permisos de almacenamiento'),
       );
     }
   }
@@ -630,15 +632,16 @@ class DiagramExportService {
 
   /// Obtiene información sobre dónde se guardan los archivos
   static Future<String> getExportLocation() async {
-    return 'Galería > Pictures > FlowDiagramApp';
+    return tr('Galería > Pictures > FlowDiagramApp');
   }
 
   /// Obtiene una descripción amigable de la ubicación de exportación
   static Future<String> getExportLocationDescription() async {
     if (Platform.isAndroid) {
-      return 'Imágenes: Galería > FlowDiagramApp\nPDF y Código: Carpeta de Descargas (Downloads)';
+      return tr(
+          'Imágenes: Galería > FlowDiagramApp\nPDF y Código: Carpeta de Descargas (Downloads)');
     }
-    return 'Carpeta de descargas o documentos del sistema';
+    return tr('Carpeta de descargas o documentos del sistema');
   }
 
   /// Renderiza todo el diagrama fuera de pantalla para evitar depender del zoom/pan visible.
@@ -715,7 +718,7 @@ class DiagramExportService {
     picture.dispose();
 
     if (byteData == null) {
-      throw Exception('Error al convertir imagen renderizada a bytes PNG');
+      throw Exception(tr('Error al convertir imagen renderizada a bytes PNG'));
     }
 
     return byteData.buffer.asUint8List();

@@ -57,10 +57,10 @@ mixin _ResultsSharedWidgetsMixin on _CompilerResultsDialogStateBase {
     if (total == 0) return const SizedBox.shrink();
 
     final phases = [
-      ('Léxico', metrics.lexicalTimeMs, Colors.purple),
-      ('Sintáctico', metrics.syntacticTimeMs, Colors.blue),
-      ('Semántico', metrics.semanticTimeMs, Colors.teal),
-      ('Optimización', metrics.optimizationTimeMs, Colors.orange),
+      (tr('Léxico'), metrics.lexicalTimeMs, Colors.purple),
+      (tr('Sintáctico'), metrics.syntacticTimeMs, Colors.blue),
+      (tr('Semántico'), metrics.semanticTimeMs, Colors.teal),
+      (tr('Optimización'), metrics.optimizationTimeMs, Colors.orange),
     ];
 
     return Column(
@@ -105,7 +105,7 @@ mixin _ResultsSharedWidgetsMixin on _CompilerResultsDialogStateBase {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  '${phase.$1}: ${phase.$2}ms',
+                  tr('{0}: {1}ms', [phase.$1, phase.$2]),
                   style: TextStyle(
                     fontSize: 11,
                     color: isDark ? Colors.grey[400] : Colors.grey[600],
@@ -224,7 +224,8 @@ mixin _ResultsSharedWidgetsMixin on _CompilerResultsDialogStateBase {
         ),
         subtitle: error.location != null
             ? Text(
-                'Nodo: ${error.location!.nodeId ?? '-'} | Línea: ${error.location!.line}',
+                tr('Nodo: {0} | Línea: {1}',
+                    [error.location!.nodeId ?? '-', error.location!.line]),
                 style: TextStyle(
                   fontSize: 12,
                   color: isDark ? Colors.grey[400] : Colors.grey[600],

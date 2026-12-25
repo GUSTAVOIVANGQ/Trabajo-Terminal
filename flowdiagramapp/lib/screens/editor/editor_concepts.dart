@@ -23,7 +23,7 @@ mixin _EditorConceptsMixin
         break;
       case ProgrammingConceptType.printf:
         _addSimpleConcept(conceptType, NodeType.data, centerPosition,
-            '${words.writeLabel} "Resultado:", x');
+            tr('{0} "Resultado:", x', [words.writeLabel]));
         break;
       case ProgrammingConceptType.declareInt:
         _addSimpleConcept(
@@ -31,15 +31,15 @@ mixin _EditorConceptsMixin
         break;
       case ProgrammingConceptType.assignment:
         _addSimpleConcept(
-            conceptType, NodeType.process, centerPosition, 'x = valor');
+            conceptType, NodeType.process, centerPosition, tr('x = valor'));
         break;
       case ProgrammingConceptType.function:
         _addSimpleConcept(conceptType, NodeType.predefinedProcess,
-            centerPosition, 'miFuncion()');
+            centerPosition, tr('miFuncion()'));
         break;
       case ProgrammingConceptType.struct:
         _addSimpleConcept(conceptType, NodeType.process, centerPosition,
-            'struct Punto { int x; int y; }');
+            tr('struct Punto { int x; int y; }'));
         break;
       case ProgrammingConceptType.pointer:
         _addSimpleConcept(
@@ -128,7 +128,7 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_for_body',
       type: NodeType.process,
       position: Offset(position.dx + 220, position.dy),
-      text: '// Cuerpo del for',
+      text: tr('// Cuerpo del for'),
       metadata: {
         'structureType': 'loop',
         'loopType': 'for',
@@ -167,8 +167,9 @@ mixin _EditorConceptsMixin
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            'Estructura For creada. Conecta la salida "${DiagramLanguageService().words.falseLabel}" para continuar el flujo después del bucle.'),
+        content: Text(tr(
+            'Estructura For creada. Conecta la salida "{0}" para continuar el flujo después del bucle.',
+            [DiagramLanguageService().words.falseLabel])),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -187,7 +188,7 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_while_decision',
       type: NodeType.decision,
       position: position,
-      text: 'condicion',
+      text: tr('condicion'),
       metadata: {
         'structureType': 'loop',
         'loopType': 'while',
@@ -200,7 +201,7 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_while_body',
       type: NodeType.process,
       position: Offset(position.dx, position.dy + 150),
-      text: '// Cuerpo del while',
+      text: tr('// Cuerpo del while'),
       metadata: {
         'structureType': 'loop',
         'loopType': 'while',
@@ -239,8 +240,9 @@ mixin _EditorConceptsMixin
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            'Estructura While creada. Conecta la salida "${DiagramLanguageService().words.falseLabel}" para continuar el flujo.'),
+        content: Text(tr(
+            'Estructura While creada. Conecta la salida "{0}" para continuar el flujo.',
+            [DiagramLanguageService().words.falseLabel])),
         duration: const Duration(seconds: 2),
       ),
     );
@@ -260,7 +262,7 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_dowhile_body',
       type: NodeType.process,
       position: position,
-      text: '// Cuerpo del do-while',
+      text: tr('// Cuerpo del do-while'),
       metadata: {
         'structureType': 'loop',
         'loopType': 'do-while',
@@ -273,7 +275,7 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_dowhile_condition',
       type: NodeType.decision,
       position: Offset(position.dx, position.dy + 150),
-      text: 'condicion',
+      text: tr('condicion'),
       metadata: {
         'structureType': 'loop',
         'loopType': 'do-while',
@@ -312,8 +314,9 @@ mixin _EditorConceptsMixin
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(
-            'Estructura Do-While creada. Conecta un nodo de entrada al cuerpo y la salida "${DiagramLanguageService().words.falseLabel}" para salir del bucle.'),
+        content: Text(tr(
+            'Estructura Do-While creada. Conecta un nodo de entrada al cuerpo y la salida "{0}" para salir del bucle.',
+            [DiagramLanguageService().words.falseLabel])),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -340,7 +343,7 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_if_true',
       type: NodeType.process,
       position: Offset(position.dx - 120, position.dy + 150),
-      text: '// Bloque if',
+      text: tr('// Bloque if'),
     );
 
     // Nodo 3: Proceso (rama else - falso)
@@ -348,7 +351,7 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_if_false',
       type: NodeType.process,
       position: Offset(position.dx + 120, position.dy + 150),
-      text: '// Bloque else',
+      text: tr('// Bloque else'),
     );
 
     // Crear conexiones
@@ -379,10 +382,10 @@ mixin _EditorConceptsMixin
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-            'Estructura If-Else creada. Puedes conectar las salidas a los siguientes nodos.'),
-        duration: Duration(seconds: 2),
+      SnackBar(
+        content: Text(tr(
+            'Estructura If-Else creada. Puedes conectar las salidas a los siguientes nodos.')),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -408,7 +411,7 @@ mixin _EditorConceptsMixin
       metadata: {
         'structureType': 'switch',
         'role': 'switch-header',
-        'variable': 'opcion',
+        'variable': tr('opcion'),
       },
     );
 
@@ -417,12 +420,12 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_case1_decision',
       type: NodeType.decision,
       position: Offset(position.dx, position.dy + verticalSpacing),
-      text: 'opcion == 1',
+      text: tr('opcion == 1'),
       metadata: {
         'structureType': 'switch',
         'role': 'switch-case',
         'caseValue': '1',
-        'parentSwitch': 'opcion',
+        'parentSwitch': tr('opcion'),
       },
     );
 
@@ -432,7 +435,7 @@ mixin _EditorConceptsMixin
       type: NodeType.process,
       position:
           Offset(position.dx + horizontalOffset, position.dy + verticalSpacing),
-      text: '// Caso 1',
+      text: tr('// Caso 1'),
       metadata: {
         'structureType': 'switch',
         'role': 'switch-case-body',
@@ -445,12 +448,12 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_case2_decision',
       type: NodeType.decision,
       position: Offset(position.dx, position.dy + verticalSpacing * 2),
-      text: 'opcion == 2',
+      text: tr('opcion == 2'),
       metadata: {
         'structureType': 'switch',
         'role': 'switch-case',
         'caseValue': '2',
-        'parentSwitch': 'opcion',
+        'parentSwitch': tr('opcion'),
       },
     );
 
@@ -460,7 +463,7 @@ mixin _EditorConceptsMixin
       type: NodeType.process,
       position: Offset(
           position.dx + horizontalOffset, position.dy + verticalSpacing * 2),
-      text: '// Caso 2',
+      text: tr('// Caso 2'),
       metadata: {
         'structureType': 'switch',
         'role': 'switch-case-body',
@@ -473,12 +476,12 @@ mixin _EditorConceptsMixin
       id: '${timestamp}_caseN_decision',
       type: NodeType.decision,
       position: Offset(position.dx, position.dy + verticalSpacing * 3),
-      text: 'opcion == n',
+      text: tr('opcion == n'),
       metadata: {
         'structureType': 'switch',
         'role': 'switch-case',
         'caseValue': 'n',
-        'parentSwitch': 'opcion',
+        'parentSwitch': tr('opcion'),
       },
     );
 
@@ -488,7 +491,7 @@ mixin _EditorConceptsMixin
       type: NodeType.process,
       position: Offset(
           position.dx + horizontalOffset, position.dy + verticalSpacing * 3),
-      text: '// Caso n',
+      text: tr('// Caso n'),
       metadata: {
         'structureType': 'switch',
         'role': 'switch-case-body',
@@ -505,7 +508,7 @@ mixin _EditorConceptsMixin
       metadata: {
         'structureType': 'switch',
         'role': 'switch-default',
-        'parentSwitch': 'opcion',
+        'parentSwitch': tr('opcion'),
       },
     );
 
@@ -557,10 +560,10 @@ mixin _EditorConceptsMixin
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text(
-            'Estructura Switch creada con 8 nodos. Puedes editar cada nodo y conectar las salidas.'),
-        duration: Duration(seconds: 3),
+      SnackBar(
+        content: Text(tr(
+            'Estructura Switch creada con 8 nodos. Puedes editar cada nodo y conectar las salidas.')),
+        duration: const Duration(seconds: 3),
       ),
     );
   }

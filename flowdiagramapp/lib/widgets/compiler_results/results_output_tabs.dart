@@ -6,7 +6,7 @@ mixin _ResultsOutputTabsMixin
   Widget _buildOptimizationTab(ThemeData theme, bool isDark) {
     if (widget.structuralResult != null && !widget.structuralResult!.isValid) {
       return _buildEmptyState(
-        'La validación estructural falló. Corrige los errores antes de ejecutar las optimizaciones.',
+        tr('La validación estructural falló. Corrige los errores antes de ejecutar las optimizaciones.'),
         Icons.error,
         isDark,
       );
@@ -15,7 +15,7 @@ mixin _ResultsOutputTabsMixin
 
     if (optimizationResult == null) {
       return _buildEmptyState(
-        'Optimización no ejecutada\n(nivel de optimización = 0)',
+        tr('Optimización no ejecutada\n(nivel de optimización = 0)'),
         Icons.speed,
         isDark,
       );
@@ -29,7 +29,7 @@ mixin _ResultsOutputTabsMixin
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Summary
-          _buildSectionTitle('📊 Resumen de Optimización', theme),
+          _buildSectionTitle(tr('📊 Resumen de Optimización'), theme),
           const SizedBox(height: 12),
           Wrap(
             spacing: 12,
@@ -43,35 +43,35 @@ mixin _ResultsOutputTabsMixin
                 isDark,
               ),
               _buildMetricCard(
-                'Const. Plegadas',
+                tr('Const. Plegadas'),
                 '${metrics.constantsFolded}',
                 Icons.compress,
                 Colors.blue,
                 isDark,
               ),
               _buildMetricCard(
-                'Cód. Muerto',
+                tr('Cód. Muerto'),
                 '${metrics.deadCodeRemoved}',
                 Icons.delete_sweep,
                 Colors.red,
                 isDark,
               ),
               _buildMetricCard(
-                'Simplificadas',
+                tr('Simplificadas'),
                 '${metrics.expressionsSimplified}',
                 Icons.straighten,
                 Colors.green,
                 isDark,
               ),
               _buildMetricCard(
-                'Flujo Ctrl.',
+                tr('Flujo Ctrl.'),
                 '${metrics.controlFlowOptimized}',
                 Icons.alt_route,
                 Colors.orange,
                 isDark,
               ),
               _buildMetricCard(
-                'Reducción',
+                tr('Reducción'),
                 '${metrics.sizeReductionPercent.toStringAsFixed(1)}%',
                 Icons.trending_down,
                 metrics.sizeReductionPercent > 0 ? Colors.green : Colors.grey,
@@ -83,7 +83,7 @@ mixin _ResultsOutputTabsMixin
           const SizedBox(height: 24),
 
           // Optimization passes
-          _buildSectionTitle('🔄 Pasadas de Optimización', theme),
+          _buildSectionTitle(tr('🔄 Pasadas de Optimización'), theme),
           const SizedBox(height: 12),
           ...optimizationResult.passResults.map((pass) {
             return Card(
@@ -118,7 +118,7 @@ mixin _ResultsOutputTabsMixin
           // Changes log
           if (optimizationResult.passResults
               .any((p) => p.changes.isNotEmpty)) ...[
-            _buildSectionTitle('📋 Cambios Aplicados', theme),
+            _buildSectionTitle(tr('📋 Cambios Aplicados'), theme),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(12),
@@ -171,9 +171,9 @@ mixin _ResultsOutputTabsMixin
         children: [
           Container(
             padding: const EdgeInsets.all(12),
-            child: const Text(
-              'Generación de código detenida debido a errores en la validación estructural.',
-              style: TextStyle(fontWeight: FontWeight.bold),
+            child: Text(
+              tr('Generación de código detenida debido a errores en la validación estructural.'),
+              style: const TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
           Expanded(
@@ -185,7 +185,7 @@ mixin _ResultsOutputTabsMixin
       );
     }
     final code = widget.result.generatedCode ??
-        'Generación de código pendiente (Fase 5)';
+        tr('Generación de código pendiente (Fase 5)');
 
     return Column(
       children: [
@@ -204,23 +204,23 @@ mixin _ResultsOutputTabsMixin
             children: [
               const Icon(Icons.code, size: 20),
               const SizedBox(width: 8),
-              const Text(
-                'Código C Generado',
-                style: TextStyle(fontWeight: FontWeight.bold),
+              Text(
+                tr('Código C Generado'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
               ),
               const Spacer(),
               TextButton.icon(
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: code));
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Código copiado al portapapeles'),
-                      duration: Duration(seconds: 2),
+                    SnackBar(
+                      content: Text(tr('Código copiado al portapapeles')),
+                      duration: const Duration(seconds: 2),
                     ),
                   );
                 },
                 icon: const Icon(Icons.copy, size: 18),
-                label: const Text('Copiar'),
+                label: Text(tr('Copiar')),
               ),
             ],
           ),

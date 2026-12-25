@@ -13,7 +13,7 @@ class SemanticError {
       {String? nodeId}) {
     return CompilerError.semantic(
       code: CompilerErrorCode.undeclaredVariable,
-      message: 'Variable no declarada: $variableName',
+      message: tr('Variable no declarada: {0}', [variableName]),
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
   }
@@ -23,7 +23,7 @@ class SemanticError {
       {String? nodeId}) {
     return CompilerError.semantic(
       code: CompilerErrorCode.duplicateDeclaration,
-      message: 'Variable ya declarada: $variableName',
+      message: tr('Variable ya declarada: {0}', [variableName]),
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
   }
@@ -36,9 +36,10 @@ class SemanticError {
   }) {
     return CompilerError.semantic(
       code: CompilerErrorCode.typeMismatch,
-      message:
-          'Incompatibilidad de tipos: se esperaba ${expected.cRepresentation}, '
-          'pero se encontró ${actual.cRepresentation}',
+      message: tr(
+          'Incompatibilidad de tipos: se esperaba {0}, '
+          'pero se encontró {1}',
+          [expected.cRepresentation, actual.cRepresentation]),
       severity: CompilerSeverity.warning,
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
@@ -53,8 +54,10 @@ class SemanticError {
   }) {
     return CompilerError.semantic(
       code: CompilerErrorCode.invalidOperation,
-      message: 'Operación inválida: $operator no puede aplicarse a '
-          '${leftType.cRepresentation} y ${rightType.cRepresentation}',
+      message: tr(
+          'Operación inválida: {0} no puede aplicarse a '
+          '{1} y {2}',
+          [operator, leftType.cRepresentation, rightType.cRepresentation]),
       severity: CompilerSeverity.warning,
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
@@ -65,7 +68,7 @@ class SemanticError {
       {String? nodeId}) {
     return CompilerError.semantic(
       code: CompilerErrorCode.uninitializedVariable,
-      message: 'Variable posiblemente no inicializada: $variableName',
+      message: tr('Variable posiblemente no inicializada: {0}', [variableName]),
       severity: CompilerSeverity.warning,
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
@@ -75,7 +78,7 @@ class SemanticError {
   static CompilerError unusedVariable(String variableName, {String? nodeId}) {
     return CompilerError.semantic(
       code: CompilerErrorCode.unusedVariable,
-      message: 'Variable declarada pero no usada: $variableName',
+      message: tr('Variable declarada pero no usada: {0}', [variableName]),
       severity: CompilerSeverity.warning,
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
@@ -85,7 +88,7 @@ class SemanticError {
   static CompilerError divisionByZero({String? nodeId}) {
     return CompilerError.semantic(
       code: CompilerErrorCode.divisionByZero,
-      message: 'División por cero detectada',
+      message: tr('División por cero detectada'),
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
   }
@@ -97,8 +100,8 @@ class SemanticError {
   }) {
     return CompilerError.semantic(
       code: CompilerErrorCode.invalidArrayIndex,
-      message:
-          'El índice del arreglo debe ser entero, pero es ${indexType.cRepresentation}',
+      message: tr('El índice del arreglo debe ser entero, pero es {0}',
+          [indexType.cRepresentation]),
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
   }
@@ -107,7 +110,7 @@ class SemanticError {
   static CompilerError outOfScope(String variableName, {String? nodeId}) {
     return CompilerError.semantic(
       code: CompilerErrorCode.outOfScope,
-      message: 'Variable fuera de alcance: $variableName',
+      message: tr('Variable fuera de alcance: {0}', [variableName]),
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
   }
@@ -120,8 +123,8 @@ class SemanticError {
   }) {
     return CompilerError.semantic(
       code: CompilerErrorCode.invalidTypeConversion,
-      message:
-          'No se puede convertir de ${from.cRepresentation} a ${to.cRepresentation}',
+      message: tr('No se puede convertir de {0} a {1}',
+          [from.cRepresentation, to.cRepresentation]),
       location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,
     );
   }

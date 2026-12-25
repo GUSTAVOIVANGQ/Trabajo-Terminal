@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../l10n/app_text.dart';
 
 enum AppThemeMode { light, dark, system }
 
@@ -62,11 +63,11 @@ class ThemeService extends ChangeNotifier {
   String getThemeName() {
     switch (_currentTheme) {
       case AppThemeMode.light:
-        return 'Modo Claro';
+        return tr('Modo Claro');
       case AppThemeMode.dark:
-        return 'Modo Oscuro';
+        return tr('Modo Oscuro');
       case AppThemeMode.system:
-        return 'Sistema';
+        return tr('Sistema');
     }
   }
 

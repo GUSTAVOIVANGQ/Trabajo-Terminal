@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../compiler/program_flow.dart';
 import '../compiler/symbol_table.dart';
 import '../models/flow_keywords.dart';
+import '../l10n/app_text.dart';
 
 /// Palabras que el C generado ya usa para otra cosa.
 const Set<String> _reservedNames = {
@@ -15,11 +16,11 @@ const Set<String> _reservedNames = {
 /// Explica por qué [name] no sirve como nombre en C, o null si es válido.
 String? cNameError(String name) {
   if (!RegExp(r'^[A-Za-z_]\w*$').hasMatch(name)) {
-    return 'Usa solo letras sin acento, números y _';
+    return tr('Usa solo letras sin acento, números y _');
   }
   if (_reservedNames.contains(name) ||
       FlowKeywords.mainProgramWords.contains(FlowKeywords.fold(name))) {
-    return 'Usa otro nombre: "$name" está reservado';
+    return tr('Usa otro nombre: "{0}" está reservado', [name]);
   }
   return null;
 }
@@ -72,18 +73,18 @@ class FunctionParametersEditor extends StatelessWidget {
     required this.onChanged,
   });
 
-  static const List<_ParameterType> _types = [
-    (label: 'Entero (int)', prefix: 'int', suffix: ''),
-    (label: 'Decimal (float)', prefix: 'float', suffix: ''),
-    (label: 'Decimal largo (double)', prefix: 'double', suffix: ''),
-    (label: 'Carácter (char)', prefix: 'char', suffix: ''),
-    (label: 'Texto (string)', prefix: 'string', suffix: ''),
-    (label: 'Lógico (bool)', prefix: 'bool', suffix: ''),
-    (label: 'Arreglo de enteros', prefix: 'int', suffix: '[]'),
-    (label: 'Arreglo de decimales', prefix: 'float', suffix: '[]'),
-    (label: 'Puntero a entero', prefix: 'int *', suffix: ''),
-    (label: 'Puntero a decimal', prefix: 'float *', suffix: ''),
-  ];
+  static List<_ParameterType> get _types => [
+        (label: tr('Entero (int)'), prefix: 'int', suffix: ''),
+        (label: tr('Decimal (float)'), prefix: 'float', suffix: ''),
+        (label: tr('Decimal largo (double)'), prefix: 'double', suffix: ''),
+        (label: tr('Carácter (char)'), prefix: 'char', suffix: ''),
+        (label: tr('Texto (string)'), prefix: 'string', suffix: ''),
+        (label: tr('Lógico (bool)'), prefix: 'bool', suffix: ''),
+        (label: tr('Arreglo de enteros'), prefix: 'int', suffix: '[]'),
+        (label: tr('Arreglo de decimales'), prefix: 'float', suffix: '[]'),
+        (label: tr('Puntero a entero'), prefix: 'int *', suffix: ''),
+        (label: tr('Puntero a decimal'), prefix: 'float *', suffix: ''),
+      ];
 
   /// Clave que comparten las formas de escribir un tipo: "", "int" y "entero".
   static String _typeKey(String prefix, String suffix) {
@@ -100,7 +101,7 @@ class FunctionParametersEditor extends StatelessWidget {
     final name = parameter.name.text.trim();
     final repeated =
         parameters.where((other) => other.name.text.trim() == name).length > 1;
-    return repeated ? 'Este nombre está repetido' : cNameError(name);
+    return repeated ? tr('Este nombre está repetido') : cNameError(name);
   }
 
   @override
@@ -109,22 +110,22 @@ class FunctionParametersEditor extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Ocupa todo el ancho para que la lista quede a la izquierda.
-        const SizedBox(
+        SizedBox(
           width: double.infinity,
-          child:
-              Text('Parámetros', style: TextStyle(fontWeight: FontWeight.bold)),
+          child: Text(tr('Parámetros'),
+              style: const TextStyle(fontWeight: FontWeight.bold)),
         ),
         if (parameters.isEmpty)
-          const Padding(
-            padding: EdgeInsets.only(top: 4),
-            child: Text('La función no recibe datos',
-                style: TextStyle(fontSize: 12)),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(tr('La función no recibe datos'),
+                style: const TextStyle(fontSize: 12)),
           ),
         for (final parameter in parameters) _buildParameter(context, parameter),
         TextButton.icon(
           onPressed: onAdd,
           icon: const Icon(Icons.add),
-          label: const Text('Agregar parámetro'),
+          label: Text(tr('Agregar parámetro')),
         ),
       ],
     );
@@ -154,7 +155,7 @@ class FunctionParametersEditor extends StatelessWidget {
                 TextField(
                   controller: parameter.name,
                   decoration: InputDecoration(
-                    labelText: 'Nombre',
+                    labelText: tr('Nombre'),
                     errorText: nameError(parameter, parameters),
                     errorMaxLines: 2,
                     isDense: true,
@@ -168,10 +169,10 @@ class FunctionParametersEditor extends StatelessWidget {
                 DropdownButtonFormField<String>(
                   value: current,
                   isExpanded: true,
-                  decoration: const InputDecoration(
-                    labelText: 'Tipo',
+                  decoration: InputDecoration(
+                    labelText: tr('Tipo'),
                     isDense: true,
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                   ),
                   items: [
                     for (final type in types)
@@ -195,7 +196,7 @@ class FunctionParametersEditor extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Quitar parámetro',
+            tooltip: tr('Quitar parámetro'),
             onPressed: () => onRemove(parameter),
           ),
         ],
