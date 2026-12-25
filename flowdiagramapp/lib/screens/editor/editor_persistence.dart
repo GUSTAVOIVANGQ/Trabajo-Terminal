@@ -1,7 +1,12 @@
 part of '../editor_screen.dart';
 
 /// Carga, guardado, autoguardado y navegación con cambios sin guardar.
-mixin _EditorPersistenceMixin on _EditorScreenStateBase, _EditorHistoryMixin {
+mixin _EditorPersistenceMixin
+    on
+        _EditorScreenStateBase,
+        _EditorHistoryMixin,
+        _EditorConnectionsMixin,
+        _EditorNodesMixin {
   void _loadDiagram(SavedDiagram diagram) {
     final loadedNodes = _cloneNodes(diagram.nodes);
     final loadedNodeById = {for (final node in loadedNodes) node.id: node};
@@ -26,6 +31,9 @@ mixin _EditorPersistenceMixin on _EditorScreenStateBase, _EditorHistoryMixin {
     });
 
     _resetHistoryFromCurrentState();
+
+    _keepDiagramFitted = true;
+    _fitDiagramAfterLayout();
   }
 
   Future<void> _initializeAutoSave() async {

@@ -15,6 +15,7 @@ import 'load_diagram_screen.dart';
 import '../widgets/save_diagram_dialog.dart';
 import '../models/diagram_node.dart';
 import '../models/diagram_text.dart';
+import '../models/diagram_view.dart';
 import '../models/diagram_validator.dart';
 import '../models/saved_diagram.dart';
 import '../models/terminal_info.dart';
@@ -81,6 +82,10 @@ abstract class _EditorScreenStateBase extends State<EditorScreen> {
   Offset panOffset = Offset.zero;
   double currentScale = 1.0;
   bool isConnecting = false;
+
+  /// Mientras nadie toque el editor, la vista se reajusta si el lienzo cambia
+  /// de tamaño (por ejemplo, al terminar de cerrarse el teclado).
+  bool _keepDiagramFitted = false;
 
   // Variables para manejar zoom con punto focal
   double _scaleStart = 1.0;
@@ -165,10 +170,12 @@ class _EditorScreenState extends _EditorScreenStateBase
         _EditorPersistenceMixin,
         _EditorExportMixin,
         _EditorTourMixin,
-        _EditorLayoutMixin {
+        _EditorLayoutMixin,
+        WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
 
     // Inicializar el controlador de tutorial automático
     _tutorialController = AutoTutorialController(
@@ -229,7 +236,13 @@ class _EditorScreenState extends _EditorScreenStateBase
   }
 
   @override
+  void didChangeMetrics() {
+    if (_keepDiagramFitted) _fitDiagramAfterLayout();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _autoSaveTimer?.cancel();
     _tutorialController.dispose();
     super.dispose();
@@ -249,90 +262,93 @@ class _EditorScreenState extends _EditorScreenStateBase
       },
       child: Focus(
         autofocus: true,
-        child: Scaffold(
-          appBar: AppBar(
-            title: Text(currentDiagram?.name ?? 'Diagrama de Flujo',
-                style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.bold)),
-            elevation: 0,
-            iconTheme: const IconThemeData(color: Colors.white),
-            flexibleSpace: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Color(0xFF4A00E0),
-                    Color(0xFF8E2DE2),
-                    Color(0xFF4CA1AF)
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+        child: Listener(
+          onPointerDown: (_) => _keepDiagramFitted = false,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(currentDiagram?.name ?? 'Diagrama de Flujo',
+                  style: const TextStyle(
+                      color: Colors.white, fontWeight: FontWeight.bold)),
+              elevation: 0,
+              iconTheme: const IconThemeData(color: Colors.white),
+              flexibleSpace: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFF4A00E0),
+                      Color(0xFF8E2DE2),
+                      Color(0xFF4CA1AF)
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
               ),
-            ),
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back),
-              onPressed: () => _handleBackNavigation(context),
-            ),
-            actions: _buildAppBarActions(),
-          ),
-          body: Row(
-            children: [
-              // Panel lateral con pestañas para símbolos y conceptos
-              Container(
-                key: _editorSidePanelKey,
-                child: EditorSidePanel(
-                  onNodeSelected: (nodeType) {
-                    // No seleccionar automáticamente el nodo si estamos en modo conexión
-                    _addNode(nodeType, autoSelect: !isConnecting);
-                  },
-                  onConceptSelected: (conceptType) {
-                    _addConcept(conceptType);
-                  },
-                ),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => _handleBackNavigation(context),
               ),
+              actions: _buildAppBarActions(),
+            ),
+            body: Row(
+              children: [
+                // Panel lateral con pestañas para símbolos y conceptos
+                Container(
+                  key: _editorSidePanelKey,
+                  child: EditorSidePanel(
+                    onNodeSelected: (nodeType) {
+                      // No seleccionar automáticamente el nodo si estamos en modo conexión
+                      _addNode(nodeType, autoSelect: !isConnecting);
+                    },
+                    onConceptSelected: (conceptType) {
+                      _addConcept(conceptType);
+                    },
+                  ),
+                ),
 
-              // Área principal del canvas
-              Expanded(
-                child: Stack(
-                  children: [
-                    _buildCanvas(),
+                // Área principal del canvas
+                Expanded(
+                  child: Stack(
+                    children: [
+                      _buildCanvas(),
 
-                    // Indicador visual cuando estamos en modo conexión
-                    if (isConnecting) _buildConnectingIndicator(),
+                      // Indicador visual cuando estamos en modo conexión
+                      if (isConnecting) _buildConnectingIndicator(),
 
-                    // ── Toolbar flotante de nodo seleccionado ──
-                    if (selectedNode != null && !isConnecting)
-                      _buildSelectedNodeToolbar(),
+                      // ── Toolbar flotante de nodo seleccionado ──
+                      if (selectedNode != null && !isConnecting)
+                        _buildSelectedNodeToolbar(),
 
-                    // ── Toolbar de conexión seleccionada ──
-                    if (selectedConnection != null && !isConnecting)
-                      _buildSelectedConnectionToolbar(),
+                      // ── Toolbar de conexión seleccionada ──
+                      if (selectedConnection != null && !isConnecting)
+                        _buildSelectedConnectionToolbar(),
 
-                    // ── Barra de control del tutorial automático ──
-                    ListenableBuilder(
-                      listenable: _tutorialController,
-                      builder: (ctx, _) {
-                        if (!_tutorialController.state.isActive) {
-                          return const SizedBox.shrink();
-                        }
-                        return Positioned(
-                          bottom: 100 + MediaQuery.of(context).padding.bottom,
-                          left: 0,
-                          right: 0,
-                          child: Center(
-                            child: AutoTutorialControlBar(
-                              controller: _tutorialController,
+                      // ── Barra de control del tutorial automático ──
+                      ListenableBuilder(
+                        listenable: _tutorialController,
+                        builder: (ctx, _) {
+                          if (!_tutorialController.state.isActive) {
+                            return const SizedBox.shrink();
+                          }
+                          return Positioned(
+                            bottom: 100 + MediaQuery.of(context).padding.bottom,
+                            left: 0,
+                            right: 0,
+                            child: Center(
+                              child: AutoTutorialControlBar(
+                                controller: _tutorialController,
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    ),
-                  ],
+                          );
+                        },
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
+            floatingActionButton: _buildZoomControls(),
           ),
-          floatingActionButton: _buildZoomControls(),
         ),
       ),
     );

@@ -601,13 +601,7 @@ mixin _EditorLayoutMixin
               ),
               const SizedBox(height: 8),
               FloatingActionButton(
-                onPressed: () {
-                  setState(() {
-                    // Resetear el desplazamiento y la escala
-                    panOffset = Offset.zero;
-                    currentScale = 1.0;
-                  });
-                },
+                onPressed: _fitDiagram,
                 heroTag: 'center',
                 tooltip: 'Centrar diagrama',
                 child: const Icon(Icons.center_focus_strong),

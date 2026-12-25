@@ -11,30 +11,39 @@ mixin _EditorConceptsMixin
       (MediaQuery.of(context).size.height / 2 - panOffset.dy) / currentScale,
     );
 
+    final words = DiagramLanguageService().words;
+
     switch (conceptType) {
       // ==========================================
       // FASE 1: Nodos simples (1 símbolo)
       // ==========================================
       case ProgrammingConceptType.scanf:
-        _addScanfConcept(centerPosition);
+        _addSimpleConcept(
+            conceptType, NodeType.data, centerPosition, '${words.readLabel} x');
         break;
       case ProgrammingConceptType.printf:
-        _addPrintfConcept(centerPosition);
+        _addSimpleConcept(conceptType, NodeType.data, centerPosition,
+            '${words.writeLabel} "Resultado:", x');
         break;
       case ProgrammingConceptType.declareInt:
-        _addDeclareIntConcept(centerPosition);
+        _addSimpleConcept(
+            conceptType, NodeType.process, centerPosition, 'int x = 0');
         break;
       case ProgrammingConceptType.assignment:
-        _addAssignmentConcept(centerPosition);
+        _addSimpleConcept(
+            conceptType, NodeType.process, centerPosition, 'x = valor');
         break;
       case ProgrammingConceptType.function:
-        _addFunctionConcept(centerPosition);
+        _addSimpleConcept(conceptType, NodeType.predefinedProcess,
+            centerPosition, 'miFuncion()');
         break;
       case ProgrammingConceptType.struct:
-        _addStructConcept(centerPosition);
+        _addSimpleConcept(conceptType, NodeType.process, centerPosition,
+            'struct Punto { int x; int y; }');
         break;
       case ProgrammingConceptType.pointer:
-        _addPointerConcept(centerPosition);
+        _addSimpleConcept(
+            conceptType, NodeType.process, centerPosition, 'int *ptr = NULL');
         break;
 
       // ==========================================
@@ -62,180 +71,26 @@ mixin _EditorConceptsMixin
   // FASE 1: Implementación de conceptos simples
   // ==========================================
 
-  /// Agrega un nodo de entrada scanf() - Símbolo ISO 5807: Paralelogramo (data)
-  void _addScanfConcept(Offset position) {
-    final node = DiagramNode(
+  /// Agrega un concepto de un solo símbolo, después de personalizarlo.
+  Future<void> _addSimpleConcept(
+    ProgrammingConceptType concept,
+    NodeType nodeType,
+    Offset position,
+    String text,
+  ) async {
+    final added = await _addNewNode(DiagramNode(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: NodeType.data,
+      type: nodeType,
       position: position,
-      text: 'scanf("%d", &x)',
-    );
-
-    setState(() {
-      nodes.add(node);
-      selectedNode = node;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
+      text: text,
+    ));
+    if (!added) return;
 
     _metricsService.trackUserAction(
       action: 'concepto_agregado',
       category: 'editor',
-      metadata: {'concept_type': 'scanf', 'node_type': 'data'},
+      metadata: {'concept_type': concept.name, 'node_type': nodeType.name},
     );
-
-    // Mostrar diálogo para personalizar
-    _editSelectedNode();
-  }
-
-  /// Agrega un nodo de salida printf() - Símbolo ISO 5807: Paralelogramo (data)
-  void _addPrintfConcept(Offset position) {
-    final node = DiagramNode(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: NodeType.data,
-      position: position,
-      text: 'printf("Resultado: %d\\n", x)',
-    );
-
-    setState(() {
-      nodes.add(node);
-      selectedNode = node;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
-
-    _metricsService.trackUserAction(
-      action: 'concepto_agregado',
-      category: 'editor',
-      metadata: {'concept_type': 'printf', 'node_type': 'data'},
-    );
-
-    _editSelectedNode();
-  }
-
-  /// Agrega un nodo de declaración de entero - Símbolo ISO 5807: Rectángulo (process)
-  void _addDeclareIntConcept(Offset position) {
-    final node = DiagramNode(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: NodeType.process,
-      position: position,
-      text: 'int x = 0',
-    );
-
-    setState(() {
-      nodes.add(node);
-      selectedNode = node;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
-
-    _metricsService.trackUserAction(
-      action: 'concepto_agregado',
-      category: 'editor',
-      metadata: {'concept_type': 'declareInt', 'node_type': 'process'},
-    );
-
-    _editSelectedNode();
-  }
-
-  /// Agrega un nodo de asignación - Símbolo ISO 5807: Rectángulo (process)
-  void _addAssignmentConcept(Offset position) {
-    final node = DiagramNode(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: NodeType.process,
-      position: position,
-      text: 'x = valor',
-    );
-
-    setState(() {
-      nodes.add(node);
-      selectedNode = node;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
-
-    _metricsService.trackUserAction(
-      action: 'concepto_agregado',
-      category: 'editor',
-      metadata: {'concept_type': 'assignment', 'node_type': 'process'},
-    );
-
-    _editSelectedNode();
-  }
-
-  /// Agrega un nodo de función/subproceso - Símbolo ISO 5807: Rectángulo con doble línea (predefinedProcess)
-  void _addFunctionConcept(Offset position) {
-    final node = DiagramNode(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: NodeType.predefinedProcess,
-      position: position,
-      text: 'miFuncion()',
-    );
-
-    setState(() {
-      nodes.add(node);
-      selectedNode = node;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
-
-    _metricsService.trackUserAction(
-      action: 'concepto_agregado',
-      category: 'editor',
-      metadata: {'concept_type': 'function', 'node_type': 'predefinedProcess'},
-    );
-
-    _editSelectedNode();
-  }
-
-  /// Agrega un nodo de estructura (struct) - Símbolo ISO 5807: Rectángulo (process)
-  void _addStructConcept(Offset position) {
-    final node = DiagramNode(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: NodeType.process,
-      position: position,
-      text: 'struct Punto { int x; int y; }',
-    );
-
-    setState(() {
-      nodes.add(node);
-      selectedNode = node;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
-
-    _metricsService.trackUserAction(
-      action: 'concepto_agregado',
-      category: 'editor',
-      metadata: {'concept_type': 'struct', 'node_type': 'process'},
-    );
-
-    _editSelectedNode();
-  }
-
-  /// Agrega un nodo de puntero - Símbolo ISO 5807: Rectángulo (process)
-  void _addPointerConcept(Offset position) {
-    final node = DiagramNode(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      type: NodeType.process,
-      position: position,
-      text: 'int *ptr = NULL',
-    );
-
-    setState(() {
-      nodes.add(node);
-      selectedNode = node;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
-
-    _metricsService.trackUserAction(
-      action: 'concepto_agregado',
-      category: 'editor',
-      metadata: {'concept_type': 'pointer', 'node_type': 'process'},
-    );
-
-    _editSelectedNode();
   }
 
   // ==========================================

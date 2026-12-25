@@ -31,6 +31,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
   List<SavedDiagram> _templates = [];
   bool _isLoading = true;
   bool _hasShownWelcome = false;
+  final TextEditingController _searchController = TextEditingController();
 
   final GlobalKey _bottomNavKey = GlobalKey();
   final GlobalKey _createBtnKey = GlobalKey();
@@ -43,6 +44,12 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     super.initState();
     _loadData();
     _checkFirstTime();
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
   }
 
   String? _getCurrentUserId() {
@@ -427,13 +434,27 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
               ],
             ),
             child: TextField(
+              controller: _searchController,
+              textInputAction: TextInputAction.search,
+              onChanged: (_) => setState(() {}),
+              // Sin esto, el teclado reaparece al volver del editor.
+              onTapOutside: (_) =>
+                  FocusManager.instance.primaryFocus?.unfocus(),
               style: TextStyle(color: isDark ? Colors.white : Colors.black87),
               decoration: InputDecoration(
-                hintText: 'Search',
+                hintText: 'Buscar por nombre',
                 hintStyle:
                     TextStyle(color: isDark ? Colors.grey[400] : Colors.grey),
                 prefixIcon: Icon(Icons.search,
                     color: isDark ? Colors.grey[400] : Colors.grey),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        icon: const Icon(Icons.close),
+                        tooltip: 'Borrar búsqueda',
+                        color: isDark ? Colors.grey[400] : Colors.grey,
+                        onPressed: () => setState(_searchController.clear),
+                      ),
                 border: InputBorder.none,
                 contentPadding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -499,7 +520,9 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isHome = _currentIndex == 0;
-    final items = isHome ? _diagrams : _templates;
+    final allItems = isHome ? _diagrams : _templates;
+    final query = _searchController.text;
+    final items = allItems.where((item) => item.matchesSearch(query)).toList();
     final title = isHome ? 'Mis Diagramas' : 'Plantillas Disponibles';
 
     return Column(
@@ -520,9 +543,12 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
           child: items.isEmpty
               ? Center(
                   child: Text(
-                    isHome
-                        ? 'No hay diagramas guardados'
-                        : 'No hay plantillas disponibles',
+                    allItems.isNotEmpty
+                        ? 'Ningún nombre coincide con "${query.trim()}"'
+                        : isHome
+                            ? 'No hay diagramas guardados'
+                            : 'No hay plantillas disponibles',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                         color: isDark ? Colors.grey[400] : Colors.grey[700]),
                   ),

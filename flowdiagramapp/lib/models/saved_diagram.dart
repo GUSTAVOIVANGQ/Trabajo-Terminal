@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../models/diagram_node.dart';
+import '../models/flow_keywords.dart';
 import 'dart:ui';
 
 class SavedDiagram {
@@ -24,6 +25,15 @@ class SavedDiagram {
     this.isTemplate = false,
     this.userId,
   });
+
+  /// Indica si el nombre contiene todas las palabras de [query], sin importar
+  /// mayúsculas, acentos ni orden.
+  bool matchesSearch(String query) {
+    final foldedName = FlowKeywords.fold(name);
+    return FlowKeywords.fold(query)
+        .split(RegExp(r'\s+'))
+        .every(foldedName.contains);
+  }
 
   // Crear una copia del diagrama con un nuevo ID u otros campos modificados
   SavedDiagram copyWith({

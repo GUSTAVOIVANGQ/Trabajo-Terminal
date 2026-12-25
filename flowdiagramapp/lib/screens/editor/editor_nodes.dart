@@ -24,7 +24,32 @@ mixin _EditorNodesMixin
     });
   }
 
-  void _addNode(NodeType nodeType, {bool autoSelect = true}) {
+  /// Acomoda la vista para que se vea el diagrama.
+  void _fitDiagram() {
+    final canvas = _canvasKey.currentContext?.size;
+    if (canvas == null) return;
+
+    // El lienzo sigue por debajo de la barra de navegación del teléfono.
+    final hidden = MediaQuery.of(context).padding.bottom;
+    final view = DiagramView.fit(
+      nodes,
+      Size(canvas.width, canvas.height - hidden),
+      minScale: _minZoomScale,
+    );
+    setState(() {
+      panOffset = view.pan;
+      currentScale = view.scale;
+    });
+  }
+
+  /// Igual que [_fitDiagram], cuando el lienzo ya tenga su tamaño nuevo.
+  void _fitDiagramAfterLayout() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _fitDiagram();
+    });
+  }
+
+  Future<void> _addNode(NodeType nodeType, {bool autoSelect = true}) async {
     final node = DiagramNode(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       type: nodeType,
@@ -34,14 +59,7 @@ mixin _EditorNodesMixin
       ),
     );
 
-    setState(() {
-      nodes.add(node);
-      if (autoSelect) {
-        selectedNode = node;
-      }
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
+    if (!await _addNewNode(node, select: autoSelect)) return;
 
     // Registrar métrica de creación de nodo
     _metricsService.trackUserAction(
@@ -49,58 +67,82 @@ mixin _EditorNodesMixin
       category: 'editor',
       metadata: {'node_type': nodeType.toString()},
     );
+  }
 
-    // Mostrar diálogo para editar el nodo recién creado
-    _editSelectedNode();
+  /// Muestra el diálogo de un nodo nuevo y lo agrega al diagrama solo si se
+  /// guarda. Devuelve si se agregó.
+  Future<bool> _addNewNode(DiagramNode node, {bool select = true}) async {
+    final result = await _showNodeDialog(node);
+    if (result == null || !mounted) return false;
+
+    setState(() {
+      nodes.add(node);
+      if (select) {
+        selectedNode = node;
+        selectedConnection = null;
+      }
+      _applyNodeDialogResult(node, result);
+      _hasUnsavedChanges = true;
+    });
+    _recordHistoryState();
+    return true;
   }
 
   Future<void> _editSelectedNode() async {
-    if (selectedNode == null) return;
+    final node = selectedNode;
+    if (node == null) return;
 
-    final dynamic result = await showDialog<dynamic>(
+    final result = await _showNodeDialog(node);
+    if (result == null || !mounted) return;
+
+    setState(() {
+      _applyNodeDialogResult(node, result);
+      _hasUnsavedChanges = true;
+    });
+    _recordHistoryState();
+  }
+
+  Future<dynamic> _showNodeDialog(DiagramNode node) {
+    return showDialog<dynamic>(
       context: context,
       builder: (context) => NodeEditorDialog(
-        node: selectedNode!,
+        node: node,
         // Si el diagrama ya tiene inicio, lo normal es que falte el fin.
-        newTerminalRole: nodes.any((node) =>
-                node != selectedNode && TerminalInfo.of(node).isMainStart)
+        newTerminalRole: nodes.any(
+                (other) => other != node && TerminalInfo.of(other).isMainStart)
             ? TerminalRole.end
             : TerminalRole.start,
       ),
     );
+  }
 
-    if (result != null) {
-      setState(() {
-        // Si el resultado es un NodeDialogResult (condición de bucle o switch)
-        if (result is NodeDialogResult) {
-          selectedNode!.text = result.text;
+  void _applyNodeDialogResult(DiagramNode node, dynamic result) {
+    // Si el resultado es un NodeDialogResult (condición de bucle o switch)
+    if (result is NodeDialogResult) {
+      node.text = result.text;
 
-          // Si se debe generar la estructura de bucle
-          if (result.generateLoopStructure) {
-            _generateLoopStructure(
-              selectedNode!,
-              result.loopVariable ?? '',
-              result.loopLimit ?? '',
-              result.loopCondition ?? '<',
-            );
-          }
+      // Si se debe generar la estructura de bucle
+      if (result.generateLoopStructure) {
+        _generateLoopStructure(
+          node,
+          result.loopVariable ?? '',
+          result.loopLimit ?? '',
+          result.loopCondition ?? '<',
+        );
+      }
 
-          // Si se debe generar la estructura de switch-case
-          if (result.generateSwitchStructure) {
-            _generateSwitchStructure(
-              selectedNode!,
-              result.switchVariable ?? '',
-              result.switchCases ?? [],
-              result.hasDefaultCase,
-            );
-          }
-        } else if (result is String) {
-          // Si es solo un String, actualizar el texto normalmente
-          selectedNode!.text = result;
-        }
-        _hasUnsavedChanges = true;
-      });
-      _recordHistoryState();
+      // Si se debe generar la estructura de switch-case
+      if (result.generateSwitchStructure) {
+        _generateSwitchStructure(
+          node,
+          result.switchVariable ?? '',
+          result.switchCases ?? [],
+          result.hasDefaultCase,
+        );
+      }
+    } else if (result is String) {
+      // Si es solo un String, actualizar el texto normalmente
+      node.text = result;
     }
   }
 
