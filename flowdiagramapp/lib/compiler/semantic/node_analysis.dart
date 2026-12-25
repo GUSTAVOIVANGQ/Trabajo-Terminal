@@ -305,18 +305,11 @@ extension _SemanticNodeAnalysis on DiagramSemanticAnalyzer {
     final text = node.text.trim();
     if (text.isEmpty) return;
 
-    final lowerText = text.toLowerCase();
+    final action = dataActionOf(node);
+    final isReturn = action == DataVerb.returns;
+    final isInput = action == DataVerb.read;
 
-    // Check if it's a return statement
-    final isReturn = lowerText.startsWith('return') ||
-        lowerText.startsWith('retornar') ||
-        node.metadata['isReturn'] == true;
-
-    final isInput = lowerText.startsWith('leer') ||
-        lowerText.startsWith('ingresar') ||
-        lowerText.startsWith('scanf');
-
-    final tokens = _lexer.tokenize(text, nodeId: node.id);
+    final tokens = _lexer.tokenizeNode(node);
 
     if (isReturn) {
       // For return statements, analyze all identifiers after 'return' keyword

@@ -256,7 +256,7 @@ extension _PainterNodes on FlowDiagramPainter {
 
   void _drawNodeText(Canvas canvas, DiagramNode node) {
     final textSpan = TextSpan(
-      text: node.text,
+      text: DiagramText.ofNode(node, DiagramLanguageService().language),
       style: nodeTextStyle,
     );
 

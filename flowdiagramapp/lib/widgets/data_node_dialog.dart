@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
+import '../models/flow_keywords.dart';
 import '../models/node_dialog_result.dart';
+import '../services/diagram_language_service.dart';
+import 'option_card.dart';
 
 class DataNodeDialog extends StatefulWidget {
   final DiagramNode node;
@@ -31,25 +34,9 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
     _variablesController = TextEditingController();
     _selectedDataType = widget.node.metadata['inputType'] as String? ?? 'auto';
 
-    // Detectar si era salida por palabras clave comunes
-    final outputKeywords = [
-      'mostrar',
-      'imprimir',
-      'escribir',
-      'print',
-      'mostrar'
-    ];
-    final lowerText = text.toLowerCase();
-    if (outputKeywords.any((kw) => lowerText.startsWith(kw))) {
+    final cleaned = FlowKeywords.withoutDataVerb(text);
+    if (FlowKeywords.dataVerb(text) == DataVerb.write) {
       _isInput = false;
-      // Extraer el contenido quitando la palabra clave
-      final cleaned = text
-          .replaceFirst(
-              RegExp(r'^(mostrar|imprimir|escribir|print)\s*',
-                  caseSensitive: false),
-              '')
-          .trim();
-
       final stringMatch =
           RegExp(r'^"([^"]*)"(?:,\s*(.*))?$').firstMatch(cleaned);
       if (stringMatch != null) {
@@ -62,11 +49,6 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
       }
     } else {
       _isInput = true;
-      final cleaned = text
-          .replaceFirst(
-              RegExp(r'^(leer|ingresar|input|read)\s*', caseSensitive: false),
-              '')
-          .trim();
       _inputController.text = cleaned;
     }
   }
@@ -80,10 +62,11 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
   }
 
   String _generateText() {
+    final words = DiagramLanguageService().words;
     if (_isInput) {
       final content = _inputController.text.trim();
       if (content.isEmpty) return '';
-      return 'Leer $content';
+      return '${words.readLabel} $content';
     } else {
       final msg = _messageController.text.trim();
       final vars = _variablesController.text.trim();
@@ -91,11 +74,11 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
       if (msg.isEmpty && vars.isEmpty) return '';
 
       if (msg.isNotEmpty && vars.isNotEmpty) {
-        return 'Mostrar "$msg", $vars';
+        return '${words.writeLabel} "$msg", $vars';
       } else if (msg.isNotEmpty) {
-        return 'Mostrar "$msg"';
+        return '${words.writeLabel} "$msg"';
       } else {
-        return 'Mostrar $vars';
+        return '${words.writeLabel} $vars';
       }
     }
   }
@@ -129,7 +112,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
               Row(
                 children: [
                   Expanded(
-                    child: _OptionCard(
+                    child: OptionCard(
                       label: 'Entrada',
                       description: 'El usuario ingresa un dato',
                       icon: Icons.input,
@@ -139,7 +122,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: _OptionCard(
+                    child: OptionCard(
                       label: 'Salida',
                       description: 'El programa muestra un dato',
                       icon: Icons.output,
@@ -289,65 +272,6 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
           child: const Text('Guardar'),
         ),
       ],
-    );
-  }
-}
-
-/// Tarjeta de opción para seleccionar Entrada o Salida
-class _OptionCard extends StatelessWidget {
-  final String label;
-  final String description;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-
-  const _OptionCard({
-    required this.label,
-    required this.description,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final borderColor = selected
-        ? Theme.of(context).colorScheme.primary
-        : Theme.of(context).colorScheme.outline;
-
-    final contentColor = selected
-        ? Theme.of(context).colorScheme.onPrimaryContainer
-        : Theme.of(context).colorScheme.onSurfaceVariant;
-
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
-        decoration: BoxDecoration(
-          color: selected
-              ? Theme.of(context).colorScheme.primaryContainer
-              : Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: borderColor, width: selected ? 2 : 1),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: contentColor, size: 28),
-            const SizedBox(height: 6),
-            Text(label,
-                style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: contentColor,
-                    fontSize: 14)),
-            const SizedBox(height: 4),
-            Text(description,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                    fontSize: 11, color: contentColor.withOpacity(0.8))),
-          ],
-        ),
-      ),
     );
   }
 }

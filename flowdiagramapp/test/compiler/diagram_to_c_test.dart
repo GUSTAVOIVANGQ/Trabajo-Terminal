@@ -1,0 +1,321 @@
+import 'package:flowdiagramapp/compiler/compiler_pipeline.dart';
+import 'package:flowdiagramapp/models/diagram_node.dart';
+import 'package:flowdiagramapp/models/diagram_validator.dart';
+import 'package:flowdiagramapp/services/template_definitions.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const _types = {
+  't': NodeType.terminal,
+  'p': NodeType.process,
+  'd': NodeType.data,
+  'q': NodeType.decision,
+  'h': NodeType.preparation,
+  's': NodeType.predefinedProcess,
+};
+
+/// Diagrama escrito de forma compacta: la primera letra del ID indica el tipo
+/// de nodo y cada conexión es "origen>destino" o "origen>destino:etiqueta".
+class _Diagram {
+  final Map<String, DiagramNode> _byId;
+  final List<Connection> connections;
+
+  _Diagram._(this._byId, this.connections);
+
+  factory _Diagram(Map<String, String> texts, String flow,
+      {Map<String, Map<String, dynamic>> metadata = const {}}) {
+    final nodes = {
+      for (final entry in texts.entries)
+        entry.key: DiagramNode(
+          id: entry.key,
+          type: _types[entry.key[0]]!,
+          position: Offset.zero,
+          text: entry.value,
+          metadata: {...?metadata[entry.key]},
+        ),
+    };
+    return _Diagram._(nodes, [
+      for (final edge in flow.split(' '))
+        Connection(
+          source: nodes[edge.split('>')[0]]!,
+          target: nodes[edge.split('>')[1].split(':')[0]]!,
+          label: edge.contains(':') ? edge.split(':')[1] : '',
+        ),
+    ]);
+  }
+
+  List<DiagramNode> get nodes => _byId.values.toList();
+
+  CompilationResult compile() => nodes.compile(connections);
+
+  /// Cuerpo del programa en una línea por sentencia, sin comentarios.
+  String code() {
+    final result = compile();
+    expect(result.errors.all.where((e) => e.severity.name == 'error').toList(),
+        isEmpty);
+    expect(result.success, isTrue);
+    return _plain(result.generatedCode!);
+  }
+}
+
+String _plain(String code) => code
+    .split('\n')
+    .map((line) => line.trim())
+    .where((line) =>
+        line.isNotEmpty && !line.startsWith('//') && !line.startsWith('#'))
+    .join('\n');
+
+void main() {
+  group('Decisiones', () {
+    for (final labels in [
+      ['Sí', 'No'],
+      ['Verdadero', 'Falso'],
+      ['Yes', 'No'],
+      ['', ''],
+    ]) {
+      test('ramas con dos nodos, etiquetas $labels', () {
+        final code = _Diagram(
+                {
+              't0': 'Inicio', 'p0': 'int x = 1, y', 'q': 'x > 0', //
+              'p1': 'y = 1', 'p2': 'y = y + 1',
+              'p3': 'y = 5', 'p4': 'y = y - 1',
+              'd': 'Mostrar y', 't1': 'Fin',
+            },
+                't0>p0 p0>q q>p1:${labels[0]} p1>p2 p2>d '
+                'q>p3:${labels[1]} p3>p4 p4>d d>t1')
+            .code();
+        expect(
+            code,
+            contains('if (x > 0) {\ny = 1;\ny = y + 1;\n}\n'
+                'else {\ny = 5;\ny = y - 1;\n}\n'
+                'printf("%d\\n", y);'));
+      });
+    }
+
+    test('rama verdadera vacía invierte la condición', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int x = 1', 'q': 'x > 0', 'p1': 'x = 0', //
+        't1': 'Fin',
+      }, 't0>p0 p0>q q>t1:Sí q>p1:No p1>t1')
+          .code();
+      expect(code, contains('if (!(x > 0)) {\nx = 0;\n}'));
+    });
+
+    test('"y" y "o" son operadores o variables según su posición', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int y = 1, o = 2', 'q': 'y > 0 y o > 1', //
+        'd': 'Mostrar y, o', 't1': 'Fin',
+      }, 't0>p0 p0>q q>d:Sí d>t1 q>t1:No')
+          .code();
+      expect(code, contains('if (y > 0 && o > 1) {'));
+      expect(code, contains('printf("%d %d\\n", y, o);'));
+    });
+  });
+
+  group('Switch', () {
+    const texts = {
+      't0': 'Inicio', 'p0': 'int op', 'd0': 'Leer op', 'p': 'switch(op)', //
+      'd1': 'Mostrar "uno"', 'd2': 'Mostrar "dos"', 'd3': 'Mostrar "otro"',
+      't1': 'Fin',
+    };
+    const expected = 'switch (op) {\ncase 1:\nprintf("uno\\n");\nbreak;\n'
+        'case 2:\nprintf("dos\\n");\nbreak;\n'
+        'default:\nprintf("otro\\n");\nbreak;\n}';
+
+    test('como cadena de comparaciones', () {
+      final code = _Diagram(
+        {...texts, 'q1': 'op == 1', 'q2': 'op == 2'},
+        't0>p0 p0>d0 d0>p p>q1 q1>d1:Sí q1>q2:No q2>d2:Sí q2>d3:No '
+        'd1>t1 d2>t1 d3>t1',
+      ).code();
+      expect(code, contains(expected));
+    });
+
+    test('como una flecha por caso', () {
+      final code = _Diagram(
+        {...texts, 'q1': 'case 1', 'q2': 'case 2', 'q3': 'default'},
+        't0>p0 p0>d0 d0>p p>q1 p>q2 p>q3 q1>d1 q2>d2 q3>d3 '
+        'd1>t1 d2>t1 d3>t1',
+      ).code();
+      expect(code, contains(expected));
+    });
+
+    test('dentro de un ciclo no usa break para salir del ciclo', () {
+      final code = _Diagram(
+        {...texts, 'q1': 'op == 1', 'q2': 'op == 0'},
+        't0>p0 p0>d0 d0>p p>q1 q1>d1:Sí d1>d0 q1>q2:No q2>d2:Sí d2>t1 '
+        'q2>d3:No d3>d0',
+      ).code();
+      expect(code, isNot(contains('switch')));
+      expect(code, contains('else if (op == 0) {\nbreak;\n}'));
+    });
+  });
+
+  group('Ciclos', () {
+    test('la rama que repite puede ser "No"', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int i = 0', 'q': 'i == 3', 'p1': 'i++', //
+        't1': 'Fin',
+      }, 't0>p0 p0>q q>t1:Sí q>p1:No p1>q')
+          .code();
+      expect(code, contains('while (!(i == 3)) {\ni++;\n}'));
+    });
+
+    test('salida anticipada con break', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int i = 0', 'q1': 'i < 9', 'q2': 'i == 5', //
+        'p1': 'i++', 'd': 'Mostrar i', 't1': 'Fin',
+      }, 't0>p0 p0>q1 q1>q2:Sí q1>d:No q2>d:Sí q2>p1:No p1>q1 d>t1')
+          .code();
+      expect(code, contains('if (i == 5) {\nbreak;\n}'));
+      expect('printf'.allMatches(code).length, 1);
+    });
+
+    test('do-while con mensaje de error', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int n', 'd0': 'Leer n', 'q': 'n > 0', //
+        'd1': 'Mostrar "Otra vez"', 't1': 'Fin',
+      }, 't0>p0 p0>d0 d0>q q>t1:Sí q>d1:No d1>d0')
+          .code();
+      expect(code, contains('do {\nscanf("%d", &n);'));
+      expect(code, contains('} while (!(n > 0));'));
+      expect(code, contains('printf("Otra vez\\n");'));
+    });
+
+    test('for anidados: solo se declara fuera lo que se usa fuera', () {
+      final code = _Diagram(
+              {
+            't0': 'Inicio', 'h1': 'for (int i = 0; i < 2; i++)', //
+            'h2': 'for (int j = 0; j < 2; j++)', 'd1': 'Mostrar i, j',
+            'd2': 'Mostrar i', 't1': 'Fin',
+          },
+              't0>h1 h1>h2:Verdadero h2>d1:Verdadero d1>h2 h2>h1:Falso '
+              'h1>d2:Falso d2>t1')
+          .code();
+      expect(
+          code,
+          contains('for (i = 0; i < 2; i++) {\nfor (int j = 0; j < 2; j++) {\n'
+              'printf("%d %d\\n", i, j);\n}\n}\nprintf("%d\\n", i);'));
+    });
+  });
+
+  group('Entrada y salida', () {
+    test('verbos en inglés', () {
+      final diagram = _Diagram({
+        't0': 'Start', 'p': 'int age', 'd0': 'Read age', //
+        'd1': 'Show "Age", age', 'd2': 'Print age + 1', 't1': 'End',
+      }, 't0>p p>d0 d0>d1 d1>d2 d2>t1');
+      expect(
+          DiagramValidator.validateDiagram(diagram.nodes, diagram.connections)
+              .isValid,
+          isTrue);
+      final code = diagram.code();
+      expect(code, contains('scanf("%d", &age);'));
+      expect(code, contains('printf("Age %d\\n", age);'));
+      expect(code, contains('printf("%d\\n", age + 1);'));
+    });
+
+    test('variables que se llaman como un verbo', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int input = 1, show, output', //
+        'p1': 'show = input + 1', 'p2': 'output = show',
+        'd': 'Mostrar input, show, output', 't1': 'Fin',
+      }, 't0>p0 p0>p1 p1>p2 p2>d d>t1')
+          .code();
+      expect(code, contains('printf("%d %d %d\\n", input, show, output);'));
+    });
+
+    test('los textos y los valores conservan su orden', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p': 'int a = 2\nfloat r = 1.5', //
+        'd': 'Mostrar a, "x", 3, "=", r, "100%"', 't1': 'Fin',
+      }, 't0>p p>d d>t1')
+          .code();
+      expect(code, contains('printf("%d x %d = %f 100%%\\n", a, 3, r);'));
+    });
+
+    test('respeta el tipo elegido en el nodo de entrada', () {
+      final code = _Diagram(
+          {
+            't0': 'Inicio', 'd0': 'Leer nombre', 'd1': 'Mostrar nombre', //
+            't1': 'Fin',
+          },
+          't0>d0 d0>d1 d1>t1',
+          metadata: {
+            'd0': {'inputType': 'string'},
+          }).code();
+      expect(code, contains('char nombre[100];'));
+      expect(code, contains('scanf("%s", nombre);'));
+      expect(code, contains('printf("%s\\n", nombre);'));
+    });
+  });
+
+  group('Funciones', () {
+    test('variables propias, tipo de retorno y orden', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int x = 3\nfloat r', 'p1': 'r = Mitad(x)', //
+        's': 'Saluda(x)', 'd': 'Mostrar r', 't1': 'Fin',
+        'tf': 'Inicio Mitad(int n)', 'pf': 'float x = n / 2.0',
+        'df': 'Retornar x', 'tg': 'Fin Mitad',
+        'th': 'Start Saluda(n)', 'dh': 'Print n', 'ti': 'End Saluda',
+      }, 't0>p0 p0>p1 p1>s s>d d>t1 tf>pf pf>df df>tg th>dh dh>ti')
+          .code();
+      expect(code, startsWith('float Mitad(int n);\nvoid Saluda(int n);\n'));
+      expect(
+          code,
+          contains('float Mitad(int n) {\nfloat x;\nx = n / 2.0;\n'
+              'return x;\n}'));
+      expect(code, contains('int x;\nfloat r;\nx = 3;\nr = Mitad(x);'));
+      expect(code.indexOf('int main()'),
+          greaterThan(code.indexOf('printf("%d\\n", n);')));
+    });
+
+    test('"Inicio definir datos" sigue siendo el programa principal', () {
+      final code = _Diagram({
+        't0': 'Inicio definir datos', 'p': 'int x = 1', 't1': 'Fin', //
+      }, 't0>p p>t1')
+          .code();
+      expect(code, contains('int main() {\nint x;\nx = 1;'));
+    });
+
+    test('avisa de dos funciones con el mismo nombre', () {
+      final result = _Diagram({
+        't0': 'Inicio', 't1': 'Fin', 'ta': 'Inicio F(x)', 'tb': 'Fin F', //
+        'tc': 'Inicio F(y)', 'td': 'Fin F',
+      }, 't0>t1 ta>tb tc>td')
+          .compile();
+      expect(result.success, isFalse);
+      expect(result.errors.all.map((e) => e.message).join(),
+          contains('dos funciones'));
+    });
+  });
+
+  test('un flujo que no se puede expresar en C da error, no código erróneo',
+      () {
+    // Desde el ciclo interior se salta a la cabecera del exterior.
+    final result = _Diagram(
+            {
+          't0': 'Inicio', 'p0': 'int i = 0, j = 0', 'q1': 'i < 3', //
+          'p1': 'i++', 'q2': 'j < 3', 'p2': 'j++', 'q3': 'j == 2',
+          'd': 'Mostrar j', 't1': 'Fin',
+        },
+            't0>p0 p0>q1 q1>p1:Sí q1>t1:No p1>q2 q2>p2:Sí q2>d:No p2>q3 '
+            'q3>q1:Sí q3>q2:No d>q1')
+        .compile();
+    expect(result.success, isFalse);
+    expect(result.errors.all.map((e) => e.message).join(),
+        contains('cruza varios ciclos'));
+  });
+
+  test('todas las plantillas generan código', () async {
+    final templates = await TemplateDefinitions.getAllTemplates();
+    expect(templates.length, 25);
+    for (final template in templates) {
+      final result = template.nodes.compile(template.connections);
+      expect(result.success, isTrue, reason: template.name);
+      final code = result.generatedCode!;
+      expect('{'.allMatches(code).length, '}'.allMatches(code).length,
+          reason: template.name);
+    }
+  });
+}

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../models/flow_keywords.dart';
+import '../services/diagram_language_service.dart';
 import 'profile_screen.dart';
 import 'help_screen.dart';
 import 'privacy_notice_screen.dart';
@@ -69,6 +71,16 @@ class SettingsScreen extends StatelessWidget {
                     title: 'Ajustes de tema',
                     destination: const ThemeSettingsScreen(),
                   ),
+                  ListenableBuilder(
+                    listenable: DiagramLanguageService(),
+                    builder: (context, _) => _buildListItem(
+                      context,
+                      icon: Icons.translate,
+                      title: 'Idioma de los diagramas',
+                      value: DiagramLanguageService().words.name,
+                      onTap: () => _chooseDiagramLanguage(context),
+                    ),
+                  ),
                   _buildListItem(
                     context,
                     icon: Icons.lock_outline,
@@ -111,6 +123,42 @@ class SettingsScreen extends StatelessWidget {
     return embedded ? content : Scaffold(body: content);
   }
 
+  /// Elige el idioma de las palabras de los nodos y las conexiones.
+  Future<void> _chooseDiagramLanguage(BuildContext context) async {
+    final service = DiagramLanguageService();
+    final chosen = await showDialog<FlowLanguage>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: const Text('Idioma de los diagramas'),
+        children: [
+          for (final entry in FlowKeywords.vocabularies.entries)
+            RadioListTile<FlowLanguage>(
+              value: entry.key,
+              groupValue: service.language,
+              title: Text(entry.value.name),
+              subtitle: Text([
+                entry.value.startLabel,
+                entry.value.readLabel,
+                entry.value.writeLabel,
+                '${entry.value.yesLabel}/${entry.value.noLabel}',
+              ].join(', ')),
+              toggleable: true,
+              onChanged: (language) =>
+                  Navigator.of(context).pop(language ?? service.language),
+            ),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(24, 8, 24, 8),
+            child: Text(
+              'También cambia cómo se ven tus diagramas guardados. '
+              'Tus variables y mensajes quedan igual.',
+            ),
+          ),
+        ],
+      ),
+    );
+    if (chosen != null) await service.setLanguage(chosen);
+  }
+
   Widget _buildSectionHeader(BuildContext context, String title) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
@@ -130,6 +178,7 @@ class SettingsScreen extends StatelessWidget {
     BuildContext context, {
     required IconData icon,
     required String title,
+    String? value,
     Widget? destination,
     VoidCallback? onTap,
   }) {
@@ -163,6 +212,16 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              if (value != null) ...[
+                Text(
+                  value,
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: isDark ? Colors.grey[400] : Colors.black54,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               Icon(Icons.chevron_right,
                   color: isDark ? Colors.grey[400] : Colors.black54),
             ],

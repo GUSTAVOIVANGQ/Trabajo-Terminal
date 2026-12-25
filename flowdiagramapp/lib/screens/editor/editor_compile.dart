@@ -35,27 +35,8 @@ mixin _EditorCompileMixin on _EditorScreenStateBase {
     );
 
     // ── Fases 1-5: Pipeline del conversor ──────────────────────────────────
-    // Crear el conversor con opciones estándar
-    final compiler = DiagramCompilerPipeline(
-      options: const CompilerOptions(
-        optimizationLevel: 2, // Nivel estándar de optimización
-        generateComments: true,
-        strictTypeChecking: false,
-      ),
-    );
-
     // Ejecutar el pipeline completo (léxico → sintáctico → semántico → RI → código)
-    final result = compiler.compile(nodes, connections);
-
-    // Generar código con el generador legacy para la pestaña de código del diálogo
-    String? legacyCode;
-    if (result.success || result.errors.errorCount == 0) {
-      legacyCode = CodeGenerator.generateCode(
-        nodes,
-        connections,
-        ProgrammingLanguage.c,
-      );
-    }
+    final result = _compileDiagram();
 
     // Registrar métrica de conversión
     _metricsService.trackUserAction(
@@ -82,7 +63,6 @@ mixin _EditorCompileMixin on _EditorScreenStateBase {
       context: context,
       builder: (context) => CompilerResultsDialog(
         result: result,
-        legacyCode: legacyCode,
         structuralResult: structuralResult, // Resultado Fase 0 (E-SYN)
       ),
     );

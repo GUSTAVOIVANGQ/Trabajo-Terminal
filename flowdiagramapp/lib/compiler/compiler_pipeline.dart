@@ -21,6 +21,7 @@ import 'code_optimizer.dart';
 import 'code_generator_advanced.dart';
 import 'ast_nodes.dart';
 import 'compiler_errors.dart';
+import 'program_flow.dart';
 
 /// Options for the compiler pipeline
 class CompilerOptions {
@@ -446,11 +447,13 @@ class DiagramCompilerPipeline {
     _messages.add('Fase 3: Análisis Semántico...');
     final semanticStopwatch = Stopwatch()..start();
 
-    final semanticResult = _semanticAnalyzer.analyzeDiagram(
+    final units = <FlowUnit>[];
+    final semanticResult = _analyzeFlows(
       nodes,
       connections,
-      existingSymbolTable: lexicalResult.symbolTable,
-      ast: syntaxResult.ast,
+      lexicalResult.symbolTable,
+      syntaxResult.ast,
+      units,
     );
 
     semanticStopwatch.stop();
@@ -559,10 +562,8 @@ class DiagramCompilerPipeline {
       );
 
       codeGenResult = codeGenerator.generate(
-        nodes: nodes,
+        units: units,
         connections: connections,
-        symbolTable: semanticResult.symbolTable,
-        ast: optimizedAST,
       );
 
       generatedCode = codeGenResult.code;
@@ -620,6 +621,99 @@ class DiagramCompilerPipeline {
         codeGenTimeMs: codeGenTime,
       ),
       messages: List.from(_messages),
+    );
+  }
+
+  /// Analiza por separado el programa principal y cada función, que tienen
+  /// variables propias, y deja en [units] lo que necesita el generador.
+  SemanticAnalysisResult _analyzeFlows(
+    List<DiagramNode> nodes,
+    List<Connection> connections,
+    SymbolTable lexicalSymbols,
+    ProgramNode? ast,
+    List<FlowUnit> units,
+  ) {
+    final flows = ProgramFlow.split(nodes, connections);
+    if (flows.length == 1 || ast == null) {
+      final result = _semanticAnalyzer.analyzeDiagram(
+        nodes,
+        connections,
+        existingSymbolTable: lexicalSymbols,
+        ast: ast,
+      );
+      units.add(FlowUnit(flows.first, result.symbolTable));
+      return result;
+    }
+
+    SemanticAnalysisResult analyze(
+        ProgramFlow flow, Map<String, DataType> functions) {
+      final ids = {for (final node in flow.nodes) node.id};
+      return _semanticAnalyzer.analyzeDiagram(
+        flow.nodes,
+        connections,
+        ast: ProgramNode(
+          diagramNodes: ast.diagramNodes
+              .where((node) => ids.contains(node.diagramNodeId))
+              .toList(),
+          globalDeclarations: const [],
+          position: ast.position,
+        ),
+        knownFunctions: functions,
+      );
+    }
+
+    // Lo que devuelve cada función se deduce de sus variables, y hace falta
+    // para comprobar los tipos en quien la llama.
+    final assumed = {
+      for (final flow in flows.skip(1)) flow.functionName!: DataType.integer,
+    };
+    final returnTypes = AdvancedCodeGenerator.inferReturnTypes([
+      for (final flow in flows.skip(1))
+        FlowUnit(flow, analyze(flow, assumed).symbolTable),
+    ]);
+    final results = [for (final flow in flows) analyze(flow, returnTypes)];
+    for (var i = 0; i < flows.length; i++) {
+      units.add(FlowUnit(flows[i], results[i].symbolTable));
+    }
+    return _mergeResults(flows, results);
+  }
+
+  /// Une los resultados de los flujos en uno solo para mostrarlo.
+  SemanticAnalysisResult _mergeResults(
+    List<ProgramFlow> flows,
+    List<SemanticAnalysisResult> results,
+  ) {
+    final symbols = SymbolTable();
+    for (var i = 0; i < flows.length; i++) {
+      if (!flows[i].isMain) {
+        symbols.enterScope(description: 'función ${flows[i].functionName}');
+      }
+      for (final symbol in results[i].symbolTable.allSymbols) {
+        symbols.declareSymbol(
+          name: symbol.name,
+          dataType: symbol.dataType,
+          category: symbol.category,
+          nodeId: symbol.declaringNodeId,
+          line: symbol.declarationLine,
+          column: symbol.declarationColumn,
+          isInitialized: symbol.isInitialized,
+          initialValue: symbol.initialValue,
+          arrayDimensions: symbol.arrayDimensions,
+        );
+        if (symbol.isUsed) symbols.markAsUsed(symbol.name);
+      }
+      if (!flows[i].isMain) symbols.exitScope();
+    }
+
+    final main = results.first;
+    return SemanticAnalysisResult(
+      isValid: results.every((r) => r.isValid),
+      errors: [for (final r in results) ...r.errors],
+      warnings: [for (final r in results) ...r.warnings],
+      nodeResults: {for (final r in results.reversed) ...r.nodeResults},
+      symbolTable: symbols,
+      typeEnvironment: main.typeEnvironment,
+      scopeAnalysis: main.scopeAnalysis,
     );
   }
 

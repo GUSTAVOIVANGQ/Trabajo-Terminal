@@ -184,9 +184,7 @@ mixin _ResultsOutputTabsMixin
         ],
       );
     }
-    // Mostrar código generado avanzado, con fallback a legacy si no está disponible
     final code = widget.result.generatedCode ??
-        widget.legacyCode ??
         'Generación de código pendiente (Fase 5)';
 
     return Column(

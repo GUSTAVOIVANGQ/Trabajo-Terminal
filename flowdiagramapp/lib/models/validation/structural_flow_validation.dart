@@ -42,24 +42,11 @@ bool _hasPathBack(
 /// (inicio o fin, del programa principal o de subprocesos).
 bool _isAnyTerminal(DiagramNode node) => node.type == NodeType.terminal;
 
-/// Determina si un nodo es de tipo Inicio (cualquier terminal que no sea "fin")
-bool _isStartTerminal(DiagramNode node) {
-  if (node.type != NodeType.terminal) return false;
-  final lower = node.text.toLowerCase().trim();
-  return lower.contains('inicio') ||
-      lower.contains('start') ||
-      lower.contains('comenzar') ||
-      lower.isEmpty;
-}
+/// Determina si un nodo es un inicio (del programa o de una función)
+bool _isStartTerminal(DiagramNode node) => TerminalInfo.of(node).isStart;
 
-/// Determina si un nodo es de tipo Fin (cualquier terminal que no sea "inicio")
-bool _isEndTerminal(DiagramNode node) {
-  if (node.type != NodeType.terminal) return false;
-  final lower = node.text.toLowerCase().trim();
-  return lower.contains('fin') ||
-      lower.contains('end') ||
-      lower.contains('terminar');
-}
+/// Determina si un nodo es un fin (del programa o de una función)
+bool _isEndTerminal(DiagramNode node) => TerminalInfo.of(node).isEnd;
 
 /// Retorna todos los IDs alcanzables haciendo BFS **hacia adelante**
 /// desde un conjunto de nodos raíz.

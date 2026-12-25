@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/diagram_node.dart';
+import '../models/diagram_text.dart';
 import '../themes/app_themes.dart';
+import '../services/diagram_language_service.dart';
 import '../services/theme_service.dart';
 import 'dart:math' as math;
 

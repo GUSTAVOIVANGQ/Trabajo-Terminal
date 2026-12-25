@@ -13,12 +13,10 @@ part 'compiler_results/results_output_tabs.dart';
 class CompilerResultsDialog extends StatefulWidget {
   final CompilationResult result;
   final ValidationResult? structuralResult;
-  final String? legacyCode;
 
   const CompilerResultsDialog({
     super.key,
     required this.result,
-    this.legacyCode,
     this.structuralResult,
   });
 

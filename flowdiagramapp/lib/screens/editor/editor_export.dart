@@ -195,6 +195,19 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
     }
   }
 
+  /// Código C del diagrama, o null si tiene errores (y avisa de cuál).
+  String? _generateCodeForExport() {
+    final result = _compileDiagram();
+    if (result.success) return result.generatedCode;
+
+    final errors = result.errors.all.where((e) =>
+        e.severity == CompilerSeverity.error ||
+        e.severity == CompilerSeverity.fatal);
+    final reason = errors.isEmpty ? '' : ': ${errors.first.message}';
+    _showSnackBar('El diagrama tiene errores y no se generó el código$reason');
+    return null;
+  }
+
   /// Exporta el código C generado como archivo .c
   Future<void> _exportCodeAsCFile() async {
     try {
@@ -212,6 +225,9 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
         _showValidationDialog(validationResult);
         return;
       }
+
+      final String? code = _generateCodeForExport();
+      if (code == null) return;
 
       showDialog(
         context: context,
@@ -232,16 +248,6 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
           ),
         ),
       );
-
-      final String code = CodeGenerator.generateCode(
-        nodes,
-        connections,
-        ProgrammingLanguage.c,
-      );
-
-      if (code.trim().isEmpty || code.trim().startsWith('// Error:')) {
-        throw Exception('No se pudo generar código C válido para exportación');
-      }
 
       final String diagramName = currentDiagram?.name ?? 'diagrama';
       final String filePath = await DiagramExportService.exportCodeToCFile(
@@ -444,6 +450,9 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
         return;
       }
 
+      final String? code = _generateCodeForExport();
+      if (code == null) return;
+
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -463,16 +472,6 @@ mixin _EditorExportMixin on _EditorScreenStateBase, _EditorCompileMixin {
           ),
         ),
       );
-
-      final String code = CodeGenerator.generateCode(
-        nodes,
-        connections,
-        ProgrammingLanguage.c,
-      );
-
-      if (code.trim().isEmpty || code.trim().startsWith('// Error:')) {
-        throw Exception('No se pudo generar código C válido para compartir');
-      }
 
       final String diagramName = currentDiagram?.name ?? 'diagrama';
 

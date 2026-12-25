@@ -311,10 +311,10 @@ mixin _EditorConceptsMixin
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-            'Estructura For creada. Conecta la salida "Falso" para continuar el flujo después del bucle.'),
-        duration: Duration(seconds: 2),
+            'Estructura For creada. Conecta la salida "${DiagramLanguageService().words.falseLabel}" para continuar el flujo después del bucle.'),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -383,10 +383,10 @@ mixin _EditorConceptsMixin
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-            'Estructura While creada. Conecta la salida "Falso" para continuar el flujo.'),
-        duration: Duration(seconds: 2),
+            'Estructura While creada. Conecta la salida "${DiagramLanguageService().words.falseLabel}" para continuar el flujo.'),
+        duration: const Duration(seconds: 2),
       ),
     );
   }
@@ -456,10 +456,10 @@ mixin _EditorConceptsMixin
     );
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-            'Estructura Do-While creada. Conecta un nodo de entrada al cuerpo y la salida "Falso" para salir del bucle.'),
-        duration: Duration(seconds: 3),
+            'Estructura Do-While creada. Conecta un nodo de entrada al cuerpo y la salida "${DiagramLanguageService().words.falseLabel}" para salir del bucle.'),
+        duration: const Duration(seconds: 3),
       ),
     );
   }

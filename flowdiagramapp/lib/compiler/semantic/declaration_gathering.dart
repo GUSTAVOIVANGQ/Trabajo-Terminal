@@ -24,87 +24,36 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
       }
       // Check for implicit declarations in data input nodes
       else if (node.type == NodeType.data) {
-        final text = node.text.trim().toLowerCase();
-        final isInput = text.startsWith('leer') ||
-            text.startsWith('ingresar') ||
-            text.startsWith('scanf');
-        if (isInput) {
-          _extractImplicitDeclarationsFromData(node.text, node.id);
+        if (dataActionOf(node) == DataVerb.read) {
+          _extractImplicitDeclarationsFromData(node);
         }
       }
     }
   }
 
-  /// Extract function parameters from terminal node text
-  /// Handles patterns like "Inicio Suma(x, y)" or "Inicio Factorial(n)"
+  /// Registra la función que define un nodo terminal y sus parámetros,
+  /// por ejemplo "Inicio Suma(x, y)" o "Start Swap(int *x, int *y)".
   void _extractFunctionParameters(String text, String nodeId) {
-    // Look for function definition pattern: "Inicio FuncName(param1, param2, ...)"
-    final funcMatch =
-        RegExp(r'Inicio\s+(\w+)\s*\(([^)]*)\)', caseSensitive: false)
-            .firstMatch(text);
-    if (funcMatch != null) {
-      final funcName = funcMatch.group(1)!;
-      final paramsStr = funcMatch.group(2)!;
+    final info = TerminalInfo.parse(text);
+    if (!info.isStart || !info.isFunction) return;
 
-      // Register the function in the function return types (default to int)
-      _functionReturnTypes[funcName] = DataType.integer;
+    _functionReturnTypes.putIfAbsent(
+        info.functionName!, () => DataType.integer);
 
-      // Parse parameters
-      if (paramsStr.trim().isNotEmpty) {
-        final params = paramsStr
-            .split(',')
-            .map((p) => p.trim())
-            .where((p) => p.isNotEmpty);
-        for (final param in params) {
-          // Handle pointer parameters like "int *x", "int* x", "int * x"
-          // First, normalize: remove asterisks from type and name separately
-          String normalizedParam = param;
-
-          // Check if it's a pointer parameter
-          bool isPointer = param.contains('*');
-
-          // Remove asterisks for parsing, but remember it's a pointer
-          normalizedParam = param.replaceAll('*', ' ').trim();
-          normalizedParam = normalizedParam.replaceAll(
-              RegExp(r'\s+'), ' '); // Normalize spaces
-
-          // Parameters can be "type name" or just "name"
-          final parts = normalizedParam
-              .split(RegExp(r'\s+'))
-              .where((p) => p.isNotEmpty)
-              .toList();
-
-          String paramName;
-          DataType paramType = DataType.integer; // Default type
-
-          if (parts.length >= 2) {
-            // Has type: "int x" (after removing asterisks)
-            paramType = _stringToDataType(parts[0]) ?? DataType.integer;
-            paramName = parts.last;
-          } else if (parts.length == 1) {
-            // Just name: "x"
-            paramName = parts[0];
-          } else {
-            continue;
-          }
-
-          // Clean any remaining asterisks from parameter name (shouldn't happen after normalization)
-          paramName = paramName.replaceAll('*', '').trim();
-
-          // Skip empty names
-          if (paramName.isEmpty) continue;
-
-          // Register parameter as a variable (for pointers, register the dereferenced name)
-          if (!_symbolTable.symbolExists(paramName)) {
-            _registerDeclaration(paramName, paramType, true, nodeId);
-          }
-
-          // If it's a pointer, also note this for type checking purposes
-          if (isPointer) {
-            // Store pointer type information
-            _variableTypes[paramName] = paramType;
-          }
-        }
+    for (final parameter in FlowParameter.parseAll(info.parameters)) {
+      if (_symbolTable.symbolExists(parameter.name)) continue;
+      if (parameter.isArray) {
+        _symbolTable.declareSymbol(
+          name: parameter.name,
+          dataType: parameter.type,
+          category: SymbolCategory.array,
+          nodeId: nodeId,
+          isInitialized: true,
+        );
+        _variableTypes[parameter.name] = parameter.type;
+        _arrayElementTypes[parameter.name] = parameter.type;
+      } else {
+        _registerDeclaration(parameter.name, parameter.type, true, nodeId);
       }
     }
   }
@@ -201,7 +150,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
         } else {
           _errors.add(CompilerError(
             code: CompilerErrorCode.duplicateDeclaration,
-            message: "La variable '\$varName' ya ha sido declarada.",
+            message: "La variable '$varName' ya ha sido declarada.",
             phase: CompilerPhase.semantic,
             severity: CompilerSeverity.error,
             location: SourceLocation(nodeId: nodeId),
@@ -221,12 +170,13 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
     final m = RegExp(r'^(int|float|double|char|bool)\b', caseSensitive: false)
         .firstMatch(text.trim());
     if (m == null) return null;
-    return _stringToDataType(m.group(1)!);
+    return dataTypeFromName(m.group(1)!);
   }
 
   /// Extract implicit declarations from data input nodes
-  void _extractImplicitDeclarationsFromData(String text, String nodeId) {
-    final tokens = _lexer.tokenize(text, nodeId: nodeId);
+  void _extractImplicitDeclarationsFromData(DiagramNode node) {
+    final nodeId = node.id;
+    final tokens = _lexer.tokenizeNode(node);
     if (tokens.isEmpty) return;
 
     for (int i = 0; i < tokens.length; i++) {
@@ -243,33 +193,6 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
           _registerDeclaration(varName, DataType.integer, true, nodeId);
         }
       }
-    }
-  }
-
-  /// Convert string type name to DataType
-  DataType? _stringToDataType(String typeName) {
-    switch (typeName.toLowerCase()) {
-      case 'int':
-      case 'entero':
-        return DataType.integer;
-      case 'float':
-      case 'real':
-        return DataType.float;
-      case 'double':
-        return DataType.double_;
-      case 'char':
-      case 'caracter':
-        return DataType.char;
-      case 'bool':
-      case 'booleano':
-        return DataType.boolean;
-      case 'string':
-      case 'cadena':
-        return DataType.string;
-      case 'void':
-        return DataType.void_;
-      default:
-        return null;
     }
   }
 
@@ -320,7 +243,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
         if (!_symbolTable.symbolExists(varNode.name)) {
           _registerDeclaration(
             varNode.name,
-            DataType.integer,
+            _inputTypes[nodeId] ?? DataType.integer,
             true,
             nodeId,
           );
@@ -412,7 +335,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
     if (!success) {
       _errors.add(CompilerError(
         code: CompilerErrorCode.duplicateDeclaration,
-        message: "La variable '\$name' ya ha sido declarada.",
+        message: "La variable '$name' ya ha sido declarada.",
         phase: CompilerPhase.semantic,
         severity: CompilerSeverity.error,
         location: nodeId != null ? SourceLocation(nodeId: nodeId) : null,

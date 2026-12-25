@@ -1,0 +1,112 @@
+/// Utilidades para dividir el texto de los nodos sin romper cadenas,
+/// paréntesis, corchetes ni llaves.
+
+/// Recorre [text] e informa de cada carácter que está fuera de comillas y de
+/// cualquier agrupación.
+void _scanTopLevel(String text, void Function(int index, String char) onChar) {
+  var depth = 0;
+  String? quote;
+  for (var i = 0; i < text.length; i++) {
+    final char = text[i];
+    if (quote != null) {
+      if (char == r'\') {
+        i++;
+      } else if (char == quote) {
+        quote = null;
+      }
+      continue;
+    }
+    if (char == '"' || char == "'") {
+      quote = char;
+    } else if ('([{'.contains(char)) {
+      depth++;
+    } else if (')]}'.contains(char)) {
+      depth--;
+    } else if (depth == 0) {
+      onChar(i, char);
+    }
+  }
+}
+
+/// Divide por [separator] solo en el nivel superior. Omite partes vacías.
+List<String> splitTopLevel(String text, String separator) {
+  final parts = <String>[];
+  var start = 0;
+  _scanTopLevel(text, (index, char) {
+    if (char == separator) {
+      parts.add(text.substring(start, index));
+      start = index + 1;
+    }
+  });
+  parts.add(text.substring(start));
+  return parts.map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+}
+
+bool _isBalanced(String text) {
+  var depth = 0;
+  String? quote;
+  for (var i = 0; i < text.length; i++) {
+    final char = text[i];
+    if (quote != null) {
+      if (char == r'\') {
+        i++;
+      } else if (char == quote) {
+        quote = null;
+      }
+    } else if (char == '"' || char == "'") {
+      quote = char;
+    } else if ('([{'.contains(char)) {
+      depth++;
+    } else if (')]}'.contains(char)) {
+      depth--;
+    }
+  }
+  return depth <= 0 && quote == null;
+}
+
+final RegExp _endsOpen = RegExp(r'(,|=|&&|\|\||[<>*/%]|(?<!\+)\+|(?<!-)-)$');
+final RegExp _startsAsContinuation =
+    RegExp(r'^(,|=|&&|\|\||[<>/%)\]}]|\+(?!\+)|-(?!-))');
+
+/// Sentencias de un nodo de proceso, una por elemento y sin ";" final.
+///
+/// Un salto de línea puede separar dos sentencias o ser solo un ajuste visual
+/// ("int a,\nb"); se considera ajuste cuando la línea queda incompleta.
+List<String> splitStatements(String text) {
+  final lines = text
+      .split(RegExp(r'\r\n|\r|\n'))
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty);
+
+  final joined = <String>[];
+  for (final line in lines) {
+    final previous = joined.isEmpty ? null : joined.last;
+    final continues = previous != null &&
+        !previous.startsWith('//') &&
+        !line.startsWith('//') &&
+        (!_isBalanced(previous) ||
+            _endsOpen.hasMatch(previous) ||
+            _startsAsContinuation.hasMatch(line));
+    if (continues) {
+      joined[joined.length - 1] = '$previous $line';
+    } else {
+      joined.add(line);
+    }
+  }
+
+  return [
+    for (final line in joined)
+      if (line.startsWith('//') || line.startsWith('/*'))
+        line
+      else
+        ...splitTopLevel(line, ';'),
+  ];
+}
+
+/// Aplica [transform] a los tramos de [text] que están fuera de comillas.
+String mapOutsideQuotes(String text, String Function(String) transform) {
+  return text.splitMapJoin(
+    RegExp('"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\''),
+    onNonMatch: transform,
+  );
+}

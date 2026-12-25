@@ -73,7 +73,8 @@ void main() {
 
       expect(code.contains('scanf("%d", &x);'), isTrue);
       expect(code.contains('scanf("%f", &y);'), isTrue);
-      expect(code.contains('scanf("%c", &z);'), isTrue);
+      // El espacio antes de %c salta el Enter que dejó la lectura anterior.
+      expect(code.contains('scanf(" %c", &z);'), isTrue);
       expect(code.contains('scanf("%s", nombre);'), isTrue);
 
       final printfLine = _findLine(code, (line) {

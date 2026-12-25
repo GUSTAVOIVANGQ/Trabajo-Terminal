@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/diagram_node.dart';
+import '../models/terminal_info.dart';
 import 'process_node_dialog.dart';
 import 'decision_node_dialog.dart';
 import 'data_node_dialog.dart';
@@ -7,11 +8,19 @@ import 'preparation_node_dialog.dart';
 import 'subprocess_node_dialog.dart';
 import 'connector_node_dialog.dart';
 import 'comment_node_dialog.dart';
+import 'terminal_node_dialog.dart';
 
 class NodeEditorDialog extends StatefulWidget {
   final DiagramNode node;
 
-  const NodeEditorDialog({super.key, required this.node});
+  /// Opción marcada al abrir un nodo Inicio/Fin que todavía no tiene texto.
+  final TerminalRole newTerminalRole;
+
+  const NodeEditorDialog({
+    super.key,
+    required this.node,
+    this.newTerminalRole = TerminalRole.start,
+  });
 
   @override
   State<NodeEditorDialog> createState() => _NodeEditorDialogState();
@@ -34,6 +43,14 @@ class _NodeEditorDialogState extends State<NodeEditorDialog> {
 
   @override
   Widget build(BuildContext context) {
+    // Para nodos de inicio y fin, usar el diálogo especializado
+    if (widget.node.type == NodeType.terminal) {
+      return TerminalNodeDialog(
+        node: widget.node,
+        newTerminalRole: widget.newTerminalRole,
+      );
+    }
+
     // Para nodos de proceso, usar el diálogo especializado
     if (widget.node.type == NodeType.process) {
       return ProcessNodeDialog(node: widget.node);
@@ -75,10 +92,6 @@ class _NodeEditorDialogState extends State<NodeEditorDialog> {
     String hintText;
 
     switch (widget.node.type) {
-      case NodeType.terminal:
-        dialogTitle = 'Editar Nodo Terminal';
-        hintText = 'Escribe "Inicio", "Fin" u otro texto';
-        break;
       case NodeType.process:
         dialogTitle = 'Editar Proceso';
         hintText = 'Describe el proceso (ej: suma = a + b)';

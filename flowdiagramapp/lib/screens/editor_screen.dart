@@ -14,15 +14,17 @@ import '../widgets/compiler_results_dialog.dart'; // Dialog del conversor
 import 'load_diagram_screen.dart';
 import '../widgets/save_diagram_dialog.dart';
 import '../models/diagram_node.dart';
+import '../models/diagram_text.dart';
 import '../models/diagram_validator.dart';
-import '../models/code_generator.dart';
 import '../models/saved_diagram.dart';
+import '../models/terminal_info.dart';
 import '../models/node_dialog_result.dart';
 import '../services/database_service.dart';
 import '../services/metrics_service.dart'; // Nueva importación
 import '../services/diagram_export_service.dart'; // Importación para exportación
 import '../services/auth_service.dart'; // Importación para autenticación
 import '../services/auto_save_settings_service.dart';
+import '../services/diagram_language_service.dart';
 import '../compiler/compiler.dart'; // Conversor completo
 import '../interactive_tutorials/auto_tutorial_models.dart';
 import '../interactive_tutorials/auto_tutorial_controller.dart';
@@ -59,6 +61,18 @@ class EditorScreen extends StatefulWidget {
 }
 
 abstract class _EditorScreenStateBase extends State<EditorScreen> {
+  /// Compila el diagrama. Ver el código, exportarlo y compartirlo pasan por
+  /// aquí, así que los tres muestran siempre lo mismo.
+  CompilationResult _compileDiagram() {
+    return DiagramCompilerPipeline(
+      options: const CompilerOptions(
+        optimizationLevel: 2, // Nivel estándar de optimización
+        generateComments: true,
+        strictTypeChecking: false,
+      ),
+    ).compile(nodes, connections);
+  }
+
   final List<DiagramNode> nodes = [];
   final List<Connection> connections = [];
   DiagramNode? selectedNode;

@@ -59,7 +59,14 @@ mixin _EditorNodesMixin
 
     final dynamic result = await showDialog<dynamic>(
       context: context,
-      builder: (context) => NodeEditorDialog(node: selectedNode!),
+      builder: (context) => NodeEditorDialog(
+        node: selectedNode!,
+        // Si el diagrama ya tiene inicio, lo normal es que falte el fin.
+        newTerminalRole: nodes.any((node) =>
+                node != selectedNode && TerminalInfo.of(node).isMainStart)
+            ? TerminalRole.end
+            : TerminalRole.start,
+      ),
     );
 
     if (result != null) {

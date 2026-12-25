@@ -1,4 +1,5 @@
 import 'diagram_node.dart';
+import 'terminal_info.dart';
 
 part 'validation/iso5807_connection_rules.dart';
 part 'validation/iso_symbol_validation.dart';

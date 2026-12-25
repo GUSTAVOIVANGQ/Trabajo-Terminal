@@ -5,11 +5,14 @@
 /// flowchart diagrams into C code through proper compilation phases.
 
 import '../models/diagram_node.dart';
+import '../models/flow_keywords.dart';
+import '../models/terminal_info.dart';
 import 'token.dart';
 import 'symbol_table.dart';
 import 'ast_nodes.dart';
 import 'compiler_errors.dart';
 import 'lexical_analyzer.dart';
+import 'program_flow.dart';
 
 part 'semantic/semantic_errors.dart';
 part 'semantic/semantic_results.dart';
@@ -56,6 +59,9 @@ class DiagramSemanticAnalyzer {
   final Map<String, int> _nodeScopeLevels = {};
   final Map<String, Set<String>> _accessibleVariables = {};
   final Map<String, String?> _scopeParents = {};
+
+  /// Tipo elegido por el usuario para la variable de cada nodo de entrada
+  final Map<String, DataType> _inputTypes = {};
 
   /// Standard library function return types
   static const Map<String, DataType> _standardFunctions = {
@@ -110,16 +116,25 @@ class DiagramSemanticAnalyzer {
     _nodeScopeLevels.clear();
     _accessibleVariables.clear();
     _scopeParents.clear();
+    _inputTypes.clear();
   }
 
   /// Main entry point: Analyze a diagram
+  ///
+  /// [knownFunctions] son las funciones definidas en otros flujos del diagrama.
   SemanticAnalysisResult analyzeDiagram(
     List<DiagramNode> nodes,
     List<Connection> connections, {
     SymbolTable? existingSymbolTable,
     ProgramNode? ast,
+    Map<String, DataType> knownFunctions = const {},
   }) {
     _reset();
+    _functionReturnTypes.addAll(knownFunctions);
+    for (final node in nodes) {
+      final inputType = dataTypeFromName('${node.metadata['inputType']}');
+      if (inputType != null) _inputTypes[node.id] = inputType;
+    }
 
     // Use existing symbol table if provided
     if (existingSymbolTable != null) {
@@ -132,7 +147,7 @@ class DiagramSemanticAnalyzer {
 
     // If AST is provided, use it instead of raw nodes
     if (ast != null) {
-      return analyzeAST(ast);
+      return _analyzeProgram(ast);
     }
 
     // Phase 1: Gather all declarations (first pass)
@@ -174,6 +189,13 @@ class DiagramSemanticAnalyzer {
   /// Analyze from an AST (alternative entry point)
   SemanticAnalysisResult analyzeAST(ProgramNode ast) {
     _reset();
+    return _analyzeProgram(ast);
+  }
+
+  SemanticAnalysisResult _analyzeProgram(ProgramNode ast) {
+    // El AST aporta sus propias declaraciones.
+    _symbolTable = SymbolTable();
+    _variableTypes = {};
 
     // Gather declarations from AST
     _gatherDeclarationsFromAST(ast);

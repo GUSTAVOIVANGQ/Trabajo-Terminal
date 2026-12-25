@@ -5,6 +5,7 @@
 /// flowchart diagrams into C code through proper compilation phases.
 
 import '../models/diagram_node.dart';
+import '../models/flow_keywords.dart';
 import 'token.dart';
 import 'symbol_table.dart';
 import 'compiler_errors.dart';
@@ -150,7 +151,10 @@ class DiagramLexicalAnalyzer {
       if (node.text.trim().isNotEmpty) {
         final result = analyzeNode(node);
         nodeResults.add(result);
-        allErrors.addAll(result.errors);
+        // El texto de inicio/fin no es código: "Início" no es un error.
+        if (node.type != NodeType.terminal) {
+          allErrors.addAll(result.errors);
+        }
 
         // Extract variable declarations and add to symbol table
         _extractSymbols(result, node);
@@ -168,9 +172,7 @@ class DiagramLexicalAnalyzer {
   NodeLexicalResult analyzeNode(DiagramNode node) {
     _currentNodeId = node.id;
 
-    // Normalizar el texto antes de tokenizar
-    final normalizedText = _normalizeText(node.text, node.type);
-    final tokens = tokenize(normalizedText, nodeId: node.id);
+    final tokens = tokenizeNode(node);
 
     return NodeLexicalResult(
       nodeId: node.id,
@@ -195,7 +197,46 @@ class DiagramLexicalAnalyzer {
   /// Tokenize a diagram node (with automatic text normalization)
   List<Token> tokenizeNode(DiagramNode node) {
     final normalizedText = _normalizeText(node.text, node.type);
-    return tokenize(normalizedText, nodeId: node.id);
+    final tokens = tokenize(normalizedText, nodeId: node.id);
+    return node.type == NodeType.data
+        ? _markDataVerb(tokens, normalizedText)
+        : tokens;
+  }
+
+  /// Convierte el verbo inicial de un nodo de datos ("Read x", "Show x") en
+  /// palabra clave.
+  ///
+  /// Solo se hace en esa posición porque fuera de ella son nombres de variable
+  /// válidos: "int input" debe seguir funcionando.
+  List<Token> _markDataVerb(List<Token> tokens, String text) {
+    if (tokens.isEmpty || tokens.first.type != TokenType.identifier) {
+      return tokens;
+    }
+    final TokenType type;
+    switch (FlowKeywords.dataVerb(text)) {
+      case DataVerb.read:
+        type = TokenType.kwLeer;
+        break;
+      case DataVerb.write:
+        type = TokenType.kwMostrar;
+        break;
+      case DataVerb.returns:
+        type = TokenType.kwRetornar;
+        break;
+      case null:
+        return tokens;
+    }
+    final verb = tokens.first;
+    return [
+      Token(
+        type: type,
+        lexeme: verb.lexeme,
+        line: verb.line,
+        column: verb.column,
+        nodeId: verb.nodeId,
+      ),
+      ...tokens.skip(1),
+    ];
   }
 
   /// Tokenize a string of text

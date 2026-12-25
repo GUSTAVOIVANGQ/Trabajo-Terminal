@@ -93,6 +93,7 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
     bool isLoopBack = false,
   }) async {
     final TextEditingController labelController = TextEditingController();
+    final words = DiagramLanguageService().words;
 
     // Establecer etiqueta predeterminada para nodos de decisión
     if (source.type == NodeType.decision) {
@@ -100,11 +101,11 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
       final existingConnections =
           connections.where((c) => c.source == source).toList();
       if (existingConnections.isEmpty) {
-        // Primera conexión, sugerimos "Verdadero" como etiqueta
-        labelController.text = "Verdadero";
+        // Primera conexión, sugerimos la rama verdadera
+        labelController.text = words.trueLabel;
       } else if (existingConnections.length == 1) {
-        // Segunda conexión, sugerimos "Falso" como etiqueta
-        labelController.text = "Falso";
+        // Segunda conexión, sugerimos la rama falsa
+        labelController.text = words.falseLabel;
       }
     }
 
@@ -117,9 +118,10 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
           children: [
             TextField(
               controller: labelController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Etiqueta',
-                hintText: 'ej: Verdadero, Falso, Sí, No',
+                hintText: 'ej: ${words.trueLabel}, ${words.falseLabel}, '
+                    '${words.yesLabel}, ${words.noLabel}',
               ),
               autofocus: true,
             ),
@@ -214,7 +216,7 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
             ),
             if (connection.label.isNotEmpty)
               Text(
-                'Etiqueta: "${connection.label}"',
+                'Etiqueta: "${DiagramText.ofLabel(connection.label, DiagramLanguageService().language)}"',
                 style: const TextStyle(fontSize: 14),
               ),
             const SizedBox(height: 8),
@@ -341,8 +343,11 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
 
   // Editar etiqueta de una conexión existente
   Future<void> _editConnectionLabel(Connection connection) async {
-    final TextEditingController labelController =
-        TextEditingController(text: connection.label);
+    final words = DiagramLanguageService().words;
+    final TextEditingController labelController = TextEditingController(
+      text: DiagramText.ofLabel(
+          connection.label, DiagramLanguageService().language),
+    );
 
     final String? newLabel = await showDialog<String>(
       context: context,
@@ -350,9 +355,10 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
         title: const Text('Editar Etiqueta'),
         content: TextField(
           controller: labelController,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'Etiqueta',
-            hintText: 'ej: Sí, No, Verdadero, Falso',
+            hintText: 'ej: ${words.yesLabel}, ${words.noLabel}, '
+                '${words.trueLabel}, ${words.falseLabel}',
           ),
           autofocus: true,
         ),
@@ -395,24 +401,14 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
 
   bool _isValidConnection(DiagramNode source, DiagramNode target) {
     // Un nodo terminal de fin no puede tener salidas
-    final sourceIsEnd = source.type == NodeType.terminal &&
-        (source.text.toLowerCase().contains('fin') ||
-            source.text.toLowerCase().contains('end') ||
-            source.text.toLowerCase().contains('terminar'));
-
-    if (sourceIsEnd) {
+    if (TerminalInfo.of(source).isEnd) {
       _showSnackBar(
           'Un nodo terminal de fin no puede tener conexiones de salida');
       return false;
     }
 
     // Un nodo terminal de inicio no puede tener entradas
-    final targetIsStart = target.type == NodeType.terminal &&
-        (target.text.toLowerCase().contains('inicio') ||
-            target.text.toLowerCase().contains('start') ||
-            target.text.isEmpty);
-
-    if (targetIsStart) {
+    if (TerminalInfo.of(target).isStart) {
       _showSnackBar(
           'Un nodo terminal de inicio no puede tener conexiones de entrada');
       return false;

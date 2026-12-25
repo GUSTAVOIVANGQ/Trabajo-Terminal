@@ -5,6 +5,8 @@
 /// flowchart diagrams into C code through proper compilation phases.
 
 import '../models/diagram_node.dart';
+import '../models/flow_keywords.dart';
+import 'program_flow.dart';
 import 'token.dart';
 import 'symbol_table.dart';
 import 'ast_nodes.dart';

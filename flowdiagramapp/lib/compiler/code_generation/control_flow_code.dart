@@ -1,400 +1,335 @@
 part of '../code_generator_advanced.dart';
 
-/// Generación de código C para decisiones, switch, ciclos, subprocesos y comentarios.
+/// Recorrido del flujo, decisiones, switch, subprocesos y comentarios.
 extension _CodeGenControlFlow on AdvancedCodeGenerator {
-  /// Generate code for decision nodes
-  void _generateDecisionCode(
+  /// Genera los nodos a partir de [first] hasta el final del flujo o hasta el
+  /// punto donde continúa otra parte del código.
+  ///
+  /// [skipLoopCheck] evita volver a tratar como cabecera de ciclo al primer
+  /// nodo cuando ya se está generando su cuerpo.
+  void _emitSequence(
+    DiagramNode? first,
+    _FlowContext context,
+    StringBuffer buffer,
+    String indent, {
+    bool skipLoopCheck = false,
+  }) {
+    final visited = <String>{};
+    var checkLoop = !skipLoopCheck;
+    var node = first;
+
+    while (node != null) {
+      final isFirstOfBody = !checkLoop;
+      if (!isFirstOfBody) {
+        final loop = context.loop;
+        if (context.merges.contains(node.id)) return;
+        if (loop != null && node.id == loop.headerId) return;
+        if (loop != null && node.id == loop.exitId) {
+          if (loop.isClosed) buffer.writeln('${indent}break;');
+          return;
+        }
+      }
+      final reentersOuterLoop =
+          !isFirstOfBody && context.headers.contains(node.id);
+      if (reentersOuterLoop || !visited.add(node.id) || !_withinBudget()) {
+        _reportUnstructuredFlow(node);
+        return;
+      }
+
+      if (checkLoop && _isLoopHeader(node, context)) {
+        node = _emitLoop(node, context, buffer, indent);
+        continue;
+      }
+      checkLoop = true;
+
+      switch (node.type) {
+        case NodeType.terminal:
+          if (TerminalInfo.of(node).isEnd) {
+            if (context.loop?.isClosed ?? false) {
+              buffer.writeln('$indent${_scope.earlyReturn}');
+            }
+            return;
+          }
+          if (options.includeComments && _scope.flow.isMain) {
+            buffer.writeln('$indent// Inicio del programa');
+          }
+          node = _graph.next(node);
+          break;
+
+        case NodeType.decision:
+          node = _isSwitchHeader(node)
+              ? _emitSwitch(node, context, buffer, indent)
+              : _emitDecision(node, context, buffer, indent);
+          break;
+
+        case NodeType.process:
+          if (_isSwitchHeader(node)) {
+            node = _emitSwitch(node, context, buffer, indent);
+            break;
+          }
+          if (_emitProcess(node, buffer, indent)) return;
+          node = _graph.next(node);
+          break;
+
+        case NodeType.preparation:
+          if (_emitProcess(node, buffer, indent)) return;
+          node = _graph.next(node);
+          break;
+
+        case NodeType.data:
+          if (_emitData(node, buffer, indent)) return;
+          node = _graph.next(node);
+          break;
+
+        case NodeType.predefinedProcess:
+          _emitSubprocess(node, buffer, indent);
+          node = _graph.next(node);
+          break;
+
+        case NodeType.comment:
+          _emitComment(node, buffer, indent);
+          node = _graph.next(node);
+          break;
+
+        case NodeType.connector:
+        case NodeType.offPageConnector:
+          node = _graph.next(node);
+          break;
+
+        default:
+          if (options.includeComments) {
+            buffer.writeln('$indent// [Nodo no soportado: ${node.type.name}]');
+          }
+          node = _graph.next(node);
+          break;
+      }
+    }
+  }
+
+  /// Límite de seguridad: un flujo muy enredado repetiría nodos sin fin.
+  bool _withinBudget() => ++_emittedNodes <= 20000;
+
+  void _reportUnstructuredFlow(DiagramNode node) {
+    final text = _normalizeNodeText(node.text);
+    _reportError(
+      node,
+      'El flujo que llega a "$text" cruza varios ciclos y no se puede '
+      'expresar con if, while o for. Revisa las flechas de ese nodo.',
+    );
+  }
+
+  void _reportError(DiagramNode node, String message) {
+    if (_errors.any((e) => e.message == message)) return;
+    _errors.add(CompilerError(
+      code: CompilerErrorCode.codeGenerationFailed,
+      message: message,
+      phase: CompilerPhase.codeGen,
+      severity: CompilerSeverity.error,
+      location: SourceLocation(nodeId: node.id),
+    ));
+  }
+
+  /// Genera un if/else y devuelve el nodo donde se unen sus ramas.
+  DiagramNode? _emitDecision(
     DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
+    _FlowContext context,
     StringBuffer buffer,
     String indent,
   ) {
-    // Normalizar la condición (quitar signos de interrogación y formatear)
-    final condition = _formatCondition(_normalizeNodeText(node.text));
-
+    final condition = _formatCondition(node.text);
     if (options.includeComments) {
       buffer.writeln('$indent// Decisión: $condition');
     }
 
-    // Check for switch statement
-    if (node.metadata['structureType'] == 'switch' ||
-        condition.toLowerCase().startsWith('switch')) {
-      _generateSwitchCode(
-          node, allNodes, connections, symbolTable, buffer, indent);
-      return;
-    }
+    final branches = _Branches.of(_graph.outgoing(node));
+    final yes = branches.yes?.target;
+    final no = branches.no?.target;
+    final merge = yes != null && no != null
+        ? _graph.mergePoint([yes, no], context.stops)
+        : null;
+    final inner = context.withMerge(merge);
 
-    // Generate if statement
+    final yesCode = StringBuffer();
+    final noCode = StringBuffer();
+    _emitSequence(yes, inner, yesCode, indent + options.indentation);
+    _emitSequence(no, inner, noCode, indent + options.indentation);
+
+    if (yesCode.isEmpty && noCode.isNotEmpty) {
+      buffer.writeln('${indent}if (!($condition)) {');
+      buffer.write(noCode);
+      buffer.writeln('$indent}');
+      return merge;
+    }
     buffer.writeln('${indent}if ($condition) {');
-
-    // Find and generate 'yes' branch
-    final yesBranch = connections.where((c) =>
-        c.source.id == node.id &&
-        (c.label.toLowerCase() == 'sí' ||
-            c.label.toLowerCase() == 'si' ||
-            c.label.toLowerCase() == 'yes' ||
-            c.label.toLowerCase() == 'true' ||
-            c.label.toLowerCase() == 'verdadero'));
-
-    for (final conn in yesBranch) {
-      _generateBranchCode(conn.target, allNodes, connections, symbolTable,
-          buffer, indent + options.indentation);
-    }
-
+    buffer.write(yesCode);
     buffer.writeln('$indent}');
-
-    // Find and generate 'no' branch
-    final noBranch = connections.where((c) =>
-        c.source.id == node.id &&
-        (c.label.toLowerCase() == 'no' ||
-            c.label.toLowerCase() == 'false' ||
-            c.label.toLowerCase() == 'falso'));
-
-    if (noBranch.isNotEmpty) {
-      // Use a temporary buffer to avoid emitting empty else blocks
-      final elseBuffer = StringBuffer();
-      for (final conn in noBranch) {
-        _generateBranchCode(conn.target, allNodes, connections, symbolTable,
-            elseBuffer, indent + options.indentation);
-      }
-      if (elseBuffer.isNotEmpty) {
-        buffer.writeln('${indent}else {');
-        buffer.write(elseBuffer);
-        buffer.writeln('$indent}');
-      }
+    if (noCode.isNotEmpty) {
+      buffer.writeln('${indent}else {');
+      buffer.write(noCode);
+      buffer.writeln('$indent}');
     }
+    return merge;
   }
 
-  /// Generate code for a branch (helper for decision nodes)
-  void _generateBranchCode(
+  // ── Switch ────────────────────────────────────────────────────────────────
+
+  static final RegExp _switchText =
+      RegExp(r'^switch\s*\(\s*(.+)\s*\)$', caseSensitive: false);
+  static final RegExp _caseText =
+      RegExp(r'^(?:case|caso)\s+(.+?)\s*:?$', caseSensitive: false);
+  static final RegExp _defaultText =
+      RegExp(r'^(default|por defecto)\s*:?$', caseSensitive: false);
+  static final RegExp _caseConstant = RegExp(r"^(-?\d+|'(\\.|[^'\\])')$");
+
+  bool _isSwitchHeader(DiagramNode node) =>
+      _switchText.hasMatch(_formatCondition(node.text)) ||
+      node.metadata['role'] == 'switch-header';
+
+  /// Genera un switch y devuelve el nodo donde se unen sus casos.
+  ///
+  /// Admite los dos dibujos que crea la app: un nodo switch con una flecha por
+  /// caso, y un nodo switch seguido de una cadena de comparaciones.
+  DiagramNode? _emitSwitch(
     DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
+    _FlowContext context,
     StringBuffer buffer,
     String indent,
   ) {
-    // Skip if it's a terminal end node
-    if (node.type == NodeType.terminal &&
-        (node.text.toLowerCase().contains('fin') ||
-            node.text.toLowerCase().contains('end'))) {
-      return;
-    }
+    final variable =
+        _switchText.firstMatch(_formatCondition(node.text))?.group(1)?.trim() ??
+            node.metadata['variable']?.toString() ??
+            _formatCondition(node.text);
 
-    // Generate code for this node, passing the branch indent so nested
-    // nodes are indented correctly inside if/else blocks.
-    _generateNodeCode(node, allNodes, connections, symbolTable, buffer,
-        overrideIndent: indent);
-  }
-
-  /// Generate code for switch statements
-  void _generateSwitchCode(
-    DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
-    StringBuffer buffer,
-    String indent,
-  ) {
-    // Extract switch variable
-    final switchMatch =
-        RegExp(r'switch\s*\(\s*(\w+)\s*\)').firstMatch(node.text);
-    final switchVar = switchMatch?.group(1) ?? node.text;
-
-    buffer.writeln('${indent}switch ($switchVar) {');
-
-    // Find case nodes
-    final caseConnections = connections.where((c) => c.source.id == node.id);
-
-    for (final conn in caseConnections) {
-      final caseNode = conn.target;
-      final caseValue = conn.label.isNotEmpty
-          ? conn.label
-          : (caseNode.metadata['caseValue']?.toString() ?? 'default');
-
-      if (caseValue.toLowerCase() == 'default') {
-        buffer.writeln('$indent${options.indentation}default:');
-      } else {
-        buffer.writeln('$indent${options.indentation}case $caseValue:');
+    final cases = <MapEntry<String?, DiagramNode?>>[];
+    final outgoing = _graph.outgoing(node);
+    final isChain = outgoing.length == 1 &&
+        _comparedConstant(outgoing.first.target, variable) != null;
+    if (isChain) {
+      DiagramNode? current = outgoing.first.target;
+      final seen = <String>{};
+      while (current != null && seen.add(current.id)) {
+        final constant = _comparedConstant(current, variable);
+        if (constant == null) break;
+        final branches = _Branches.of(_graph.outgoing(current));
+        cases.add(MapEntry(constant, branches.yes?.target));
+        current = branches.no?.target;
       }
+      cases.add(MapEntry(null, current));
+    } else {
+      for (final connection in outgoing) {
+        final target = connection.target;
+        final text = _normalizeNodeText(target.text);
+        final isCaseNode =
+            _caseText.hasMatch(text) || _defaultText.hasMatch(text);
+        final label = connection.label.trim().isNotEmpty
+            ? connection.label.trim()
+            : (isCaseNode
+                ? text
+                : '${target.metadata['caseValue'] ?? 'default'}');
+        cases.add(MapEntry(
+          _defaultText.hasMatch(label)
+              ? null
+              : (_caseText.firstMatch(label)?.group(1) ?? label),
+          isCaseNode ? _graph.next(target) : target,
+        ));
+      }
+    }
+    if (cases.isEmpty) return null;
 
-      // Generate case body
-      _generateBranchCode(caseNode, allNodes, connections, symbolTable, buffer,
-          indent + options.indentation + options.indentation);
+    // Sin caso por defecto, el flujo sigue donde se unen los demás casos.
+    final targets = cases.map((c) => c.value).whereType<DiagramNode>().toList();
+    final merge = _graph.mergePoint(targets, context.stops);
+    final inner = context.withMerge(merge);
+    final loop = context.loop;
 
-      buffer
-          .writeln('$indent${options.indentation}${options.indentation}break;');
+    // Dentro de un switch, "break" sale del switch y no del ciclo; y "case"
+    // solo admite constantes. En ambos casos se generan comparaciones.
+    final leavesLoop = loop?.exitId != null &&
+        targets.any((t) => _graph.reachable(
+            t, {...context.headers, ...inner.merges}).contains(loop!.exitId));
+    final needsComparisons = leavesLoop ||
+        cases.any((c) => c.key != null && !_caseConstant.hasMatch(c.key!));
+
+    if (needsComparisons) {
+      _emitCasesAsComparisons(variable, cases, inner, buffer, indent);
+      return merge;
     }
 
+    final caseIndent = indent + options.indentation;
+    final bodyIndent = caseIndent + options.indentation;
+    buffer.writeln('${indent}switch ($variable) {');
+    for (final entry in cases) {
+      final body = StringBuffer();
+      _emitSequence(entry.value, inner, body, bodyIndent);
+      if (entry.key == null && body.isEmpty) continue;
+      buffer.writeln(entry.key == null
+          ? '${caseIndent}default:'
+          : '${caseIndent}case ${entry.key}:');
+      buffer.write(body);
+      buffer.writeln('${bodyIndent}break;');
+    }
     buffer.writeln('$indent}');
+    return merge;
   }
 
-  /// Generate code for loop nodes - HANDLES isLoopBack to prevent infinite recursion
-  void _generateLoopCode(
-    DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
+  void _emitCasesAsComparisons(
+    String variable,
+    List<MapEntry<String?, DiagramNode?>> cases,
+    _FlowContext context,
     StringBuffer buffer,
     String indent,
   ) {
-    final loopText = _normalizeNodeText(node.text);
-
-    if (options.includeComments) {
-      buffer.writeln('$indent// Bucle: $loopText');
+    var keyword = 'if';
+    for (final entry in cases.where((c) => c.key != null)) {
+      buffer.writeln('$indent$keyword ($variable == ${entry.key}) {');
+      _emitSequence(entry.value, context, buffer, indent + options.indentation);
+      buffer.writeln('$indent}');
+      keyword = 'else if';
     }
-
-    // Detect loop type from metadata or text
-    final loopType = node.metadata['loopType']?.toString() ?? 'while';
-
-    if (loopType == 'for' || loopText.toLowerCase().startsWith('for')) {
-      // For loop
-      if (loopText.toLowerCase().startsWith('for')) {
-        buffer.writeln('$indent$loopText {');
-      } else {
-        buffer.writeln('${indent}for ($loopText) {');
-      }
-    } else if (loopType == 'do-while') {
-      buffer.writeln('${indent}do {');
-    } else {
-      // While loop (default)
-      if (loopText.toLowerCase().startsWith('while')) {
-        buffer.writeln('$indent$loopText {');
-      } else {
-        buffer.writeln('${indent}while ($loopText) {');
-      }
-    }
-
-    final outgoing =
-        connections.where((c) => c.source.id == node.id && !c.isLoopBack);
-
-    final hasExplicitLoopLabels = outgoing.any((c) {
-      final label = c.label.toLowerCase();
-      return label == 'verdadero' ||
-          label == 'true' ||
-          label == 'sí' ||
-          label == 'si' ||
-          label == 'falso' ||
-          label == 'false' ||
-          label == 'no';
-    });
-
-    final bodyConnections = hasExplicitLoopLabels
-        ? outgoing.where((c) {
-            final label = c.label.toLowerCase();
-            return label == 'verdadero' ||
-                label == 'true' ||
-                label == 'sí' ||
-                label == 'si';
-          })
-        : outgoing.take(1);
-
-    final followNextConnectionsInBody = hasExplicitLoopLabels;
-
-    // Track visited nodes within the loop body to prevent cycles
-    final visitedInBody = <String>{};
-
-    for (final conn in bodyConnections) {
-      _generateLoopBodyCode(conn.target, allNodes, connections, symbolTable,
-          buffer, indent + options.indentation, visitedInBody, node.id,
-          followNextConnections: followNextConnectionsInBody);
-    }
-
-    if (loopType == 'do-while') {
-      buffer.writeln('$indent} while ($loopText);');
-    } else {
+    for (final entry in cases.where((c) => c.key == null)) {
+      final body = StringBuffer();
+      _emitSequence(entry.value, context, body, indent + options.indentation);
+      if (body.isEmpty) continue;
+      buffer.writeln(keyword == 'if' ? '$indent{' : '${indent}else {');
+      buffer.write(body);
       buffer.writeln('$indent}');
     }
   }
 
-  /// Generate code for loop body - tracks visited nodes to prevent infinite recursion
-  void _generateLoopBodyCode(
-    DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
-    StringBuffer buffer,
-    String indent,
-    Set<String> visitedInBody,
-    String loopNodeId, {
-    bool followNextConnections = true,
-  }) {
-    // Skip if already visited in this loop body
-    if (visitedInBody.contains(node.id)) return;
-    visitedInBody.add(node.id);
+  /// Constante con la que una decisión compara [variable], o null.
+  String? _comparedConstant(DiagramNode node, String variable) {
+    if (node.type != NodeType.decision) return null;
+    final match =
+        RegExp(r'^(\w+)\s*==\s*(.+)$').firstMatch(_formatCondition(node.text));
+    return match != null && match.group(1) == variable
+        ? match.group(2)!.trim()
+        : null;
+  }
 
-    // Avoid emitting the same node many times across nested traversals.
-    if (_emittedNodeIds.contains(node.id)) return;
-    _emittedNodeIds.add(node.id);
+  // ── Subprocesos y comentarios ─────────────────────────────────────────────
 
-    // Skip terminal end nodes
-    if (node.type == NodeType.terminal &&
-        (node.text.toLowerCase().contains('fin') ||
-            node.text.toLowerCase().contains('end'))) {
+  void _emitSubprocess(DiagramNode node, StringBuffer buffer, String indent) {
+    var call = _normalizeNodeText(node.text);
+    if (call.endsWith(';')) call = call.substring(0, call.length - 1).trim();
+    if (call.isEmpty) return;
+    if (options.includeComments) {
+      buffer.writeln('$indent// Subproceso: $call');
+    }
+    buffer.writeln('$indent$call${call.contains('(') ? '' : '()'};');
+  }
+
+  void _emitComment(DiagramNode node, StringBuffer buffer, String indent) {
+    if (!options.includeComments) return;
+    final comment = node.text.trim();
+    if (comment.isEmpty) return;
+    if (comment.startsWith('/*') && comment.endsWith('*/')) {
+      buffer.writeln('$indent$comment');
       return;
     }
-
-    // Skip if this is the loop node itself (loopback)
-    if (node.id == loopNodeId) return;
-
-    var handledBranchTraversal = false;
-
-    // Generate code for this node based on its type
-    switch (node.type) {
-      case NodeType.process:
-        _generateProcessCode(node, symbolTable, buffer, indent);
-        break;
-      case NodeType.data:
-        _generateDataCode(node, symbolTable, buffer, indent);
-        break;
-      case NodeType.decision:
-        handledBranchTraversal = true;
-        _generateDecisionCodeInLoop(node, allNodes, connections, symbolTable,
-            buffer, indent, visitedInBody, loopNodeId,
-            followNextConnections: followNextConnections);
-        break;
-      case NodeType.preparation:
-        // Nested loop
-        _generateLoopCode(
-            node, allNodes, connections, symbolTable, buffer, indent);
-        break;
-      case NodeType.comment:
-        _generateCommentCode(node, buffer, indent);
-        break;
-      default:
-        break;
-    }
-
-    if (followNextConnections && !handledBranchTraversal) {
-      // Follow non-loopback connections within the body
-      final nextConnections =
-          connections.where((c) => c.source.id == node.id && !c.isLoopBack);
-
-      for (final conn in nextConnections) {
-        // Don't follow back to the original loop node
-        if (conn.target.id != loopNodeId) {
-          _generateLoopBodyCode(conn.target, allNodes, connections, symbolTable,
-              buffer, indent, visitedInBody, loopNodeId,
-              followNextConnections: followNextConnections);
-        }
-      }
-    }
-  }
-
-  /// Generate decision code within a loop body context
-  void _generateDecisionCodeInLoop(
-    DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
-    StringBuffer buffer,
-    String indent,
-    Set<String> visitedInBody,
-    String loopNodeId, {
-    bool followNextConnections = true,
-  }) {
-    // Normalizar la condición (quitar signos de interrogación y formatear)
-    final condition = _formatCondition(_normalizeNodeText(node.text));
-
-    if (options.includeComments) {
-      buffer.writeln('$indent// Decisión: $condition');
-    }
-
-    buffer.writeln('${indent}if ($condition) {');
-
-    // Find and generate 'yes' branch
-    final yesBranch = connections.where((c) =>
-        c.source.id == node.id &&
-        !c.isLoopBack &&
-        (c.label.toLowerCase() == 'sí' ||
-            c.label.toLowerCase() == 'si' ||
-            c.label.toLowerCase() == 'yes' ||
-            c.label.toLowerCase() == 'true' ||
-            c.label.toLowerCase() == 'verdadero'));
-
-    for (final conn in yesBranch) {
-      if (conn.target.id != loopNodeId) {
-        _generateLoopBodyCode(conn.target, allNodes, connections, symbolTable,
-            buffer, indent + options.indentation, visitedInBody, loopNodeId,
-            followNextConnections: followNextConnections);
-      }
-    }
-
-    buffer.writeln('$indent}');
-
-    // Find and generate 'no' branch (if not a loopback)
-    final noBranch = connections.where((c) =>
-        c.source.id == node.id &&
-        !c.isLoopBack &&
-        (c.label.toLowerCase() == 'no' ||
-            c.label.toLowerCase() == 'false' ||
-            c.label.toLowerCase() == 'falso'));
-
-    if (noBranch.isNotEmpty) {
-      // Use a temporary buffer to avoid emitting empty else blocks
-      final elseBuffer = StringBuffer();
-      for (final conn in noBranch) {
-        if (conn.target.id != loopNodeId) {
-          _generateLoopBodyCode(
-              conn.target,
-              allNodes,
-              connections,
-              symbolTable,
-              elseBuffer,
-              indent + options.indentation,
-              visitedInBody,
-              loopNodeId,
-              followNextConnections: followNextConnections);
-        }
-      }
-      if (elseBuffer.isNotEmpty) {
-        buffer.writeln('${indent}else {');
-        buffer.write(elseBuffer);
-        buffer.writeln('$indent}');
-      }
-    }
-  }
-
-  /// Generate code for subprocess nodes
-  void _generateSubprocessCode(
-      DiagramNode node, StringBuffer buffer, String indent) {
-    final funcName = _normalizeNodeText(node.text);
-
-    if (options.includeComments) {
-      buffer.writeln('$indent// Subproceso: $funcName');
-    }
-
-    if (funcName.contains('(')) {
-      buffer.writeln('$indent$funcName;');
-    } else {
-      buffer.writeln('$indent$funcName();');
-    }
-  }
-
-  /// Generate code for comment nodes
-  void _generateCommentCode(
-      DiagramNode node, StringBuffer buffer, String indent) {
-    if (options.includeComments) {
-      final comment = node.text.trim();
-      if (comment.startsWith('/*') && comment.endsWith('*/')) {
-        buffer.writeln('$indent$comment');
-      } else if (comment.startsWith('//')) {
-        buffer.writeln('$indent$comment');
-      } else {
-        // Multi-line comment
-        final lines = comment.split('\n');
-        if (lines.length > 1) {
-          buffer.writeln('$indent/*');
-          for (final line in lines) {
-            buffer.writeln('$indent * ${line.trim()}');
-          }
-          buffer.writeln('$indent */');
-        } else {
-          buffer.writeln('$indent// $comment');
-        }
-      }
+    for (final line in comment.split('\n')) {
+      final text = line.trim();
+      buffer
+          .writeln(text.startsWith('//') ? '$indent$text' : '$indent// $text');
     }
   }
 }

@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'services/analytics_service.dart';
 import 'services/crash_reporting_service.dart';
+import 'services/diagram_language_service.dart';
 import 'services/theme_service.dart';
 import 'themes/app_themes.dart';
 import 'screens/splash_screen.dart';
@@ -42,6 +43,7 @@ void main() async {
 
   // Inicializar el servicio de temas
   await ThemeService().initialize();
+  await DiagramLanguageService().initialize();
 
   runApp(const FlowDiagramApp());
 }

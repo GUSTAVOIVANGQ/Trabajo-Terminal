@@ -264,7 +264,8 @@ extension _PainterConnections on FlowDiagramPainter {
     }
 
     final textSpan = TextSpan(
-      text: connection.label,
+      text: DiagramText.ofLabel(
+          connection.label, DiagramLanguageService().language),
       style: const TextStyle(
         fontSize: 12,
         color: Colors.black,

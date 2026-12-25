@@ -1,13 +1,17 @@
 /// Advanced Code Generator for FlowCode Diagram Compiler
-/// Phase 5: Generates optimized C code from the AST and Symbol Table
+/// Phase 5: Generates C code from the diagram and the symbol tables
 ///
-/// This generator uses the full compilation pipeline's semantic information
-/// to produce type-correct and optimized C code.
+/// Es el único generador de la aplicación: la pantalla de resultados, la
+/// exportación a .c y la opción de compartir usan su salida.
 
 import '../models/diagram_node.dart';
+import '../models/flow_keywords.dart';
+import '../models/terminal_info.dart';
 import 'symbol_table.dart';
-import 'ast_nodes.dart';
 import 'compiler_errors.dart';
+import 'expression_types.dart';
+import 'program_flow.dart';
+import 'source_text.dart';
 
 part 'code_generation/codegen_options.dart';
 part 'code_generation/flow_analysis.dart';
@@ -15,110 +19,274 @@ part 'code_generation/node_code.dart';
 part 'code_generation/control_flow_code.dart';
 part 'code_generation/loop_code.dart';
 
+/// Un flujo del diagrama junto con las variables que le pertenecen.
+class FlowUnit {
+  final ProgramFlow flow;
+  final SymbolTable symbolTable;
+
+  const FlowUnit(this.flow, this.symbolTable);
+}
+
+/// Datos de la función que se está generando.
+class _FunctionScope {
+  final ProgramFlow flow;
+  final SymbolTable symbols;
+  final DataType returnType;
+  final ExpressionTypes types;
+
+  /// Cadenas que se leen del teclado: necesitan memoria propia (char[]).
+  final Set<String> textBuffers;
+
+  const _FunctionScope({
+    required this.flow,
+    required this.symbols,
+    required this.returnType,
+    required this.types,
+    required this.textBuffers,
+  });
+
+  /// Sentencia para terminar antes de llegar al final del código.
+  String get earlyReturn =>
+      !flow.isMain && returnType == DataType.void_ ? 'return;' : 'return 0;';
+}
+
 /// Advanced code generator that uses the symbol table for type information
 class AdvancedCodeGenerator {
+  /// Tamaño de las cadenas que se leen del teclado.
+  static const int textBufferSize = 100;
+
   final CodeGenOptions options;
   final List<CompilerError> _errors = [];
-  final Set<String> _emittedNodeIds = <String>{};
-  // IDs de nodos que forman parte del cuerpo de un ciclo while/do-while
-  // y que NO deben emitirse como nodos independientes en el flujo principal.
-  final Set<String> _loopOwnedNodeIds = <String>{};
-  // IDs de nodos detectados automáticamente como body de do-while por estructura del grafo
-  final Set<String> _autoDetectedDoWhileBodyIds = <String>{};
-  // Mapa de body-node-id → condition-node-id para do-while detectados por grafo
-  final Map<String, String> _autoDetectedDoWhileConditionMap =
-      <String, String>{};
-  // Variable names that have array initializers (e.g., int arr[5] = {1,2,3})
-  // and should NOT be declared in the symbol table header.
-  final Set<String> _arrayInitVarNames = <String>{};
+  late _FlowGraph _graph;
+  late _FunctionScope _scope;
+  int _emittedNodes = 0;
 
   AdvancedCodeGenerator({this.options = CodeGenOptions.defaults});
 
-  /// Normalizes node text by collapsing visual newlines (from text wrapping
-  /// in diagram nodes) into single spaces. This prevents broken C code when
-  /// node text like "int a,\nb, c" is used directly in code generation.
-  String _normalizeNodeText(String text) {
-    return text
-        .replaceAll('\r\n', ' ')
-        .replaceAll('\n', ' ')
-        .replaceAll('\r', ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-  }
+  /// Collapses visual newlines (from text wrapping in diagram nodes) into
+  /// single spaces, so "int a,\nb, c" stays on one line.
+  String _normalizeNodeText(String text) =>
+      text.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  /// Generate C code from diagram nodes using semantic information
+  /// Generate C code from the program flows.
+  ///
+  /// El primer elemento de [units] es el programa principal; el resto, las
+  /// funciones.
   CodeGenerationResult generate({
-    required List<DiagramNode> nodes,
+    required List<FlowUnit> units,
     required List<Connection> connections,
-    required SymbolTable symbolTable,
-    ProgramNode? ast,
   }) {
     final stopwatch = Stopwatch()..start();
     _errors.clear();
-    _emittedNodeIds.clear();
-    _loopOwnedNodeIds.clear();
-    _autoDetectedDoWhileBodyIds.clear();
-    _autoDetectedDoWhileConditionMap.clear();
-    _arrayInitVarNames.clear();
+    _emittedNodes = 0;
+    _graph = _FlowGraph(connections);
 
-    // Pre-scan process nodes for array initializations (e.g., int arr[5] = {1,2,3}).
-    // These must be declared inline with their initializer in C, so we exclude
-    // them from the symbol table header declarations.
-    _preCollectArrayInitVars(nodes);
+    _checkRepeatedFunctions(units);
+    final scopes = _createScopes(units);
+    final functions = scopes.skip(1).toList();
+    final body = StringBuffer();
+
+    // Con varias funciones, una puede llamar a otra definida más abajo.
+    if (functions.length > 1) {
+      for (final scope in functions) {
+        body.writeln('${_signature(scope)};');
+      }
+      body.writeln('');
+    }
+    for (final scope in functions) {
+      _generateFunction(scope, body);
+      body.writeln('');
+    }
+    _generateFunction(scopes.first, body);
 
     final buffer = StringBuffer();
-
-    // Generate header
     _generateHeader(buffer);
-
-    // Generate includes
-    _generateIncludes(buffer);
-
-    // Generate main function
-    buffer.writeln('int main() {');
-
-    // Generate variable declarations from symbol table
-    // (excluding arrays that have brace-initializers — those are emitted inline)
-    final declarations = symbolTable.generateCDeclarations(
-        excludeVars: _arrayInitVarNames.isNotEmpty ? _arrayInitVarNames : null);
-    if (declarations.isNotEmpty) {
-      final indentedDecls = declarations
-          .split('\n')
-          .where((line) => line.trim().isNotEmpty)
-          .map((line) => '${options.indentation}$line')
-          .join('\n');
-      buffer.writeln(indentedDecls);
-      buffer.writeln('');
-    }
-
-    // Sort nodes by execution order (start from terminal start)
-    final orderedNodes = _getNodesInExecutionOrder(nodes, connections);
-
-    // Generate code for each node
-    for (final node in orderedNodes) {
-      _generateNodeCode(node, nodes, connections, symbolTable, buffer);
-    }
-
-    // Generate return statement
-    buffer.writeln('');
-    buffer.writeln('${options.indentation}return 0;');
-    buffer.writeln('}');
-
+    _generateIncludes(buffer, body.toString());
+    buffer.write(body);
     stopwatch.stop();
 
     final code = buffer.toString();
-
     return CodeGenerationResult(
       success: _errors.isEmpty,
       code: code,
       errors: List.from(_errors),
       metrics: CodeGenMetrics(
         linesOfCode: code.split('\n').length,
-        functionsGenerated: 1,
-        variablesUsed: symbolTable.symbolCount,
+        functionsGenerated: scopes.length,
+        variablesUsed: units.fold(
+            0, (total, unit) => total + unit.symbolTable.symbolCount),
         generationTimeMs: stopwatch.elapsedMilliseconds,
       ),
     );
+  }
+
+  void _checkRepeatedFunctions(List<FlowUnit> units) {
+    final names = <String>{};
+    for (final flow in units.skip(1).map((unit) => unit.flow)) {
+      if (names.add(flow.functionName!)) continue;
+      _reportError(
+        flow.start!,
+        'Hay dos funciones llamadas "${flow.functionName}". '
+        'Cambia el nombre de una.',
+      );
+    }
+  }
+
+  /// Tipo que devuelve cada función de [functions], según sus "return".
+  static Map<String, DataType> inferReturnTypes(List<FlowUnit> functions) {
+    final returnTypes = <String, DataType>{
+      for (final unit in functions) unit.flow.functionName!: DataType.integer,
+    };
+    // El tipo de una función puede depender del de otra: con tantas pasadas
+    // como funciones, el dato llega a todas.
+    for (var pass = 0; pass < functions.length; pass++) {
+      for (final unit in functions) {
+        returnTypes[unit.flow.functionName!] =
+            _returnTypeOf(unit.flow, _typesOf(unit, returnTypes));
+      }
+    }
+    return returnTypes;
+  }
+
+  static ExpressionTypes _typesOf(
+          FlowUnit unit, Map<String, DataType> returnTypes) =>
+      ExpressionTypes(
+        symbols: unit.symbolTable,
+        pointers: _pointersOf(unit.flow),
+        functions: returnTypes,
+      );
+
+  List<_FunctionScope> _createScopes(List<FlowUnit> units) {
+    final returnTypes = inferReturnTypes(units.skip(1).toList());
+    return [
+      for (final unit in units)
+        _FunctionScope(
+          flow: unit.flow,
+          symbols: unit.symbolTable,
+          returnType: returnTypes[unit.flow.functionName] ?? DataType.integer,
+          types: _typesOf(unit, returnTypes),
+          textBuffers: _textBuffersOf(unit),
+        ),
+    ];
+  }
+
+  static Iterable<FlowDeclarator> _declaratorsOf(ProgramFlow flow) sync* {
+    for (final node in flow.nodes) {
+      if (node.type != NodeType.process && node.type != NodeType.preparation) {
+        continue;
+      }
+      for (final statement in splitStatements(node.text)) {
+        yield* FlowDeclarator.parse(statement) ?? const [];
+      }
+    }
+  }
+
+  static Map<String, DataType> _pointersOf(ProgramFlow flow) => {
+        for (final parameter in flow.parameters)
+          if (parameter.isPointer) parameter.name: parameter.type,
+        for (final declarator in _declaratorsOf(flow))
+          if (declarator.isPointer) declarator.name: declarator.type,
+      };
+
+  Set<String> _textBuffersOf(FlowUnit unit) {
+    final parameters = unit.flow.parameters.map((p) => p.name).toSet();
+    final names = <String>{};
+    for (final node in unit.flow.nodes) {
+      if (node.type != NodeType.data || dataActionOf(node) != DataVerb.read) {
+        continue;
+      }
+      for (final match in RegExp(r'[A-Za-z_]\w*').allMatches(node.text)) {
+        final name = match.group(0)!;
+        final symbol = unit.symbolTable.lookup(name);
+        if (symbol?.dataType == DataType.string && !parameters.contains(name)) {
+          names.add(name);
+        }
+      }
+    }
+    return names;
+  }
+
+  /// Tipo que devuelve una función según sus nodos "return".
+  static DataType _returnTypeOf(ProgramFlow flow, ExpressionTypes types) {
+    for (final node in flow.nodes) {
+      if (node.type != NodeType.data && node.type != NodeType.process) {
+        continue;
+      }
+      for (final statement in splitStatements(node.text)) {
+        if (FlowKeywords.dataVerb(statement) != DataVerb.returns) continue;
+        final value = FlowKeywords.withoutDataVerb(statement);
+        if (value.isNotEmpty) return types.typeOf(value);
+      }
+    }
+    return DataType.void_;
+  }
+
+  String _signature(_FunctionScope scope) {
+    if (scope.flow.isMain) return 'int main()';
+    final parameters =
+        scope.flow.parameters.map((p) => p.declaration).join(', ');
+    final type = scope.returnType == DataType.pointer
+        ? 'int*'
+        : scope.returnType.cRepresentation;
+    return '$type ${scope.flow.functionName}($parameters)';
+  }
+
+  void _generateFunction(_FunctionScope scope, StringBuffer buffer) {
+    _scope = scope;
+    if (options.includeComments && !scope.flow.isMain) {
+      buffer.writeln('// Función: ${scope.flow.functionName}');
+    }
+    buffer.writeln('${_signature(scope)} {');
+
+    final declarations = _declarations(scope);
+    if (declarations.isNotEmpty) {
+      for (final line in declarations) {
+        buffer.writeln('${options.indentation}$line');
+      }
+      buffer.writeln('');
+    }
+
+    _emitSequence(
+        scope.flow.start, const _FlowContext(), buffer, options.indentation);
+
+    if (scope.flow.isMain) {
+      if (!buffer
+          .toString()
+          .trimRight()
+          .endsWith('\n${options.indentation}return 0;')) {
+        buffer.writeln('');
+        buffer.writeln('${options.indentation}return 0;');
+      }
+    }
+    buffer.writeln('}');
+  }
+
+  /// Declaraciones de las variables al principio de la función.
+  List<String> _declarations(_FunctionScope scope) {
+    final declarators = _declaratorsOf(scope.flow).toList();
+    final pointers = {
+      for (final d in declarators.where((d) => d.isPointer && !d.isInline))
+        d.name: d,
+    };
+    final declaredElsewhere = {
+      for (final parameter in scope.flow.parameters) parameter.name,
+      for (final d in declarators.where((d) => d.isInline)) d.name,
+      ...pointers.keys,
+      ...scope.textBuffers,
+      for (final node in scope.flow.nodes)
+        if (node.type == NodeType.preparation)
+          if (_forDeclarators(node) case final variables
+              when variables.isNotEmpty && _isLocalToLoop(node, variables))
+            for (final variable in variables) variable.name,
+    };
+    return [
+      ...scope.symbols
+          .generateCDeclarations(excludeVars: declaredElsewhere)
+          .split('\n')
+          .where((line) => line.trim().isNotEmpty),
+      for (final pointer in pointers.values) '${pointer.declaration};',
+      for (final name in scope.textBuffers) 'char $name[$textBufferSize];',
+    ];
   }
 
   /// Generate the header comment
@@ -132,10 +300,19 @@ class AdvancedCodeGenerator {
   }
 
   /// Generate #include statements
-  void _generateIncludes(StringBuffer buffer) {
+  void _generateIncludes(StringBuffer buffer, String body) {
+    bool uses(Set<String> functions) =>
+        RegExp('\\b(${functions.join('|')})\\s*\\(').hasMatch(body);
+
     buffer.writeln('#include <stdio.h>');
     buffer.writeln('#include <stdlib.h>');
     buffer.writeln('#include <stdbool.h>');
+    if (uses(ExpressionTypes.mathFunctions)) {
+      buffer.writeln('#include <math.h>');
+    }
+    if (uses(ExpressionTypes.stringFunctions)) {
+      buffer.writeln('#include <string.h>');
+    }
     buffer.writeln('');
   }
 }

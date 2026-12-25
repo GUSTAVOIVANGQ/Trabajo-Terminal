@@ -463,15 +463,6 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
   // INPUT/OUTPUT PARSING
   // ============================================
 
-  bool _hasInputKeyword() {
-    for (int i = 0; i < _tokens.length; i++) {
-      if (_isInputTokenType(_tokens[i].type)) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   bool _isInputKeyword() {
     return _isInputTokenType(_peek().type);
   }

@@ -31,6 +31,9 @@ extension _SyntaxNodeParsing on DiagramSyntaxAnalyzer {
   /// Parse a process node (assignments, expressions, declarations)
   /// Supports multiple variable declarations: int a, b, c
   List<StatementNode> _parseProcessNode() {
+    // "switch(opcion)": lo que hay que comprobar es la expresión.
+    if (_check(TokenType.kwSwitch)) return _parseDecisionNode();
+
     final statements = <StatementNode>[];
 
     while (!_isAtEnd()) {
@@ -62,11 +65,7 @@ extension _SyntaxNodeParsing on DiagramSyntaxAnalyzer {
       return [stmt];
     }
 
-    // Check metadata for input/output direction
-    final isInput =
-        node.metadata['dataDirection'] == 'input' || _hasInputKeyword();
-
-    if (isInput) {
+    if (dataActionOf(node) == DataVerb.read) {
       return _parseInputStatement();
     } else {
       return _parseOutputStatement();
@@ -89,7 +88,17 @@ extension _SyntaxNodeParsing on DiagramSyntaxAnalyzer {
 
   /// Parse a decision node (condition)
   List<StatementNode> _parseDecisionNode() {
-    // Decision nodes contain just a condition expression
+    // Decision nodes contain just a condition expression, optionally written
+    // with the C keyword: "while (i < 3)", "switch(op)", "case 1"
+    if (_match([TokenType.kwDefault])) return [];
+    _match([
+      TokenType.kwIf,
+      TokenType.kwSi,
+      TokenType.kwWhile,
+      TokenType.kwMientras,
+      TokenType.kwSwitch,
+      TokenType.kwCase,
+    ]);
     try {
       final expr = _parseExpression();
       if (expr != null) {

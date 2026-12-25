@@ -1,426 +1,303 @@
 part of '../code_generator_advanced.dart';
 
-/// Detección y generación de ciclos while y do-while formados con nodos de decisión.
-extension _CodeGenLoopDetection on AdvancedCodeGenerator {
-  /// Verifica si un nodo es el inicio de un bucle do-while por metadata
-  bool _isDoWhileBodyNodeByMetadata(DiagramNode node) {
-    return node.metadata['structureType'] == 'loop' &&
-        node.metadata['loopType'] == 'do-while' &&
-        node.metadata['role'] == 'loop-body';
+/// Detección y generación de ciclos for, while y do-while.
+extension _CodeGenLoops on AdvancedCodeGenerator {
+  static final RegExp _forText = RegExp(
+      '^(?:${FlowKeywords.forWords.join('|')})\\s*\\((.*)\\)\\s*\\{?\$',
+      caseSensitive: false);
+  static final RegExp _whileText = RegExp(
+      '^(?:${FlowKeywords.whileWords.join('|')})\\b\\s*(.+?)\\s*\\{?\$',
+      caseSensitive: false);
+
+  bool _isLoopHeader(DiagramNode node, _FlowContext context) {
+    if (_graph.isInCycle(node, context.headers)) return true;
+    // Ciclos marcados como tales a los que les falta la flecha de retorno.
+    if (node.type == NodeType.preparation) return _loopHeaderText(node) != null;
+    return node.type == NodeType.decision &&
+        (_whileText.hasMatch(_normalizeNodeText(node.text)) ||
+            (node.metadata['structureType'] == 'loop' &&
+                node.metadata['loopType'] == 'while'));
   }
 
-  /// Verifica si un nodo es la condición de un do-while por metadata
-  bool _isDoWhileConditionNodeByMetadata(DiagramNode node) {
-    return node.metadata['structureType'] == 'loop' &&
-        node.metadata['loopType'] == 'do-while' &&
-        node.metadata['role'] == 'loop-condition';
+  /// Variables que declara la cabecera de un for: "for (int i = 0; ...)".
+  List<FlowDeclarator> _forDeclarators(DiagramNode node) {
+    final text = _normalizeNodeText(node.text);
+    final parts = _forText.firstMatch(text)?.group(1) ?? text;
+    if (';'.allMatches(parts).length != 2) return const [];
+    final declared = FlowDeclarator.parse(parts.split(';').first) ?? const [];
+    return declared.every((d) => d.initializer != null) ? declared : const [];
   }
 
-  /// Verifica si un nodo es el inicio de un bucle do-while
-  /// Detecta por metadata O por estructura del grafo (auto-detected)
-  bool _isDoWhileBodyNode(DiagramNode node) {
-    // Por metadata explícita
-    if (_isDoWhileBodyNodeByMetadata(node)) return true;
-    // Por detección automática del grafo
-    if (_autoDetectedDoWhileBodyIds.contains(node.id)) return true;
-    return false;
+  /// Si [variables] solo se usan en la cabecera [node] y en su cuerpo.
+  bool _isLocalToLoop(DiagramNode node, List<FlowDeclarator> variables) {
+    final branches = _Branches.of(_graph.outgoing(node));
+    final inside = <String>{
+      if (branches.yes != null)
+        ..._graph.reachable(branches.yes!.target, {node.id}),
+    };
+    if (branches.no != null) {
+      inside.removeAll(_graph.reachable(branches.no!.target, {node.id}));
+    }
+    inside.add(node.id);
+    final names = RegExp('\\b(${variables.map((v) => v.name).join('|')})\\b');
+    return _scope.flow.nodes
+        .every((n) => inside.contains(n.id) || !names.hasMatch(n.text));
   }
 
-  /// Verifica si un nodo decisión es la condición de un bucle do-while
-  /// Detecta tanto por metadata como por estructura del grafo
-  bool _isDoWhileConditionNode(DiagramNode node) {
-    // Detección por metadata explícita
-    if (_isDoWhileConditionNodeByMetadata(node)) return true;
-    // Detección automática: si este node es el condition de algún do-while auto-detectado
-    if (_autoDetectedDoWhileConditionMap.values.contains(node.id)) return true;
-    return false;
-  }
+  /// "for (...)" o "while (...)" según el texto del nodo, o null si no
+  /// describe un ciclo ("i = 0" en un nodo de preparación).
+  String? _loopHeaderText(DiagramNode node, {bool negated = false}) {
+    final text = _normalizeNodeText(node.text);
 
-  /// Verifica si un nodo decisión es la cabecera de un ciclo while
-  /// Detecta por metadata O por presencia de back-edge en conexiones
-  bool _isWhileLoopDecision(DiagramNode node, List<Connection> connections) {
-    if (node.type != NodeType.decision) return false;
-    // Si es una condición de do-while, NO es un while normal
-    if (_isDoWhileConditionNode(node)) return false;
-
-    // Detección por metadata explícita
-    if (node.metadata['structureType'] == 'loop' &&
-        (node.metadata['loopType'] == 'while' ||
-            node.metadata['role'] == 'loop-condition')) {
-      return true;
+    var parts = _forText.firstMatch(text)?.group(1);
+    if (parts == null && ';'.allMatches(text).length == 2) parts = text;
+    if (parts != null) {
+      // "int i = 0": si la variable también se usa fuera del ciclo, ya está
+      // declarada al principio y aquí se crearía otra distinta.
+      final sections = parts.split(';');
+      final declared = _forDeclarators(node);
+      if (declared.isNotEmpty && !_isLocalToLoop(node, declared)) {
+        sections[0] =
+            declared.map((d) => '${d.name} = ${d.initializer}').join(', ');
+      }
+      return negated ? null : 'for (${_toC(sections.join(';'))})';
     }
 
-    // Detección automática por grafo: si alguna conexión incoming
-    // hacia este decision node tiene isLoopBack = true,
-    // entonces es un while loop
-    final hasIncomingLoopBack =
-        connections.any((c) => c.target.id == node.id && c.isLoopBack);
-    if (hasIncomingLoopBack) return true;
-
-    return false;
+    String? condition = _whileText.firstMatch(text)?.group(1);
+    if (condition == null &&
+        (node.type == NodeType.decision ||
+            RegExp(r'==|!=|<|>').hasMatch(text))) {
+      condition = text;
+    }
+    if (condition == null) return null;
+    final formatted = _formatCondition(condition);
+    return negated ? 'while (!($formatted))' : 'while ($formatted)';
   }
 
-  /// Genera código while desde un nodo de decisión (rombo)
-  void _generateWhileFromDecision(
+  /// Genera el ciclo que empieza en [node] y devuelve el nodo que le sigue.
+  DiagramNode? _emitLoop(
     DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
+    _FlowContext context,
     StringBuffer buffer,
     String indent,
   ) {
-    final condition = _formatCondition(_normalizeNodeText(node.text));
+    final outgoing = _graph.outgoing(node);
+    final branches = _Branches.of(outgoing);
+    final canHaveCondition = node.type == NodeType.decision ||
+        (node.type == NodeType.preparation && _loopHeaderText(node) != null);
 
-    if (options.includeComments) {
-      buffer.writeln('$indent// Bucle while');
+    if (canHaveCondition) {
+      bool returns(Connection? connection) =>
+          connection != null &&
+          _graph.reaches(connection.target, node, context.headers);
+      final yesReturns = returns(branches.yes);
+      final noReturns = returns(branches.no);
+
+      if (yesReturns != noReturns) {
+        final header = _loopHeaderText(node, negated: noReturns);
+        if (header != null) {
+          final body = noReturns ? branches.no : branches.yes;
+          final exit = noReturns ? branches.yes : branches.no;
+          return _emitHeaderLoop(node, header, body!.target, exit?.target,
+              context, buffer, indent);
+        }
+      } else if (!yesReturns) {
+        return _emitOpenLoop(node, branches, context, buffer, indent);
+      }
     }
+    return _emitPostTestedLoop(node, context, buffer, indent);
+  }
 
-    buffer.writeln('${indent}while ($condition) {');
-
-    // Encontrar la rama del cuerpo del while (Sí/Yes/True/Verdadero)
-    final outgoing = connections
-        .where((c) => c.source.id == node.id && !c.isLoopBack)
-        .toList();
-
-    final bodyBranch = outgoing.where((c) {
-      final label = c.label.toLowerCase();
-      return label == 'sí' ||
-          label == 'si' ||
-          label == 'yes' ||
-          label == 'true' ||
-          label == 'verdadero';
-    });
-
-    final exitBranch = outgoing.where((c) {
-      final label = c.label.toLowerCase();
-      return label == 'no' || label == 'false' || label == 'falso';
-    });
-
-    // Track visited nodes within the loop body to prevent cycles
-    final visitedInBody = <String>{};
-
-    for (final conn in bodyBranch) {
-      _generateLoopBodyCode(conn.target, allNodes, connections, symbolTable,
-          buffer, indent + options.indentation, visitedInBody, node.id,
-          followNextConnections: true);
-    }
-
+  /// Ciclo cuya condición está al principio.
+  DiagramNode? _emitHeaderLoop(
+    DiagramNode node,
+    String header,
+    DiagramNode body,
+    DiagramNode? exit,
+    _FlowContext context,
+    StringBuffer buffer,
+    String indent,
+  ) {
+    _emitLoopComment(node, header, buffer, indent);
+    buffer.writeln('$indent$header {');
+    _emitSequence(
+      body,
+      context.insideLoop(_LoopContext(node.id, exit?.id)),
+      buffer,
+      indent + options.indentation,
+    );
     buffer.writeln('$indent}');
-
-    // Generar código de la rama de salida del while (lo que viene después)
-    for (final conn in exitBranch) {
-      // No marcar como emitted para que el flujo principal pueda recogerlos
-      // pero solo si no fueron emitidos ya
-      if (!_emittedNodeIds.contains(conn.target.id)) {
-        _generateNodeCode(
-            conn.target, allNodes, connections, symbolTable, buffer);
-      }
-    }
+    return exit;
   }
 
-  /// Genera código do-while desde el nodo body
-  /// Soporta nodos de cualquier tipo (process, data, etc.) y múltiples nodos en el body
-  void _generateDoWhileFromBody(
-    DiagramNode bodyNode,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
+  /// Ciclo al que le falta la flecha de retorno: se respeta la intención del
+  /// nodo y su cuerpo es la rama verdadera o, sin salida falsa, un solo nodo.
+  DiagramNode? _emitOpenLoop(
+    DiagramNode node,
+    _Branches branches,
+    _FlowContext context,
     StringBuffer buffer,
     String indent,
   ) {
-    if (options.includeComments) {
-      buffer.writeln('$indent// Bucle do-while');
+    final body = branches.yes?.target;
+    var exit = branches.no?.target;
+    final merges = <String>{...context.merges};
+    if (exit == null && body != null) {
+      exit = _graph.next(body);
     }
+    final merge = body == null || branches.no == null
+        ? null
+        : _graph.mergePoint([body, exit!], context.stops);
+    if (merge != null) merges.add(merge.id);
 
-    buffer.writeln('${indent}do {');
+    final header = _loopHeaderText(node)!;
+    _emitLoopComment(node, header, buffer, indent);
+    buffer.writeln('$indent$header {');
+    if (body != null && body.id != exit?.id) {
+      _emitSequence(
+        body,
+        context.insideLoop(
+          _LoopContext(node.id, exit?.id, isClosed: false),
+          merges: merges,
+        ),
+        buffer,
+        indent + options.indentation,
+      );
+    }
+    buffer.writeln('$indent}');
+    return exit;
+  }
 
+  void _emitLoopComment(
+      DiagramNode node, String header, StringBuffer buffer, String indent) {
+    if (!options.includeComments) return;
+    buffer.writeln(node.type == NodeType.preparation
+        ? '$indent// Bucle: ${_normalizeNodeText(node.text)}'
+        : '$indent// Bucle while');
+  }
+
+  /// Ciclo cuya condición no está en el primer nodo.
+  DiagramNode? _emitPostTestedLoop(
+    DiagramNode first,
+    _FlowContext context,
+    StringBuffer buffer,
+    String indent,
+  ) {
+    final blocked = context.headers;
     final bodyIndent = indent + options.indentation;
+    final cycle = _nodesInCycle(first, blocked);
 
-    // Generar código del cuerpo: recorrer toda la cadena de nodos
-    // entre el body-start y la condición
-    final visitedInDoWhile = <String>{};
-    _generateDoWhileBodyChain(bodyNode, allNodes, connections, symbolTable,
-        buffer, bodyIndent, visitedInDoWhile);
-
-    // Encontrar el nodo de condición del do-while
-    DiagramNode? conditionNode =
-        _findDoWhileCondition(bodyNode, connections, visitedInDoWhile);
-
-    if (conditionNode != null) {
-      _emittedNodeIds.add(conditionNode.id);
-
-      // Determinar cuál rama hace loopback y cuál sale
-      // Para generar nodos intermedios en la rama de repetición y
-      // determinar la condición correcta del while()
-      final allOutgoing =
-          connections.where((c) => c.source.id == conditionNode.id).toList();
-
-      // Encontrar la rama que eventualmente hace loopback al bodyNode
-      Connection? loopbackBranchConn;
-      Connection? exitBranchConn;
-      // También considerar conexiones directas de loopback
-      final directLoopback = allOutgoing.where((c) => c.isLoopBack).toList();
-
-      if (directLoopback.isNotEmpty) {
-        // El loopback sale directamente del condition node
-        loopbackBranchConn = directLoopback.first;
-        // La rama de salida es la otra
-        exitBranchConn = allOutgoing.where((c) => !c.isLoopBack).isEmpty
-            ? null
-            : allOutgoing.firstWhere((c) => !c.isLoopBack);
-      } else {
-        // El loopback es indirecto (pasa por nodos intermedios)
-        // Determinar cuál rama lleva eventualmente al loopback
-        for (final conn in allOutgoing) {
-          if (_pathLeadsToLoopback(conn.target, bodyNode.id, connections)) {
-            loopbackBranchConn = conn;
-          } else {
-            exitBranchConn = conn;
-          }
-        }
-      }
-
-      // Generar nodos intermedios en la rama de repetición
-      // (nodos entre el decision y el loopback, ej: "Mostrar menor")
-      if (loopbackBranchConn != null && !loopbackBranchConn.isLoopBack) {
-        // Hay nodos intermedios antes del loopback
-        _generateDoWhileRepeatBranchNodes(
-            loopbackBranchConn.target,
-            bodyNode.id,
-            allNodes,
-            connections,
-            symbolTable,
-            buffer,
-            bodyIndent);
-      }
-
-      // Determinar la condición del while()
-      String condition;
-      if (conditionNode.metadata['condition'] != null) {
-        condition = conditionNode.metadata['condition'].toString();
-      } else {
-        String rawCondition =
-            _formatCondition(_normalizeNodeText(conditionNode.text));
-        // Determinar si necesitamos negar la condición
-        // Si la rama de SALIDA es la "Verdadero", la condición de repetición
-        // es la negación: !(condición)
-        if (exitBranchConn != null) {
-          final exitLabel = exitBranchConn.label.toLowerCase();
-          final isExitOnTrue = exitLabel == 'verdadero' ||
-              exitLabel == 'sí' ||
-              exitLabel == 'si' ||
-              exitLabel == 'yes' ||
-              exitLabel == 'true';
-          if (isExitOnTrue) {
-            // La rama true sale del ciclo, así que repetimos cuando es false
-            condition = '!($rawCondition)';
-          } else {
-            // La rama false sale del ciclo (o sin etiqueta), repetimos cuando es true
-            condition = rawCondition;
-          }
-        } else {
-          condition = rawCondition;
-        }
-      }
-
-      buffer.writeln('$indent} while ($condition);');
-
-      // Generar lo que viene después del do-while (la rama de salida)
-      if (exitBranchConn != null &&
-          !_emittedNodeIds.contains(exitBranchConn.target.id)) {
-        _generateNodeCode(
-            exitBranchConn.target, allNodes, connections, symbolTable, buffer);
-      }
-    } else {
-      buffer.writeln('$indent} while (1); // TODO: Agregar condición');
-    }
-  }
-
-  /// Genera código para la cadena de nodos en el cuerpo del do-while
-  void _generateDoWhileBodyChain(
-    DiagramNode node,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
-    StringBuffer buffer,
-    String indent,
-    Set<String> visited,
-  ) {
-    if (visited.contains(node.id)) return;
-    visited.add(node.id);
-    _emittedNodeIds.add(node.id);
-
-    // Si llegamos a la condición del do-while, detenernos
-    if (_isDoWhileConditionNode(node) ||
-        (node.type == NodeType.decision &&
-            connections.any((c) => c.source.id == node.id && c.isLoopBack))) {
-      return;
+    // Decisiones con una salida que repite y otra que abandona el ciclo.
+    final conditions = <DiagramNode, _Branches>{};
+    for (final node in cycle) {
+      if (node.type != NodeType.decision) continue;
+      final branches = _Branches.of(_graph.outgoing(node));
+      if (branches.yes == null || branches.no == null) continue;
+      final yesStays = _graph.reaches(branches.yes!.target, first, blocked);
+      final noStays = _graph.reaches(branches.no!.target, first, blocked);
+      if (yesStays != noStays) conditions[node] = branches;
     }
 
-    // Generar código según el tipo del nodo
-    switch (node.type) {
-      case NodeType.data:
-        _generateDataCode(node, symbolTable, buffer, indent);
-        break;
-      case NodeType.process:
-        _generateProcessCode(node, symbolTable, buffer, indent);
-        break;
-      case NodeType.decision:
-        _generateDecisionCode(
-            node, allNodes, connections, symbolTable, buffer, indent);
-        break;
-      case NodeType.comment:
-        _generateCommentCode(node, buffer, indent);
-        break;
-      default:
-        break;
-    }
-
-    // Seguir la cadena de nodos (no loopback)
-    final nextConns = connections
-        .where((c) => c.source.id == node.id && !c.isLoopBack)
+    final returning = cycle
+        .where((n) => _graph.outgoing(n).any((c) => c.target.id == first.id))
         .toList();
-    for (final conn in nextConns) {
-      _generateDoWhileBodyChain(conn.target, allNodes, connections, symbolTable,
-          buffer, indent, visited);
+
+    // do-while: una única flecha regresa al inicio y sale de la condición,
+    // directamente o después de mostrar algún mensaje.
+    for (final entry in conditions.entries) {
+      final condition = entry.key;
+      final branches = entry.value;
+      final repeatsOnYes = _graph.reaches(branches.yes!.target, first, blocked);
+      final repeat = repeatsOnYes ? branches.yes! : branches.no!;
+      final exit = repeatsOnYes ? branches.no! : branches.yes!;
+      final messages = _messagesBetween(repeat.target, first);
+      if (messages == null || returning.length != 1) continue;
+      if (returning.single.id !=
+          (messages.isEmpty ? condition.id : messages.last.id)) {
+        continue;
+      }
+
+      final text = _formatCondition(condition.text);
+      final repeatCondition = repeatsOnYes ? text : '!($text)';
+      if (options.includeComments) {
+        buffer.writeln('$indent// Bucle do-while');
+      }
+      buffer.writeln('${indent}do {');
+      _emitSequence(
+        first,
+        context.insideLoop(
+          _LoopContext(first.id, exit.target.id),
+          merges: {condition.id},
+        ),
+        buffer,
+        bodyIndent,
+        skipLoopCheck: true,
+      );
+      if (messages.isNotEmpty) {
+        buffer.writeln('${bodyIndent}if ($repeatCondition) {');
+        for (final message in messages) {
+          _emitData(message, buffer, bodyIndent + options.indentation);
+        }
+        buffer.writeln('$bodyIndent}');
+      }
+      buffer.writeln('$indent} while ($repeatCondition);');
+      return exit.target;
     }
+
+    // Caso general: ciclo que se abandona desde dentro con break.
+    DiagramNode? exit;
+    if (conditions.isNotEmpty) {
+      final branches = conditions.values.first;
+      exit = _graph.reaches(branches.yes!.target, first, blocked)
+          ? branches.no!.target
+          : branches.yes!.target;
+    }
+    buffer.writeln('${indent}while (true) {');
+    _emitSequence(
+      first,
+      context.insideLoop(_LoopContext(first.id, exit?.id)),
+      buffer,
+      bodyIndent,
+      skipLoopCheck: true,
+    );
+    buffer.writeln('$indent}');
+    return exit;
   }
 
-  /// Encuentra el nodo de condición del do-while buscando desde el body
-  DiagramNode? _findDoWhileCondition(
-    DiagramNode bodyStart,
-    List<Connection> connections,
-    Set<String> visited,
-  ) {
-    // Buscar el decision node al que se llega desde el body
-    final toVisit = <DiagramNode>[bodyStart];
-    final seen = <String>{};
-
-    while (toVisit.isNotEmpty) {
-      final current = toVisit.removeAt(0);
-      if (seen.contains(current.id)) continue;
-      seen.add(current.id);
-
-      final outgoing =
-          connections.where((c) => c.source.id == current.id && !c.isLoopBack);
-      for (final conn in outgoing) {
-        if (_isDoWhileConditionNode(conn.target)) {
-          return conn.target;
-        }
-        if (conn.target.type == NodeType.decision &&
-            connections
-                .any((c) => c.source.id == conn.target.id && c.isLoopBack)) {
-          return conn.target;
-        }
-        toVisit.add(conn.target);
+  /// Nodos del ciclo de [first], en orden de recorrido.
+  List<DiagramNode> _nodesInCycle(DiagramNode first, Set<String> blocked) {
+    final visited = <String>{first.id};
+    final pending = <DiagramNode>[first];
+    final cycle = <DiagramNode>[];
+    while (pending.isNotEmpty) {
+      final node = pending.removeAt(0);
+      if (blocked.contains(node.id)) continue;
+      if (!_graph.reaches(node, first, blocked)) continue;
+      cycle.add(node);
+      for (final connection in _graph.outgoing(node)) {
+        if (visited.add(connection.target.id)) pending.add(connection.target);
       }
     }
-    return null;
+    return cycle;
   }
 
-  /// Verifica si un camino desde un nodo eventualmente llega a un loopback
-  /// que apunta al bodyStartId
-  bool _pathLeadsToLoopback(
-    DiagramNode fromNode,
-    String bodyStartId,
-    List<Connection> connections,
-  ) {
-    final queue = <String>[fromNode.id];
-    final seen = <String>{};
-    while (queue.isNotEmpty) {
-      final currentId = queue.removeAt(0);
-      if (seen.contains(currentId)) continue;
-      seen.add(currentId);
-      for (final conn in connections.where((c) => c.source.id == currentId)) {
-        if (conn.isLoopBack && conn.target.id == bodyStartId) return true;
-        if (!conn.isLoopBack) queue.add(conn.target.id);
+  /// Nodos de salida entre [from] y [target], o null si en el camino hay otra
+  /// cosa. Mostrar un mensaje no cambia la condición, así que puede ir dentro
+  /// del do-while.
+  List<DiagramNode>? _messagesBetween(DiagramNode from, DiagramNode target) {
+    final messages = <DiagramNode>[];
+    var node = from;
+    while (node.id != target.id) {
+      final outgoing = _graph.outgoing(node);
+      if (node.type != NodeType.data ||
+          dataActionOf(node) != DataVerb.write ||
+          outgoing.length != 1 ||
+          messages.contains(node)) {
+        return null;
       }
+      messages.add(node);
+      node = outgoing.single.target;
     }
-    return false;
-  }
-
-  /// Genera código para nodos intermedios en la rama de repetición del do-while
-  /// (nodos entre el decision y el loopback, ej: "Mostrar Eres menor")
-  void _generateDoWhileRepeatBranchNodes(
-    DiagramNode node,
-    String bodyStartId,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
-    StringBuffer buffer,
-    String indent,
-  ) {
-    // No generar si ya fue emitido o si es el bodyStart (loopback target)
-    if (_emittedNodeIds.contains(node.id)) return;
-    if (node.id == bodyStartId) return;
-    _emittedNodeIds.add(node.id);
-
-    // Generar código según el tipo del nodo
-    switch (node.type) {
-      case NodeType.data:
-        _generateDataCode(node, symbolTable, buffer, indent);
-        break;
-      case NodeType.process:
-        _generateProcessCode(node, symbolTable, buffer, indent);
-        break;
-      case NodeType.comment:
-        _generateCommentCode(node, buffer, indent);
-        break;
-      default:
-        break;
-    }
-
-    // Seguir la cadena (no loopback)
-    final nextConns = connections
-        .where((c) => c.source.id == node.id && !c.isLoopBack)
-        .toList();
-    for (final conn in nextConns) {
-      _generateDoWhileRepeatBranchNodes(conn.target, bodyStartId, allNodes,
-          connections, symbolTable, buffer, indent);
-    }
-  }
-
-  /// Sigue las conexiones de salida de un nodo do-while condition
-  /// que fue omitido porque ya fue procesado
-  void _skipToDoWhileExit(
-    DiagramNode conditionNode,
-    List<DiagramNode> allNodes,
-    List<Connection> connections,
-    SymbolTable symbolTable,
-    StringBuffer buffer,
-  ) {
-    // La rama de salida del do-while ya fue generada por
-    // _generateDoWhileExitBranch, así que no necesitamos hacer nada aquí.
-    // Los nodos de salida ya están marcados como emitidos.
-  }
-
-  /// Formatea una condición para código C
-  String _formatCondition(String text) {
-    // Normalize newlines first (in case caller didn't pre-normalize)
-    String condition = text
-        .replaceAll('\r\n', ' ')
-        .replaceAll('\n', ' ')
-        .replaceAll('\r', ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-
-    // Remover signos de interrogación
-    condition = condition.replaceAll('¿', '').replaceAll('?', '');
-
-    // Formatear operadores
-    condition = condition
-        .replaceAll(' Y ', ' && ')
-        .replaceAll(' y ', ' && ')
-        .replaceAll(' AND ', ' && ')
-        .replaceAll(' O ', ' || ')
-        .replaceAll(' o ', ' || ')
-        .replaceAll(' OR ', ' || ')
-        .replaceAll(' = ', ' == ')
-        .replaceAll('<>', '!=')
-        .replaceAll('≤', '<=')
-        .replaceAll('≥', '>=')
-        .replaceAll('≠', '!=');
-
-    return condition;
+    return messages;
   }
 }
