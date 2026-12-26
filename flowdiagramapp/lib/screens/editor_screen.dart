@@ -128,11 +128,7 @@ abstract class _EditorScreenStateBase extends State<EditorScreen> {
   late final AutoTutorialController _tutorialController;
 
   /// Obtiene el ID del usuario actual (o 'guest' para invitados)
-  String? _getCurrentUserId() {
-    final user = _authService.currentUser;
-    if (user == null) return null;
-    return user.isGuest ? 'guest_${user.uid}' : user.uid;
-  }
+  String? _getCurrentUserId() => _authService.currentUser?.uid;
 
   // Obtener nombre legible del tipo de nodo
   String _getNodeTypeName(NodeType type) {

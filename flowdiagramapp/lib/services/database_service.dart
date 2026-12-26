@@ -4,6 +4,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import '../models/saved_diagram.dart';
+import '../models/user_model.dart';
 import 'template_definitions.dart';
 
 class DatabaseService {
@@ -28,7 +29,7 @@ class DatabaseService {
 
     final db = await openDatabase(
       path,
-      version: 3, // Incrementar versión para agregar columna user_id
+      version: 4,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onOpen: (db) async {
@@ -69,6 +70,15 @@ class DatabaseService {
       await db.execute('ALTER TABLE diagrams ADD COLUMN user_id TEXT');
       print(
           'Migración v3: Columna user_id agregada para separar diagramas por usuario');
+    }
+    if (oldVersion < 4) {
+      // Antes cada sesión de invitado tenía su propio identificador y sus
+      // diagramas dejaban de verse al volver a entrar.
+      await db.update(
+        'diagrams',
+        {'user_id': UserModel.guestUid},
+        where: "is_template = 0 AND substr(user_id, 1, 6) = 'guest_'",
+      );
     }
   }
 

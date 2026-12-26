@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../compiler/program_flow.dart';
+import '../models/c_io_call.dart';
 import '../models/diagram_node.dart';
 import '../models/flow_keywords.dart';
 import '../models/node_dialog_result.dart';
@@ -23,6 +25,10 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
   late TextEditingController _variablesController;
   late TextEditingController _returnController;
 
+  /// Lo que mostraban los campos de un nodo escrito en C al abrirlo. Mientras
+  /// no cambien, el nodo conserva su texto.
+  (String, String)? _untouchedC;
+
   @override
   void initState() {
     super.initState();
@@ -36,9 +42,24 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
     _variablesController = TextEditingController();
     _returnController = TextEditingController();
     _selectedDataType = widget.node.metadata['inputType'] as String? ?? 'auto';
+    _action = text.isEmpty ? DataVerb.read : dataActionOf(widget.node);
+
+    if (CIoCall.isWrittenInC(text)) {
+      final call = CIoCall.parse(text);
+      if (call != null && call.isRead) {
+        _inputController.text = call.values.join(', ');
+        if (_selectedDataType == 'auto') {
+          _selectedDataType = call.inputType ?? 'auto';
+        }
+      } else if (call != null) {
+        _messageController.text = call.message;
+        _variablesController.text = call.values.join(', ');
+      }
+      _untouchedC = (_generateFromFields(), _selectedDataType);
+      return;
+    }
 
     final cleaned = FlowKeywords.withoutDataVerb(text);
-    _action = FlowKeywords.dataVerb(text) ?? DataVerb.read;
     if (_action == DataVerb.returns) {
       _returnController.text = cleaned.replaceFirst(RegExp(r'\s*;$'), '');
     } else if (_action == DataVerb.write) {
@@ -66,7 +87,12 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
     super.dispose();
   }
 
-  String _generateText() {
+  bool get _keepsC => _untouchedC == (_generateFromFields(), _selectedDataType);
+
+  String _generateText() =>
+      _keepsC ? widget.node.text.trim() : _generateFromFields();
+
+  String _generateFromFields() {
     final words = DiagramLanguageService().words;
     if (_action == DataVerb.returns) {
       final value = _returnController.text.trim();
@@ -300,7 +326,7 @@ class _DataNodeDialogState extends State<DataNodeDialog> {
           onPressed: preview.isEmpty
               ? null
               : () {
-                  if (_action == DataVerb.read) {
+                  if (_action == DataVerb.read && !_keepsC) {
                     if (_selectedDataType == 'auto') {
                       widget.node.metadata.remove('inputType');
                     } else {

@@ -123,9 +123,8 @@ class AuthService {
   /// No se sincronizan datos con Firestore.
   Future<UserModel> signInAsGuest() async {
     _currentUser = UserModel.guest();
-    // No guardamos en caché para que cada vez sea una sesión limpia.
-    // Si deseas persistencia entre cierres, descomenta la siguiente línea:
-    // await _saveUserToCache(_currentUser!);
+    // La sesión no se guarda, pero sus diagramas sí: todas las sesiones de
+    // invitado comparten [UserModel.guestUid].
     await _configureConsentServicesForCurrentUser();
     return _currentUser!;
   }

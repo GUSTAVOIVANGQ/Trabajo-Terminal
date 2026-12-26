@@ -27,11 +27,15 @@ class UserModel {
   /// Nombre visible. El del invitado sigue el idioma de la app.
   String get displayName => isGuest ? tr('Invitado') : _displayName;
 
+  /// Identificador del invitado. Siempre es el mismo en este dispositivo, para
+  /// que reencuentre sus diagramas y ajustes al volver a entrar.
+  static const String guestUid = 'guest';
+
   // Constructor de fábrica para crear usuario invitado
   factory UserModel.guest() {
     final now = DateTime.now();
     return UserModel(
-      uid: 'guest_${now.millisecondsSinceEpoch}',
+      uid: guestUid,
       email: 'invitado@local.app',
       displayName: tr('Invitado'),
       role: UserRole.guest,

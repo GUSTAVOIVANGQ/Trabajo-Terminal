@@ -45,11 +45,7 @@ class SyncService {
   }
 
   /// Obtiene el ID del usuario actual
-  String? _getCurrentUserId() {
-    final user = _authService.currentUser;
-    if (user == null) return null;
-    return user.isGuest ? 'guest_${user.uid}' : user.uid;
-  }
+  String? _getCurrentUserId() => _authService.currentUser?.uid;
 
   /// Verifica si el usuario puede sincronizar (debe tener cuenta, no invitado)
   bool canSync() {

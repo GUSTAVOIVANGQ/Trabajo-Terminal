@@ -272,8 +272,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
     try {
       final user = _authService.currentUser;
       if (user != null) {
-        final userId = user.isGuest ? 'guest_${user.uid}' : user.uid;
-        await _databaseService.deleteDiagramsByUser(userId);
+        await _databaseService.deleteDiagramsByUser(user.uid);
       }
 
       if (mounted) {

@@ -59,11 +59,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     super.dispose();
   }
 
-  String? _getCurrentUserId() {
-    final user = _authService.currentUser;
-    if (user == null) return null;
-    return user.isGuest ? 'guest_${user.uid}' : user.uid;
-  }
+  String? _getCurrentUserId() => _authService.currentUser?.uid;
 
   String _getTutorialUserKey() {
     final user = _authService.currentUser;
