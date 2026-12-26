@@ -736,6 +736,56 @@ class Connection {
     this.targetOffset = 0.0,
   });
 
+  /// La misma conexión, con todos sus ajustes, entre otros nodos.
+  Connection between(DiagramNode source, DiagramNode target) => Connection(
+        source: source,
+        target: target,
+        label: label,
+        isLoopBack: isLoopBack,
+        sourceAnchor: sourceAnchor,
+        targetAnchor: targetAnchor,
+        midPointOffset: midPointOffset,
+        sourceOffset: sourceOffset,
+        targetOffset: targetOffset,
+      );
+
+  /// Datos de la conexión para guardarla, sincronizarla o exportarla.
+  Map<String, dynamic> toMap() => {
+        'source_id': source.id,
+        'target_id': target.id,
+        'label': label,
+        'is_loop_back': isLoopBack,
+        'source_anchor': sourceAnchor.name,
+        'target_anchor': targetAnchor.name,
+        'mid_point_offset': midPointOffset,
+        'source_offset': sourceOffset,
+        'target_offset': targetOffset,
+      };
+
+  /// Lee lo escrito por [toMap]. Los ajustes que falten, como en los
+  /// diagramas guardados por versiones anteriores, quedan en automático.
+  factory Connection.fromMap(
+    Map<String, dynamic> map, {
+    required DiagramNode source,
+    required DiagramNode target,
+  }) {
+    double? number(String key) => (map[key] as num?)?.toDouble();
+    ConnectionAnchor anchor(String key) =>
+        ConnectionAnchor.values.asNameMap()[map[key]] ?? ConnectionAnchor.auto;
+
+    return Connection(
+      source: source,
+      target: target,
+      label: (map['label'] as String?) ?? '',
+      isLoopBack: (map['is_loop_back'] as bool?) ?? false,
+      sourceAnchor: anchor('source_anchor'),
+      targetAnchor: anchor('target_anchor'),
+      midPointOffset: number('mid_point_offset'),
+      sourceOffset: number('source_offset') ?? 0.0,
+      targetOffset: number('target_offset') ?? 0.0,
+    );
+  }
+
   // Calcular los puntos de conexión entre nodos
   List<Offset> getConnectionPoints() {
     final sourceCenter =

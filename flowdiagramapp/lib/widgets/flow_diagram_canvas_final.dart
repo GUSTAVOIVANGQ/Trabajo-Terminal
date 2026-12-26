@@ -31,6 +31,8 @@ class FlowDiagramCanvas extends StatefulWidget {
   final Function(Connection)? onConnectionTap;
   final Function(Connection)? onConnectionLongPress;
   final Function(DiagramNode, String)? onConnectionPointTap;
+  // Se llama al terminar de mover una flecha o uno de sus extremos.
+  final VoidCallback? onConnectionDragEnd;
   // Called when the user drags a connection endpoint to a new node.
   // Parameters: connection, newNode, isSource (true = source endpoint moved)
   final Function(Connection, DiagramNode, bool)? onEndpointReconnect;
@@ -55,6 +57,7 @@ class FlowDiagramCanvas extends StatefulWidget {
     this.onConnectionTap,
     this.onConnectionLongPress,
     this.onConnectionPointTap,
+    this.onConnectionDragEnd,
     this.onEndpointReconnect,
     this.canvasKey,
   });
@@ -424,6 +427,7 @@ class _FlowDiagramCanvasState extends _FlowDiagramCanvasStateBase
             _draggingHandleConnection = null;
             _draggingHandleType = null;
           });
+          if (isDragging) widget.onConnectionDragEnd?.call();
           return;
         }
 

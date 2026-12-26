@@ -1,0 +1,196 @@
+import 'dart:convert';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_core_platform_interface/test.dart';
+import 'package:flowdiagramapp/models/diagram_node.dart';
+import 'package:flowdiagramapp/models/saved_diagram.dart';
+import 'package:flowdiagramapp/screens/editor_screen.dart';
+import 'package:flowdiagramapp/services/diagram_export_service.dart';
+import 'package:flowdiagramapp/widgets/flow_diagram_canvas_final.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+void main() {
+  List<Object?> settings(Connection c) => [
+        c.source.id,
+        c.target.id,
+        c.label,
+        c.isLoopBack,
+        c.sourceAnchor,
+        c.targetAnchor,
+        c.midPointOffset,
+        c.sourceOffset,
+        c.targetOffset,
+      ];
+
+  SavedDiagram diagram({bool isLoopBack = false}) {
+    final a = DiagramNode(
+        id: 'a',
+        type: NodeType.process,
+        position: const Offset(40, 40),
+        text: 'x = 1');
+    final b = DiagramNode(
+        id: 'b',
+        type: NodeType.process,
+        position: const Offset(140, 340),
+        text: 'x = 2');
+    final date = DateTime(2026);
+    return SavedDiagram(
+      name: 'prueba',
+      createdAt: date,
+      updatedAt: date,
+      nodes: [a, b],
+      connections: [
+        Connection(
+          source: a,
+          target: b,
+          label: 'Sí',
+          isLoopBack: isLoopBack,
+          sourceAnchor: ConnectionAnchor.bottom,
+          targetAnchor: ConnectionAnchor.top,
+          midPointOffset: 190,
+          sourceOffset: 12,
+          targetOffset: -9,
+        ),
+      ],
+    );
+  }
+
+  group('guardar', () {
+    for (final isLoopBack in [true, false]) {
+      test('conserva los ajustes de las flechas (cuadrada: $isLoopBack)', () {
+        final original = diagram(isLoopBack: isLoopBack);
+        final loaded = SavedDiagram.fromMap(original.toMap());
+        expect(settings(loaded.connections.single),
+            settings(original.connections.single));
+      });
+    }
+
+    test('los diagramas guardados antes se abren con flechas automáticas', () {
+      final map = diagram().toMap()
+        ..['connections_data'] = jsonEncode([
+          {'source_id': 'a', 'target_id': 'b', 'label': 'Sí'}
+        ]);
+      expect(settings(SavedDiagram.fromMap(map).connections.single), [
+        'a',
+        'b',
+        'Sí',
+        false,
+        ConnectionAnchor.auto,
+        ConnectionAnchor.auto,
+        null,
+        0.0,
+        0.0,
+      ]);
+    });
+
+    test('un proyecto importado usa los mismos datos de flecha', () {
+      final original = diagram(isLoopBack: true);
+      final map = original.toMap();
+      final imported = DiagramExportService.importProjectFromJSON(jsonEncode({
+        'flowcode_version': '1.0',
+        'nodes': jsonDecode(map['nodes_data'] as String),
+        'connections': jsonDecode(map['connections_data'] as String),
+      }));
+      expect(settings(imported.connections.single),
+          settings(original.connections.single));
+    });
+  });
+
+  group('editor', () {
+    setUpAll(() async {
+      setupFirebaseCoreMocks();
+      await Firebase.initializeApp();
+    });
+
+    // El editor tiene animaciones que no terminan: pumpAndSettle no sirve.
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+    }
+
+    FlowDiagramCanvas canvas(WidgetTester tester) =>
+        tester.widget(find.byType(FlowDiagramCanvas));
+
+    Connection shown(WidgetTester tester) => canvas(tester).connections.single;
+
+    Future<void> open(WidgetTester tester, SavedDiagram diagram) async {
+      SharedPreferences.setMockInitialValues({'tutorial_shown_editor': true});
+      await tester
+          .pumpWidget(MaterialApp(home: EditorScreen(initialDiagram: diagram)));
+      await settle(tester);
+    }
+
+    /// Selecciona la flecha y arrastra desde un punto del diagrama.
+    Future<void> dragArrow(
+        WidgetTester tester, Offset from, Offset delta) async {
+      canvas(tester).onConnectionTap!(shown(tester));
+      await settle(tester);
+      final view = canvas(tester);
+      final origin = tester.getTopLeft(find.byType(FlowDiagramCanvas));
+      // Con ratón y poco a poco, para empezar justo sobre la flecha.
+      final gesture = await tester.startGesture(
+          origin + from * view.scale + view.panOffset,
+          kind: PointerDeviceKind.mouse);
+      for (var i = 0; i < 20; i++) {
+        await gesture.moveBy(delta * view.scale / 20);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await settle(tester);
+    }
+
+    Offset middle(Connection c) {
+      final points = c.getConnectionPoints();
+      return Offset((points[0].dx + points[1].dx) / 2, c.midPointOffset!);
+    }
+
+    testWidgets('abrir un diagrama conserva los ajustes', (tester) async {
+      final original = diagram();
+      await open(tester, original);
+      expect(settings(shown(tester)), settings(original.connections.single));
+    });
+
+    testWidgets('mover una flecha se puede deshacer y rehacer', (tester) async {
+      await open(tester, diagram());
+      final before = settings(shown(tester));
+      await dragArrow(tester, middle(shown(tester)), const Offset(0, 50));
+      final after = settings(shown(tester));
+      expect(after, isNot(before));
+
+      await tester.tap(find.byIcon(Icons.undo));
+      await settle(tester);
+      expect(settings(shown(tester)), before);
+
+      await tester.tap(find.byIcon(Icons.redo));
+      await settle(tester);
+      expect(settings(shown(tester)), after);
+    });
+
+    testWidgets('cambiar el lado de una flecha se puede deshacer',
+        (tester) async {
+      await open(tester, diagram());
+      final connection = shown(tester);
+      final before = settings(connection);
+      final end = connection.getConnectionPoints()[1];
+      await dragArrow(tester, end,
+          connection.target.getLeftPoint() + const Offset(15, 0) - end);
+      expect(shown(tester).targetAnchor, ConnectionAnchor.left);
+
+      await tester.tap(find.byIcon(Icons.undo));
+      await settle(tester);
+      expect(settings(shown(tester)), before);
+    });
+
+    testWidgets('al salir avisa si se movió una flecha', (tester) async {
+      await open(tester, diagram());
+      await dragArrow(tester, middle(shown(tester)), const Offset(0, 50));
+      await tester.tap(find.byIcon(Icons.arrow_back));
+      await settle(tester);
+      expect(find.byType(AlertDialog), findsOneWidget);
+    });
+  });
+}

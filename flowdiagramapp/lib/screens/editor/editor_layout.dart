@@ -358,6 +358,12 @@ mixin _EditorLayoutMixin
         });
         _recordHistoryState();
       },
+      onConnectionDragEnd: () {
+        setState(() {
+          _hasUnsavedChanges = true;
+        });
+        _recordHistoryState();
+      },
       onConnectionTap: (connection) {
         // Single-tap: solo seleccionar la conexión (sin abrir diálogo)
         setState(() {

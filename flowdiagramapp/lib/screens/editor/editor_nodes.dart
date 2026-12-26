@@ -299,28 +299,15 @@ mixin _EditorNodesMixin
     nodes.add(processNode);
 
     // También necesitamos actualizar todas las conexiones que apuntaban al nodo original
-    for (final connection in connections) {
-      if (connection.source == originalNode) {
-        // Reemplazar la referencia en la conexión
-        final newConnection = Connection(
-          source: processNode,
-          target: connection.target,
-          label: connection.label,
-          isLoopBack: connection.isLoopBack,
-        );
-        connections.remove(connection);
-        connections.add(newConnection);
-      }
-      if (connection.target == originalNode) {
-        final newConnection = Connection(
-          source: connection.source,
-          target: processNode,
-          label: connection.label,
-          isLoopBack: connection.isLoopBack,
-        );
-        connections.remove(connection);
-        connections.add(newConnection);
-      }
+    for (var i = 0; i < connections.length; i++) {
+      final source = connections[i].source;
+      final target = connections[i].target;
+      if (source != originalNode && target != originalNode) continue;
+
+      connections[i] = connections[i].between(
+        source == originalNode ? processNode : source,
+        target == originalNode ? processNode : target,
+      );
     }
 
     // Actualizar selectedNode para que apunte al nuevo nodo

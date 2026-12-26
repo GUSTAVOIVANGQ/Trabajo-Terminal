@@ -326,6 +326,7 @@ mixin _CanvasHitTestMixin on _FlowDiagramCanvasStateBase {
       } else if (!_isDraggingSourceEndpoint && hovNode != conn.target) {
         widget.onEndpointReconnect?.call(conn, hovNode, false);
       }
+      widget.onConnectionDragEnd?.call();
     }
     // Si no hay nodo, la flecha vuelve al estado original (no cambia nada)
 

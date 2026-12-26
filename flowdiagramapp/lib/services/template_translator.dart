@@ -57,17 +57,9 @@ class TemplateTranslator {
       nodes: nodes.values.toList(),
       connections: [
         for (final connection in template.connections)
-          Connection(
-            source: nodes[connection.source.id]!,
-            target: nodes[connection.target.id]!,
-            label: DiagramText.ofLabel(connection.label, language),
-            isLoopBack: connection.isLoopBack,
-            sourceAnchor: connection.sourceAnchor,
-            targetAnchor: connection.targetAnchor,
-            midPointOffset: connection.midPointOffset,
-            sourceOffset: connection.sourceOffset,
-            targetOffset: connection.targetOffset,
-          ),
+          connection.between(
+              nodes[connection.source.id]!, nodes[connection.target.id]!)
+            ..label = DiagramText.ofLabel(connection.label, language),
       ],
     );
   }

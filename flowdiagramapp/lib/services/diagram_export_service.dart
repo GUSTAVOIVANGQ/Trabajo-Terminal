@@ -266,19 +266,7 @@ class DiagramExportService {
 
       // Serializar conexiones (con todos los campos: anchor, offset, loopBack)
       final List<Map<String, dynamic>> connectionsJson =
-          connections.map((conn) {
-        return {
-          'source_id': conn.source.id,
-          'target_id': conn.target.id,
-          'label': conn.label,
-          'is_loop_back': conn.isLoopBack,
-          'source_anchor': conn.sourceAnchor.name,
-          'target_anchor': conn.targetAnchor.name,
-          'mid_point_offset': conn.midPointOffset,
-          'source_offset': conn.sourceOffset,
-          'target_offset': conn.targetOffset,
-        };
-      }).toList();
+          connections.map((conn) => conn.toMap()).toList();
 
       // Construir el documento JSON del proyecto
       final Map<String, dynamic> projectJson = {
@@ -361,17 +349,7 @@ class DiagramExportService {
           orElse: () => throw Exception(
               tr('Nodo destino no encontrado: {0}', [map["target_id"]])),
         );
-        return Connection(
-          source: sourceNode,
-          target: targetNode,
-          label: (map['label'] as String?) ?? '',
-          isLoopBack: (map['is_loop_back'] as bool?) ?? false,
-          sourceAnchor: _parseAnchor(map['source_anchor'] as String?),
-          targetAnchor: _parseAnchor(map['target_anchor'] as String?),
-          midPointOffset: (map['mid_point_offset'] as num?)?.toDouble(),
-          sourceOffset: (map['source_offset'] as num?)?.toDouble() ?? 0.0,
-          targetOffset: (map['target_offset'] as num?)?.toDouble() ?? 0.0,
-        );
+        return Connection.fromMap(map, source: sourceNode, target: targetNode);
       }).toList();
 
       return (
@@ -382,16 +360,6 @@ class DiagramExportService {
       );
     } catch (e) {
       throw Exception(tr('Error al importar proyecto: {0}', [e]));
-    }
-  }
-
-  /// Convierte un string de anchor a [ConnectionAnchor]
-  static ConnectionAnchor _parseAnchor(String? value) {
-    if (value == null) return ConnectionAnchor.auto;
-    try {
-      return ConnectionAnchor.values.byName(value);
-    } catch (_) {
-      return ConnectionAnchor.auto;
     }
   }
 

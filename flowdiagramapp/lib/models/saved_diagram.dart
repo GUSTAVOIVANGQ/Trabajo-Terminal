@@ -75,6 +75,21 @@ class SavedDiagram {
     );
   }
 
+  /// El mismo diagrama con el trazado automático en todas sus flechas.
+  ///
+  /// Las plantillas se guardan así: sus retornos de bucle con flecha cuadrada
+  /// pasarían por encima de los nodos.
+  SavedDiagram withAutomaticArrows() => copyWith(
+        connections: [
+          for (final connection in connections)
+            Connection(
+              source: connection.source,
+              target: connection.target,
+              label: connection.label,
+            ),
+        ],
+      );
+
   /// Indica si ya existe en la base de datos.
   bool get isStored => id != null;
 
@@ -87,7 +102,9 @@ class SavedDiagram {
       'created_at': createdAt.toIso8601String(),
       'updated_at': updatedAt.toIso8601String(),
       'nodes_data': jsonEncode(_serializeNodes()),
-      'connections_data': jsonEncode(_serializeConnections()),
+      'connections_data': jsonEncode([
+        for (final connection in connections) connection.toMap(),
+      ]),
       'is_template': isTemplate ? 1 : 0,
       'user_id': userId,
     };
@@ -121,10 +138,10 @@ class SavedDiagram {
         (node) => node.id == connData['target_id'],
       );
 
-      return Connection(
+      return Connection.fromMap(
+        connData,
         source: sourceNode,
         target: targetNode,
-        label: connData['label'],
       );
     }).toList();
 
@@ -151,17 +168,6 @@ class SavedDiagram {
         'y': node.position.dy,
         'text': node.text,
         'metadata': node.metadata, // Incluir metadata en la serialización
-      };
-    }).toList();
-  }
-
-  // Serializar las conexiones para su almacenamiento
-  List<Map<String, dynamic>> _serializeConnections() {
-    return connections.map((conn) {
-      return {
-        'source_id': conn.source.id,
-        'target_id': conn.target.id,
-        'label': conn.label,
       };
     }).toList();
   }

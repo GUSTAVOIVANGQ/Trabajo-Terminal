@@ -153,7 +153,7 @@ class DatabaseService {
           }
           await db.insert(
             'diagrams',
-            template.toMap(),
+            template.withAutomaticArrows().toMap(),
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
         }
@@ -168,7 +168,7 @@ class DatabaseService {
     for (final template in templates) {
       await db.insert(
         'diagrams',
-        template.toMap(),
+        template.withAutomaticArrows().toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
       print('Plantilla cargada: ${template.name}');

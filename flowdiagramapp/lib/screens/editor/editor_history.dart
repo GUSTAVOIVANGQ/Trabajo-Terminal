@@ -38,16 +38,7 @@ mixin _EditorHistoryMixin on _EditorScreenStateBase {
 
       if (source == null || target == null) continue;
 
-      clonedConnections.add(
-        Connection(
-          source: source,
-          target: target,
-          label: connection.label,
-          isLoopBack: connection.isLoopBack,
-          sourceAnchor: connection.sourceAnchor,
-          targetAnchor: connection.targetAnchor,
-        ),
-      );
+      clonedConnections.add(connection.between(source, target));
     }
 
     return clonedConnections;
