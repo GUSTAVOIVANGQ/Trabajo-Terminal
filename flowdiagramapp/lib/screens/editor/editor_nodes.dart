@@ -31,10 +31,15 @@ mixin _EditorNodesMixin
 
     // El lienzo sigue por debajo de la barra de navegación del teléfono.
     final hidden = MediaQuery.of(context).padding.bottom;
+    final size = Size(canvas.width, canvas.height - hidden);
+    final controls = _controlsOver(size,
+        withToolbar: !isConnecting &&
+            (selectedNode != null || selectedConnection != null));
     final view = DiagramView.fit(
       nodes,
-      Size(canvas.width, canvas.height - hidden),
+      Size(size.width, controls.bottom),
       minScale: _minZoomScale,
+      buttons: controls.buttons,
     );
     setState(() {
       panOffset = view.pan;
@@ -61,6 +66,19 @@ mixin _EditorNodesMixin
     );
   }
 
+  /// Zona que ocupan los botones de zoom en un lienzo de tamaño [canvas], y
+  /// hasta dónde se ve el diagrama. Los botones suben cuando está la barra del
+  /// nodo o la flecha seleccionada.
+  ({Rect buttons, double bottom}) _controlsOver(Size canvas,
+      {required bool withToolbar}) {
+    const margin = kFloatingActionButtonMargin;
+    final bottom = canvas.height - (withToolbar ? _selectionToolbarSpace : 0);
+    final size = _editorZoomKey.currentContext?.size ?? Size.zero;
+    final corner = Offset(
+        canvas.width - margin - size.width, bottom - margin - size.height);
+    return (buttons: corner & size, bottom: bottom);
+  }
+
   /// Coloca los nodos que no estaban en [before] donde no pisen a ninguno y
   /// mueve la vista para que se vean. Si [continuing], van a continuación del
   /// nodo seleccionado; si no, lo más cerca posible de donde ya están.
@@ -85,17 +103,13 @@ mixin _EditorNodesMixin
     }
     if (canvas == null) return;
 
-    // Los botones suben cuando aparece la barra del nodo seleccionado.
-    const margin = kFloatingActionButtonMargin;
-    final bottom = canvas.height - (isConnecting ? 0 : _selectionToolbarSpace);
-    final buttons = _editorZoomKey.currentContext?.size ?? Size.zero;
+    // Lo nuevo queda seleccionado, así que aparecerá su barra.
+    final controls = _controlsOver(canvas, withToolbar: !isConnecting);
     final shown = view.reveal(
       NodePlacement.boundsOf(added),
       canvas: canvas,
-      buttons: Offset(canvas.width - margin - buttons.width,
-              bottom - margin - buttons.height) &
-          buttons,
-      bottom: bottom,
+      buttons: controls.buttons,
+      bottom: controls.bottom,
     );
     panOffset = shown.pan;
     currentScale = shown.scale;

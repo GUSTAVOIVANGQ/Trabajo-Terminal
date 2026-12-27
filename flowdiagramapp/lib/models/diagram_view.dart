@@ -18,17 +18,24 @@ class DiagramView {
 
   static const double _margin = 16.0;
 
+  static const double _buttonsClearance = 4.0;
+
+  /// Lo más que se aleja el zoom para esquivar los botones.
+  static const double _maxExtraZoomOut = 0.75;
+
   /// Vista que centra [nodes] en un lienzo de tamaño [canvas].
   ///
   /// Muestra el diagrama completo si se puede leer; si es demasiado largo,
   /// ajusta el ancho y empieza por arriba. Nunca amplía más del 100 %.
+  ///
+  /// Si algún nodo quedara debajo de los [buttons], mueve el diagrama a un
+  /// lado y, si no basta, aleja un poco el zoom.
   factory DiagramView.fit(List<DiagramNode> nodes, Size canvas,
-      {double minScale = 0.2}) {
+      {double minScale = 0.2, Rect buttons = Rect.zero}) {
     if (nodes.isEmpty || canvas.isEmpty) return initial;
 
-    final bounds = nodes
-        .map((node) => node.position & node.size)
-        .reduce((a, b) => a.expandToInclude(b));
+    final rects = [for (final node in nodes) node.position & node.size];
+    final bounds = rects.reduce((a, b) => a.expandToInclude(b));
     final width = math.max(canvas.width - 2 * _margin, 1.0);
     final height = math.max(canvas.height - 2 * _margin, 1.0);
 
@@ -36,16 +43,36 @@ class DiagramView {
     final fitHeight = math.max(height / bounds.height, readableScale);
     final scale = math.min(fitWidth, fitHeight).clamp(minScale, 1.0).toDouble();
 
-    final fitsInHeight = bounds.height * scale <= height + 0.01;
-    return DiagramView(
-      Offset(
-        canvas.width / 2 - bounds.center.dx * scale,
-        fitsInHeight
-            ? canvas.height / 2 - bounds.center.dy * scale
-            : _margin - bounds.top * scale,
-      ),
-      scale,
-    );
+    DiagramView at(double scale, double left) {
+      final fitsInHeight = bounds.height * scale <= height + 0.01;
+      return DiagramView(
+        Offset(
+          left - bounds.left * scale,
+          fitsInHeight
+              ? canvas.height / 2 - bounds.center.dy * scale
+              : _margin - bounds.top * scale,
+        ),
+        scale,
+      );
+    }
+
+    double centered(double scale) => (canvas.width - bounds.width * scale) / 2;
+    final best = at(scale, centered(scale));
+    if (buttons.isEmpty) return best;
+
+    final avoid = buttons.inflate(_buttonsClearance);
+    bool isClear(DiagramView view) => !rects.any((rect) =>
+        (rect.topLeft * view.scale + view.pan & rect.size * view.scale)
+            .overlaps(avoid));
+
+    final smallest = math.max(minScale, scale * _maxExtraZoomOut);
+    for (var s = scale; s >= smallest; s -= 0.01) {
+      for (var left = centered(s); left > _margin - 4; left -= 4) {
+        final view = at(s, math.max(left, _margin));
+        if (isClear(view)) return view;
+      }
+    }
+    return best;
   }
 
   /// Parte del diagrama que se ve en un lienzo de tamaño [canvas].

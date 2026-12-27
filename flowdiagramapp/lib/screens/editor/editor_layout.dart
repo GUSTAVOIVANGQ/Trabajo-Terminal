@@ -567,53 +567,21 @@ mixin _EditorLayoutMixin
           duration: const Duration(milliseconds: 250),
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.only(bottom: bottomPadding),
-          child: Column(
+          child: ZoomControls(
             key: _editorZoomKey,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (isConnecting)
-                FloatingActionButton(
-                  onPressed: () {
-                    setState(() {
+            onZoomIn: currentScale >= _maxZoomScale
+                ? null
+                : () => _zoomCanvas(zoomIn: true),
+            onZoomOut: currentScale <= _minZoomScale
+                ? null
+                : () => _zoomCanvas(zoomIn: false),
+            onCenter: _fitDiagram,
+            onCancelConnection: isConnecting
+                ? () => setState(() {
                       connectionStart = null;
                       isConnecting = false;
-                    });
-                    // _showSnackBar('Conexión cancelada');
-                  },
-                  heroTag: 'cancel',
-                  mini: true,
-                  tooltip: tr('Cancelar conexión'),
-                  backgroundColor: Colors.red,
-                  child: const Icon(Icons.close),
-                ),
-              const SizedBox(height: 8),
-              FloatingActionButton(
-                onPressed: currentScale >= _maxZoomScale
-                    ? null
-                    : () => _zoomCanvas(zoomIn: true),
-                heroTag: 'zoom_in',
-                mini: true,
-                tooltip: tr('Acercar (+)'),
-                child: const Icon(Icons.zoom_in),
-              ),
-              const SizedBox(height: 8),
-              FloatingActionButton(
-                onPressed: currentScale <= _minZoomScale
-                    ? null
-                    : () => _zoomCanvas(zoomIn: false),
-                heroTag: 'zoom_out',
-                mini: true,
-                tooltip: tr('Alejar (-)'),
-                child: const Icon(Icons.zoom_out),
-              ),
-              const SizedBox(height: 8),
-              FloatingActionButton(
-                onPressed: _fitDiagram,
-                heroTag: 'center',
-                tooltip: tr('Centrar diagrama'),
-                child: const Icon(Icons.center_focus_strong),
-              ),
-            ],
+                    })
+                : null,
           ),
         );
       },

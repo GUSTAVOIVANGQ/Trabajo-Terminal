@@ -13,6 +13,7 @@ import '../widgets/validation_result_dialog.dart';
 import '../widgets/compiler_results_dialog.dart'; // Dialog del conversor
 import 'load_diagram_screen.dart';
 import '../widgets/save_diagram_dialog.dart';
+import '../widgets/zoom_controls.dart';
 import '../models/diagram_node.dart';
 import '../models/diagram_text.dart';
 import '../models/diagram_view.dart';

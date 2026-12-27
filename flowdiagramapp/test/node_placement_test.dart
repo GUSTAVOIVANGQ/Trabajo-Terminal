@@ -8,6 +8,7 @@ import 'package:flowdiagramapp/screens/editor_screen.dart';
 import 'package:flowdiagramapp/widgets/editor_side_panel.dart';
 import 'package:flowdiagramapp/widgets/flow_diagram_canvas_final.dart';
 import 'package:flowdiagramapp/widgets/programming_concepts_palette.dart';
+import 'package:flowdiagramapp/widgets/zoom_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -190,10 +191,8 @@ void main() {
       final shown = area.topLeft + rect.topLeft * view.scale + view.panOffset &
           rect.size * view.scale;
       expect(area.expandToInclude(shown), area);
-      for (final button
-          in tester.widgetList(find.byType(FloatingActionButton))) {
-        expect(shown.overlaps(tester.getRect(find.byWidget(button))), isFalse);
-      }
+      expect(
+          shown.overlaps(tester.getRect(find.byType(ZoomControls))), isFalse);
     }
 
     testWidgets('varios nodos seguidos no se enciman y siempre se ven',
