@@ -1,9 +1,12 @@
 import 'package:flowdiagramapp/compiler/compiler_pipeline.dart';
 import 'package:flowdiagramapp/models/diagram_node.dart';
 import 'package:flowdiagramapp/models/diagram_validator.dart';
+import 'package:flowdiagramapp/models/flow_keywords.dart';
+import 'package:flowdiagramapp/services/diagram_language_service.dart';
 import 'package:flowdiagramapp/services/template_definitions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 const _types = {
   't': NodeType.terminal,
@@ -66,6 +69,8 @@ String _plain(String code) => code
     .join('\n');
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   group('Decisiones', () {
     for (final labels in [
       ['Sí', 'No'],
@@ -177,7 +182,7 @@ void main() {
         'd1': 'Mostrar "Otra vez"', 't1': 'Fin',
       }, 't0>p0 p0>d0 d0>q q>t1:Sí q>d1:No d1>d0')
           .code();
-      expect(code, contains('do {\nscanf("%d", &n);'));
+      expect(code, contains('do {\nprintf("Ingrese n: ");\nscanf("%d", &n);'));
       expect(code, contains('} while (!(n > 0));'));
       expect(code, contains('printf("Otra vez\\n");'));
     });
@@ -247,6 +252,94 @@ void main() {
       expect(code, contains('char nombre[100];'));
       expect(code, contains('scanf("%s", nombre);'));
       expect(code, contains('printf("%s\\n", nombre);'));
+    });
+  });
+
+  group('Mensajes que piden los datos', () {
+    String read(String data, {String declare = 'int x, y', String? before}) =>
+        _Diagram({
+          't0': 'Inicio', 'p': declare, //
+          if (before != null) 'd0': before,
+          'd1': data, 't1': 'Fin',
+        }, before == null ? 't0>p p>d1 d1>t1' : 't0>p p>d0 d0>d1 d1>t1')
+            .code();
+
+    test('cada variable se pide justo antes de leerla', () {
+      expect(
+          read('Leer x, y'),
+          contains('printf("Ingrese x: ");\nscanf("%d", &x);\n'
+              'printf("Ingrese y: ");\nscanf("%d", &y);'));
+    });
+
+    test('también con scanf escrito a mano', () {
+      expect(read('scanf("%d %d", &x, &y)'),
+          contains('printf("Ingrese x, y: ");\nscanf("%d %d", &x, &y);'));
+      expect('Ingrese'.allMatches(read(r'printf("X: "); scanf("%d", &x);')),
+          isEmpty);
+    });
+
+    for (final message in [
+      'Mostrar "Ingrese un número"',
+      'Escribir "Edad:"',
+      'Mostrar "¿Cuántos años tienes?"',
+      'Escribir("Dame x")',
+      'Print "Enter a number"',
+      r'printf("Edad: \n")',
+      'Mostrar "Ingrese el dato", y',
+    ]) {
+      test('no se repite después de $message', () {
+        expect(read('Leer x', before: message), isNot(contains('"Ingrese x')));
+      });
+    }
+
+    for (final message in [
+      'Mostrar "Bienvenido"',
+      'Mostrar "Total:", y',
+      'Mostrar "Total:" y',
+      'Mostrar "No ingresó un valor válido"',
+      r'printf("Total: %d:", y)',
+      'Mostrar y',
+    ]) {
+      test('se agrega después de $message', () {
+        expect(read('Leer x', before: message),
+            contains('printf("Ingrese x: ");\nscanf("%d", &x);'));
+      });
+    }
+
+    test('no se agrega si el propio nodo trae su mensaje', () {
+      final code = read('Leer "Dame x:", x');
+      expect(code, contains('printf("Dame x:");\nscanf("%d", &x);'));
+      expect(code, isNot(contains('Ingrese')));
+    });
+
+    test('se agrega si algún camino llega sin haber pedido el dato', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p': 'int x', 'd0': 'Mostrar "Edad:"', //
+        'd1': 'Leer x', 'q': 'x > 0', 't1': 'Fin',
+      }, 't0>p p>d0 d0>d1 d1>q q>t1:Sí q>d1:No')
+          .code();
+      expect(code, contains('do {\nprintf("Ingrese x: ");\nscanf("%d", &x);'));
+    });
+
+    test('en un arreglo muestra la posición', () {
+      const declare = 'int v[5], i = 1';
+      expect(read('Leer v[i]', declare: declare),
+          contains('printf("Ingrese v[%d]: ", i);\nscanf("%d", &v[i]);'));
+      expect(read('Leer v[i % 2]', declare: declare),
+          contains('printf("Ingrese v[%d]: ", i % 2);'));
+      expect(read('Leer v[0]', declare: declare),
+          contains('printf("Ingrese v[0]: ");'));
+      // "i++" no debe evaluarse dos veces.
+      expect(read('Leer v[i++]', declare: declare),
+          contains('printf("Ingrese v[i++]: ");'));
+    });
+
+    test('siguen el idioma de la app', () async {
+      SharedPreferences.setMockInitialValues({});
+      final service = DiagramLanguageService();
+      await service.setLanguage(FlowLanguage.en);
+      addTearDown(() => service.setLanguage(FlowLanguage.es));
+      expect(read('Read x'), contains('printf("Enter x: ");'));
     });
   });
 

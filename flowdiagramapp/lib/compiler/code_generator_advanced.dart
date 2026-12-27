@@ -4,6 +4,7 @@
 /// Es el único generador de la aplicación: la pantalla de resultados, la
 /// exportación a .c y la opción de compartir usan su salida.
 
+import '../models/c_io_call.dart';
 import '../models/diagram_node.dart';
 import '../models/flow_keywords.dart';
 import '../models/terminal_info.dart';
@@ -18,6 +19,7 @@ part 'code_generation/codegen_options.dart';
 part 'code_generation/flow_analysis.dart';
 part 'code_generation/function_checks.dart';
 part 'code_generation/node_code.dart';
+part 'code_generation/input_prompts.dart';
 part 'code_generation/control_flow_code.dart';
 part 'code_generation/loop_code.dart';
 

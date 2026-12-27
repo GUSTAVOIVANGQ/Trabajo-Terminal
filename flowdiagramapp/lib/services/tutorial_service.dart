@@ -760,7 +760,7 @@ class TutorialService {
             tr('Estructura preservada'),
             tr('Sintaxis correcta'),
           ],
-          example: tr('Diagrama: "Leer edad"\nCódigo: scanf("%d", &edad);'),
+          example: tr('Diagrama: "Leer edad"\nCódigo:\nprintf("Ingrese edad: ");\nscanf("%d", &edad);'),
         ),
         TutorialStep(
           title: tr('Compara Diagrama vs Código'),

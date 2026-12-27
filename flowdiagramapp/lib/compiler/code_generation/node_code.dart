@@ -81,6 +81,13 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
 
     // printf(...) y scanf(...) ya son C.
     if (RegExp(r'^(printf|scanf)\s*\(').hasMatch(text)) {
+      final call = CIoCall.parse(text);
+      if (call != null &&
+          call.isRead &&
+          call.values.isNotEmpty &&
+          !_isAlreadyAsked(node)) {
+        buffer.writeln('$indent${_promptCode(call.values)}');
+      }
       buffer.writeln('$indent$text;');
       return false;
     }
@@ -112,8 +119,10 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
 
   List<String> _inputCode(DiagramNode node, String content) {
     final lines = <String>[];
+    var isAsked = _isAlreadyAsked(node);
     for (var part in splitTopLevel(content, ',')) {
       if (part.startsWith('"')) {
+        isAsked = true;
         lines.add('printf($part);');
         continue;
       }
@@ -132,6 +141,7 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
       }
       final variable = target.group(0)!.trim();
       final type = _scope.types.typeOf(variable);
+      if (!isAsked) lines.add(_promptCode([variable]));
       if (type == DataType.string) {
         lines.add('scanf("%s", $variable);');
       } else {

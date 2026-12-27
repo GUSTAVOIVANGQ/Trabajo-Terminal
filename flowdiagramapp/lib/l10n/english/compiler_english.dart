@@ -377,4 +377,5 @@ const Map<String, String> compilerEnglish = {
   '✅ VÁLIDO': '✅ VALID',
   'Sí': 'Yes',
   'No': 'No',
+  'Ingrese {0}: ': 'Enter {0}: ',
 };

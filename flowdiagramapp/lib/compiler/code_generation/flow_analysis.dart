@@ -6,10 +6,14 @@ part of '../code_generator_advanced.dart';
 /// también cambia cuando el usuario solo quiere dibujar la flecha cuadrada.
 class _FlowGraph {
   final Map<String, List<Connection>> _outgoing = {};
+  final Map<String, List<DiagramNode>> _sources = {};
 
   _FlowGraph(List<Connection> connections) {
     for (final connection in connections) {
       _outgoing.putIfAbsent(connection.source.id, () => []).add(connection);
+      _sources
+          .putIfAbsent(connection.target.id, () => [])
+          .add(connection.source);
     }
   }
 
@@ -19,6 +23,20 @@ class _FlowGraph {
   DiagramNode? next(DiagramNode node) {
     final connections = outgoing(node);
     return connections.isEmpty ? null : connections.first.target;
+  }
+
+  /// Nodos que se ejecutan justo antes de [node], sin contar los conectores.
+  List<DiagramNode> previous(DiagramNode node) {
+    final found = <DiagramNode>[];
+    final visited = <String>{node.id};
+    final pending = <DiagramNode>[node];
+    while (pending.isNotEmpty) {
+      for (final source in _sources[pending.removeLast().id] ?? const []) {
+        if (!visited.add(source.id)) continue;
+        (source.type == NodeType.connector ? pending : found).add(source);
+      }
+    }
+    return found;
   }
 
   /// IDs alcanzables desde [from] (incluido) sin pasar a través de [blocked].

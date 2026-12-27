@@ -429,8 +429,8 @@ const Map<String, String> tutorialsEnglish = {
   'Traducción directa': 'Direct translation',
   'Estructura preservada': 'Structure preserved',
   'Sintaxis correcta': 'Correct syntax',
-  'Diagrama: "Leer edad"\nCódigo: scanf("%d", &edad);':
-      'Diagram: "Read age"\nCode: scanf("%d", &age);',
+  'Diagrama: "Leer edad"\nCódigo:\nprintf("Ingrese edad: ");\nscanf("%d", &edad);':
+      'Diagram: "Read age"\nCode:\nprintf("Enter age: ");\nscanf("%d", &age);',
   'Compara Diagrama vs Código': 'Compare Diagram and Code',
   'Aprende a relacionar:\n\n• Símbolos → Estructuras de control\n• Conexiones → Flujo de ejecución\n• Decisiones → Condicionales\n• Bucles → Ciclos repetitivos':
       'Learn to relate:\n\n• Symbols → Control structures\n• Connections → Flow of execution\n• Decisions → Conditionals\n• Loops → Repeated cycles',
