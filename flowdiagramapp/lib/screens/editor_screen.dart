@@ -16,6 +16,7 @@ import '../widgets/save_diagram_dialog.dart';
 import '../models/diagram_node.dart';
 import '../models/diagram_text.dart';
 import '../models/diagram_view.dart';
+import '../models/node_placement.dart';
 import '../models/diagram_validator.dart';
 import '../models/saved_diagram.dart';
 import '../models/terminal_info.dart';
@@ -47,6 +48,9 @@ part 'editor/editor_layout.dart';
 const double _minZoomScale = 0.2;
 const double _maxZoomScale = 5.0;
 const double _zoomStep = 0.1;
+
+/// Alto que ocupa la barra del nodo o la flecha seleccionada.
+const double _selectionToolbarSpace = 72.0;
 const int _maxHistoryStates = 100;
 const Duration _autoSaveInterval = Duration(seconds: 2);
 

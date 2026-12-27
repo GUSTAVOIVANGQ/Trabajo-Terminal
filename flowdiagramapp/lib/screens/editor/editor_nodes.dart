@@ -49,14 +49,63 @@ mixin _EditorNodesMixin
     });
   }
 
+  /// Tamaño visible del lienzo, sin contar la barra de navegación. El teclado
+  /// no se descuenta: ya se está cerrando cuando se agrega un nodo.
+  Size? get _visibleCanvasSize {
+    final canvas = _canvasKey.currentContext?.size;
+    if (canvas == null) return null;
+    final media = MediaQuery.of(context);
+    return Size(
+      canvas.width,
+      canvas.height + media.viewInsets.bottom - media.viewPadding.bottom,
+    );
+  }
+
+  /// Coloca los nodos que no estaban en [before] donde no pisen a ninguno y
+  /// mueve la vista para que se vean. Si [continuing], van a continuación del
+  /// nodo seleccionado; si no, lo más cerca posible de donde ya están.
+  void _placeNewNodes(List<DiagramNode> before, {bool continuing = true}) {
+    final known = {for (final node in before) node.id};
+    final added = nodes.where((node) => !known.contains(node.id)).toList();
+    if (added.isEmpty) return;
+
+    final view = DiagramView(panOffset, currentScale);
+    final canvas = _visibleCanvasSize;
+    if (continuing && canvas != null) {
+      final visible = view.visibleRect(canvas);
+      NodePlacement.place(
+        added,
+        existing: before,
+        anchor: NodePlacement.anchorIn(visible, before, selected: selectedNode),
+        visible: visible,
+      );
+    } else {
+      NodePlacement.avoidOverlap(
+          added, nodes.where((node) => known.contains(node.id)));
+    }
+    if (canvas == null) return;
+
+    // Los botones suben cuando aparece la barra del nodo seleccionado.
+    const margin = kFloatingActionButtonMargin;
+    final bottom = canvas.height - (isConnecting ? 0 : _selectionToolbarSpace);
+    final buttons = _editorZoomKey.currentContext?.size ?? Size.zero;
+    final shown = view.reveal(
+      NodePlacement.boundsOf(added),
+      canvas: canvas,
+      buttons: Offset(canvas.width - margin - buttons.width,
+              bottom - margin - buttons.height) &
+          buttons,
+      bottom: bottom,
+    );
+    panOffset = shown.pan;
+    currentScale = shown.scale;
+  }
+
   Future<void> _addNode(NodeType nodeType, {bool autoSelect = true}) async {
     final node = DiagramNode(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       type: nodeType,
-      position: Offset(
-        (MediaQuery.of(context).size.width / 2 - panOffset.dx) / currentScale,
-        (MediaQuery.of(context).size.height / 2 - panOffset.dy) / currentScale,
-      ),
+      position: Offset.zero, // Se coloca al agregarlo
     );
 
     if (!await _addNewNode(node, select: autoSelect)) return;
@@ -76,12 +125,18 @@ mixin _EditorNodesMixin
     if (result == null || !mounted) return false;
 
     setState(() {
+      final before = nodes.toList();
+      final previous = selectedNode;
       nodes.add(node);
+      _applyNodeDialogResult(node, result);
+      // Un switch reemplaza el nodo por otro con el mismo id.
+      final added = nodes.firstWhere((other) => other.id == node.id);
+      selectedNode = previous;
+      _placeNewNodes(before);
       if (select) {
-        selectedNode = node;
+        selectedNode = added;
         selectedConnection = null;
       }
-      _applyNodeDialogResult(node, result);
       _hasUnsavedChanges = true;
     });
     _recordHistoryState();
@@ -96,7 +151,9 @@ mixin _EditorNodesMixin
     if (result == null || !mounted) return;
 
     setState(() {
+      final before = nodes.toList();
       _applyNodeDialogResult(node, result);
+      _placeNewNodes(before, continuing: false);
       _hasUnsavedChanges = true;
     });
     _recordHistoryState();

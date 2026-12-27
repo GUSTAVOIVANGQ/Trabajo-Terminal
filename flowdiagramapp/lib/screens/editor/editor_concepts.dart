@@ -5,11 +5,8 @@ part of '../editor_screen.dart';
 mixin _EditorConceptsMixin
     on _EditorScreenStateBase, _EditorHistoryMixin, _EditorNodesMixin {
   void _addConcept(ProgrammingConceptType conceptType) {
-    // Calcular posición central para el nuevo nodo
-    final centerPosition = Offset(
-      (MediaQuery.of(context).size.width / 2 - panOffset.dx) / currentScale,
-      (MediaQuery.of(context).size.height / 2 - panOffset.dy) / currentScale,
-    );
+    // Aquí solo importa la posición relativa: se colocan al agregarlos.
+    const centerPosition = Offset.zero;
 
     final words = DiagramLanguageService().words;
 
@@ -97,6 +94,21 @@ mixin _EditorConceptsMixin
   // FASE 2: Implementación de estructuras compuestas
   // ==========================================
 
+  /// Agrega al diagrama una estructura ya conectada y selecciona su primer nodo.
+  void _addStructure(
+      List<DiagramNode> newNodes, List<Connection> newConnections) {
+    setState(() {
+      final before = nodes.toList();
+      nodes.addAll(newNodes);
+      connections.addAll(newConnections);
+      _placeNewNodes(before);
+      selectedNode = newNodes.first;
+      selectedConnection = null;
+      _hasUnsavedChanges = true;
+    });
+    _recordHistoryState();
+  }
+
   /// Agrega estructura For Loop (2 nodos + conexiones)
   /// Basado en diagrama ISO 5807 y plantilla 11 (Tabla de Multiplicar):
   /// - 1 nodo preparación/hexágono (for con init, condición, incremento)
@@ -151,13 +163,7 @@ mixin _EditorConceptsMixin
       isLoopBack: true,
     );
 
-    setState(() {
-      nodes.addAll([forNode, bodyNode]);
-      connections.addAll([trueConnection, loopBackConnection]);
-      selectedNode = forNode;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
+    _addStructure([forNode, bodyNode], [trueConnection, loopBackConnection]);
 
     _metricsService.trackUserAction(
       action: 'concepto_agregado',
@@ -224,13 +230,8 @@ mixin _EditorConceptsMixin
       isLoopBack: true,
     );
 
-    setState(() {
-      nodes.addAll([decisionNode, bodyNode]);
-      connections.addAll([trueConnection, loopBackConnection]);
-      selectedNode = decisionNode;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
+    _addStructure(
+        [decisionNode, bodyNode], [trueConnection, loopBackConnection]);
 
     _metricsService.trackUserAction(
       action: 'concepto_agregado',
@@ -298,13 +299,8 @@ mixin _EditorConceptsMixin
       isLoopBack: true,
     );
 
-    setState(() {
-      nodes.addAll([bodyNode, conditionNode]);
-      connections.addAll([bodyToConditionConnection, loopBackConnection]);
-      selectedNode = bodyNode;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
+    _addStructure([bodyNode, conditionNode],
+        [bodyToConditionConnection, loopBackConnection]);
 
     _metricsService.trackUserAction(
       action: 'concepto_agregado',
@@ -367,13 +363,8 @@ mixin _EditorConceptsMixin
       label: 'No',
     );
 
-    setState(() {
-      nodes.addAll([decisionNode, ifNode, elseNode]);
-      connections.addAll([trueConnection, falseConnection]);
-      selectedNode = decisionNode;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
+    _addStructure(
+        [decisionNode, ifNode, elseNode], [trueConnection, falseConnection]);
 
     _metricsService.trackUserAction(
       action: 'concepto_agregado',
@@ -536,22 +527,16 @@ mixin _EditorConceptsMixin
       Connection(source: caseNDecision, target: defaultProcess, label: 'No'),
     ];
 
-    setState(() {
-      nodes.addAll([
-        switchExprNode,
-        case1Decision,
-        case1Process,
-        case2Decision,
-        case2Process,
-        caseNDecision,
-        caseNProcess,
-        defaultProcess,
-      ]);
-      connections.addAll(switchConnections);
-      selectedNode = switchExprNode;
-      _hasUnsavedChanges = true;
-    });
-    _recordHistoryState();
+    _addStructure([
+      switchExprNode,
+      case1Decision,
+      case1Process,
+      case2Decision,
+      case2Process,
+      caseNDecision,
+      caseNProcess,
+      defaultProcess,
+    ], switchConnections);
 
     _metricsService.trackUserAction(
       action: 'concepto_agregado',

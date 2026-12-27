@@ -559,8 +559,9 @@ mixin _EditorLayoutMixin
         final isToolbarVisible = (!isConnecting &&
             (selectedNode != null || selectedConnection != null));
         final isTutorialVisible = _tutorialController.state.isActive;
-        final bottomPadding =
-            isTutorialVisible ? 140.0 : (isToolbarVisible ? 72.0 : 0.0);
+        final bottomPadding = isTutorialVisible
+            ? 140.0
+            : (isToolbarVisible ? _selectionToolbarSpace : 0.0);
 
         return AnimatedPadding(
           duration: const Duration(milliseconds: 250),

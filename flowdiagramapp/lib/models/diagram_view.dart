@@ -47,4 +47,56 @@ class DiagramView {
       scale,
     );
   }
+
+  /// Parte del diagrama que se ve en un lienzo de tamaño [canvas].
+  Rect visibleRect(Size canvas) => -pan / scale & canvas / scale;
+
+  /// Esta vista, movida lo justo para que [target] se vea sin que lo tapen los
+  /// [buttons] ni lo que haya por debajo de [bottom], en píxeles del lienzo.
+  ///
+  /// Solo aleja el zoom si [target] no cabe, y sin dejarlo ilegible.
+  DiagramView reveal(
+    Rect target, {
+    required Size canvas,
+    required Rect buttons,
+    required double bottom,
+  }) {
+    final areas = [
+      // Encima de los botones o a su izquierda.
+      Rect.fromLTRB(
+          _margin, _margin, canvas.width - _margin, buttons.top - _margin),
+      Rect.fromLTRB(_margin, _margin, buttons.left - _margin, bottom - _margin),
+    ];
+
+    DiagramView? best;
+    var bestMove = double.infinity;
+    for (final area in areas) {
+      if (area.width <= 0 || area.height <= 0) continue;
+      final fits =
+          math.min(area.width / target.width, area.height / target.height);
+      final newScale =
+          math.min(scale, math.max(fits, math.min(scale, readableScale)));
+      // Al alejar, el centro de lo nuevo se queda donde estaba.
+      final zoomed = pan + target.center * (scale - newScale);
+      final shown = target.topLeft * newScale + zoomed & target.size * newScale;
+      final move = Offset(
+        _moveInside(shown.left, shown.right, area.left, area.right),
+        _moveInside(shown.top, shown.bottom, area.top, area.bottom),
+      );
+      if (best == null ||
+          newScale > best.scale ||
+          (newScale == best.scale && move.distance < bestMove)) {
+        best = DiagramView(zoomed + move, newScale);
+        bestMove = move.distance;
+      }
+    }
+    return best ?? this;
+  }
+
+  /// Cuánto mover el tramo [start]–[end] para que quede entre [min] y [max].
+  /// Si no cabe, se ve desde el principio.
+  static double _moveInside(double start, double end, double min, double max) {
+    if (start < min || end - start > max - min) return min - start;
+    return end > max ? max - end : 0;
+  }
 }
