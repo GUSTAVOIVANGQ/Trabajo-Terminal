@@ -1,5 +1,9 @@
 # Documentación de Base de Datos - FlowDiagram App
 
+> **Actualización (diciembre de 2026):** el rol de administrador, su panel y las
+> métricas globales se quitaron de la app. Solo hay cuentas de usuario y modo
+> invitado. Lo que este documento dice del administrador es histórico.
+
 ## 📋 Resumen Ejecutivo
 
 FlowDiagram App utiliza una arquitectura de base de datos híbrida que combina **SQLite** para almacenamiento local y **Firebase Firestore** para autenticación, métricas en la nube y sincronización multi-dispositivo. Adicionalmente, se utiliza **SharedPreferences** para almacenamiento de preferencias y datos ligeros.
@@ -239,7 +243,7 @@ Almacena información de usuarios autenticados.
 | `uid` | String | ID único de Firebase Authentication |
 | `email` | String | Correo electrónico del usuario |
 | `displayName` | String | Nombre completo del usuario |
-| `role` | String | Rol del usuario (`user`, `admin`, `guest`) |
+| `role` | String | Rol del usuario (`user`, `guest`) |
 | `createdAt` | String (ISO 8601) | Fecha de registro |
 | `lastLogin` | String (ISO 8601) | Fecha de último inicio de sesión |
 | `isGuest` | Boolean | Indica si es usuario invitado |
@@ -594,22 +598,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     
-    // Reglas para usuarios
+    // Cada usuario solo accede a su propio documento y a sus diagramas.
+    // Todo lo demás queda cerrado.
     match /users/{userId} {
-      // Lectura: solo el propio usuario o admin
-      allow read: if request.auth != null && 
-                  (request.auth.uid == userId || 
-                   get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
-      
-      // Escritura: solo el propio usuario
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      match /diagrams/{diagramId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
-    
-    // Reglas para métricas globales
-    match /global_metrics/{document} {
-      // Solo administradores pueden leer/escribir
-      allow read, write: if request.auth != null && 
-                         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    match /user_metrics/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }

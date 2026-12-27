@@ -1,5 +1,9 @@
 # Funcionalidad de Exportación de Métricas - FlowDiagram App
 
+> **Actualización (diciembre de 2026):** el rol de administrador, su panel y las
+> métricas globales se quitaron de la app. Solo hay cuentas de usuario y modo
+> invitado. Lo que este documento dice del administrador es histórico.
+
 Esta funcionalidad permite a los administradores exportar las métricas del sistema en formatos PDF, PNG y JPG sin necesidad de conexión a internet.
 
 ## 🌟 Características Principales

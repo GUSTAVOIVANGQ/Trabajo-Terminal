@@ -14,13 +14,6 @@ import '../l10n/app_text.dart';
 //   Secure Enclave), no en SharedPreferences (texto plano).
 // - En modo offline NUNCA se valida contraseña contra caché. Solo se permite
 //   continuar la última sesión activa (UID ya conocido por Firebase).
-// - Los métodos de administrador han sido eliminados del cliente. El rol admin
-//   debe gestionarse exclusivamente desde Firebase Console o Cloud Functions.
-//
-// CREDENCIALES DE ADMIN (eliminadas del código activo):
-// ─── Solo para referencia interna, NUNCA descomentarlas en producción ────────
-// const _adminEmail    = 'admin@flowdiagram.com';   // ← MOVER a Firebase Console
-// const _adminPassword = 'Admin123456';             // ← CAMBIAR antes de usar
 // ─────────────────────────────────────────────────────────────────────────────
 
 class AuthService {

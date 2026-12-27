@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../l10n/app_text.dart';
 
-enum UserRole { user, admin, guest }
+enum UserRole { user, guest }
 
 class UserModel {
   final String uid;
@@ -106,6 +106,5 @@ class UserModel {
     );
   }
 
-  bool get isAdmin => role == UserRole.admin;
   bool get isUser => role == UserRole.user;
 }

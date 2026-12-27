@@ -1,5 +1,9 @@
 # Funcionalidad 6: Inicio de sesión y gestión de usuarios
 
+> **Actualización (diciembre de 2026):** el rol de administrador, su panel y las
+> métricas globales se quitaron de la app. Solo hay cuentas de usuario y modo
+> invitado. Lo que este documento dice del administrador es histórico.
+
 ## 📋 Implementación Completada
 
 ### Archivos Creados:
@@ -69,12 +73,11 @@ service cloud.firestore {
     // Permitir a usuarios autenticados acceder a sus propios datos
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    
-    // Permitir a administradores acceder a todos los datos de usuarios
-    match /users/{userId} {
-      allow read: if request.auth != null && 
-        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+
+      // Sus diagramas sincronizados
+      match /diagrams/{diagramId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
 }

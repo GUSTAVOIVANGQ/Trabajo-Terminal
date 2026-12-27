@@ -13,7 +13,6 @@ import '../services/database_service.dart';
 import '../services/auto_save_settings_service.dart';
 import '../models/user_model.dart';
 import 'login_screen.dart';
-import 'admin_metrics_screen.dart';
 import '../widgets/gradient_scaffold.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import '../l10n/app_text.dart';
@@ -164,8 +163,7 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                                 : _pickAndSaveProfileImage,
                             child: CircleAvatar(
                               radius: 50,
-                              backgroundColor:
-                                  user.isAdmin ? Colors.purple : Colors.blue,
+                              backgroundColor: Colors.blue,
                               foregroundImage: _profileImagePath != null
                                   ? FileImage(File(_profileImagePath!))
                                   : null,
@@ -433,25 +431,6 @@ class _ProfileScreenState extends _ProfileScreenStateBase
                     ),
                   ],
                 ),
-
-                if (user.isAdmin) ...[
-                  _buildSectionCard(
-                    title: tr('Administración'),
-                    children: [
-                      ListTile(
-                        leading: const Icon(Icons.admin_panel_settings,
-                            color: Colors.purple),
-                        title: Text(tr('Panel de Administración')),
-                        trailing: const Icon(Icons.chevron_right),
-                        onTap: () {
-                          Navigator.of(context).push(MaterialPageRoute(
-                              builder: (context) =>
-                                  const AdminMetricsScreen()));
-                        },
-                      ),
-                    ],
-                  ),
-                ],
 
                 const SizedBox(height: 16),
 

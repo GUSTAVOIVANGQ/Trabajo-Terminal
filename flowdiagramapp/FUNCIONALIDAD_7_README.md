@@ -1,5 +1,9 @@
 # Funcionalidad 7: Secciones de métricas y visualización
 
+> **Actualización (diciembre de 2026):** el rol de administrador, su panel y las
+> métricas globales se quitaron de la app. Solo hay cuentas de usuario y modo
+> invitado. Lo que este documento dice del administrador es histórico.
+
 ## 📊 Descripción General
 
 La Funcionalidad 7 implementa un sistema completo de métricas y visualización para la aplicación FlowDiagram App, proporcionando tanto métricas personales para usuarios como métricas globales y análisis para administradores. El sistema está diseñado para mejorar la comprensión de algoritmos mediante el seguimiento del progreso educativo y técnico.
@@ -133,11 +137,6 @@ Servicio principal para el manejo de métricas con las siguientes funcionalidade
 - Crear administrador por defecto
 - Promover usuarios existentes a administrador
 - Diagnóstico del estado actual
-- Información de credenciales
-
-**Credenciales de Admin por Defecto**:
-- **Email**: `admin@flowdiagram.com`
-- **Contraseña**: `Admin123456`
 
 ## 🎨 Widgets de Visualización
 

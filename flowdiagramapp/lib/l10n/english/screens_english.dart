@@ -271,8 +271,6 @@ const Map<String, String> screensEnglish = {
       'Backs up your diagrams to the cloud automatically',
   'Eliminar datos locales': 'Delete local data',
   'Eliminar cuenta': 'Delete account',
-  'Administración': 'Administration',
-  'Panel de Administración': 'Administration Panel',
   'Cerrar Sesión': 'Sign Out',
   '¿Estás seguro de que deseas cerrar sesión?':
       'Are you sure you want to sign out?',

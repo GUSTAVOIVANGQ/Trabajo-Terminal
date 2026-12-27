@@ -257,62 +257,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
                   const SizedBox(height: 16),
 
-                  /*
-                  // Selector de rol
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Tipo de cuenta',
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                          ),
-                          const SizedBox(height: 8),
-                          ListTile(
-                            title: const Text('Usuario'),
-                            subtitle: const Text(
-                                'Acceso a diagramas personales y métricas propias'),
-                            leading: Radio<UserRole>(
-                              value: UserRole.user,
-                              groupValue: _selectedRole,
-                              onChanged: (UserRole? value) {
-                                setState(() {
-                                  _selectedRole = value!;
-                                });
-                              },
-                            ),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                          ListTile(
-                            title: const Text('Administrador'),
-                            subtitle: const Text(
-                                'Acceso a métricas globales y gestión de usuarios'),
-                            leading: Radio<UserRole>(
-                              value: UserRole.admin,
-                              groupValue: _selectedRole,
-                              onChanged: (UserRole? value) {
-                                setState(() {
-                                  _selectedRole = value!;
-                                });
-                              },
-                            ),
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-                  */
-
                   // Campo de contraseña
                   TextFormField(
                     controller: _passwordController,

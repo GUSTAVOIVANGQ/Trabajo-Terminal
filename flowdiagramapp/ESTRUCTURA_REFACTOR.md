@@ -22,7 +22,6 @@ lógica y se eliminó el código que la app no usaba.
 |---|---|
 | `screens/editor_screen.dart` | `screens/editor/`: historial, conexiones, nodos, conceptos, compilación, guardado, exportación, recorrido guiado, secciones visuales |
 | `screens/profile_screen.dart` | `screens/profile/`: preferencias, foto, cuenta, recorrido guiado |
-| `screens/admin_metrics_screen.dart` | `screens/admin_metrics/`: resumen, usuarios, analítica, exportación |
 | `widgets/flow_diagram_canvas_final.dart` | `widgets/flow_diagram_canvas/`: rutas de conexión, detección de toques, pintor (auxiliares, nodos, conexiones) |
 | `widgets/compiler_results_dialog.dart` | `widgets/compiler_results/`: pestañas y widgets compartidos |
 | `services/template_definitions.dart` | `services/templates/`: plantillas por nivel del temario y de rendimiento |

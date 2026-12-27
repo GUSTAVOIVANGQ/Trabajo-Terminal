@@ -1,5 +1,9 @@
 # Guía de Solución: Error "Null check operator used on a null value"
 
+> **Actualización (diciembre de 2026):** el rol de administrador, su panel y las
+> métricas globales se quitaron de la app. Solo hay cuentas de usuario y modo
+> invitado. Lo que este documento dice del administrador es histórico.
+
 ## 🚨 Problema Identificado
 
 La pantalla del panel de administrador mostraba una pantalla roja con el error:
@@ -143,10 +147,6 @@ Creamos `AdminSetupScreen` para resolver problemas de permisos:
 - Crear administrador por defecto
 - Promover usuarios existentes a admin
 - Diagnóstico de estado de autenticación
-
-### Credenciales de Admin por Defecto:
-- **Email**: `admin@flowdiagram.com`
-- **Contraseña**: `Admin123456`
 
 ## ✅ Resultado
 

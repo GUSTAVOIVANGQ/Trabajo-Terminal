@@ -12,7 +12,7 @@ class AppThemes {
       onPrimary: Colors.white,
       secondary: Color(0xFF059669), // Verde secundario
       onSecondary: Colors.white,
-      tertiary: Color(0xFF7C3AED), // Púrpura para admin
+      tertiary: Color(0xFF7C3AED), // Púrpura
       onTertiary: Colors.white,
       error: Color(0xFFDC2626), // Rojo para errores
       onError: Colors.white,
@@ -161,7 +161,7 @@ class AppThemes {
       onPrimary: Color(0xFF1E293B),
       secondary: Color(0xFF10B981), // Verde más claro
       onSecondary: Color(0xFF1E293B),
-      tertiary: Color(0xFF8B5CF6), // Púrpura más claro para admin
+      tertiary: Color(0xFF8B5CF6), // Púrpura más claro
       onTertiary: Color(0xFF1E293B),
       error: Color(0xFFEF4444), // Rojo más claro
       onError: Color(0xFF1E293B),
