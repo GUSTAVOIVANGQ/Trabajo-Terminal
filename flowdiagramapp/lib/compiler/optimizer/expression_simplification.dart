@@ -43,6 +43,7 @@ extension _OptimizerSimplification on DiagramCodeOptimizer {
         initializer: _simplifyExpression(stmt.initializer!),
         isArray: stmt.isArray,
         arraySize: stmt.arraySize,
+        innerDimensions: stmt.innerDimensions,
         position: stmt.position,
         nodeId: stmt.nodeId,
       );

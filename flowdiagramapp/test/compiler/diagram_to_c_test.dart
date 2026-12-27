@@ -255,6 +255,116 @@ void main() {
     });
   });
 
+  group('Matrices', () {
+    /// Programa que ejecuta [steps] uno tras otro; "Mostrar", "Leer" y
+    /// "return" son nodos de datos.
+    _Diagram program(List<String> steps) {
+      final texts = {'t0': 'Inicio'};
+      for (final (i, step) in steps.indexed) {
+        final isData = RegExp(r'^(Mostrar|Leer|return)').hasMatch(step);
+        texts['${isData ? 'd' : 'p'}$i'] = step;
+      }
+      texts['t1'] = 'Fin';
+      final ids = texts.keys.toList();
+      return _Diagram(
+          texts,
+          [
+            for (var i = 1; i < ids.length; i++) '${ids[i - 1]}>${ids[i]}',
+          ].join(' '));
+    }
+
+    test('se declaran, se leen y se muestran', () {
+      final code = program([
+        'int m[2][3], i = 0, j = 1', 'Leer m[i][j]', //
+        'm[1][2] = m[i][j] * 2', 'Mostrar "Valor:", m[1][2]',
+      ]).code();
+      expect(code, contains('int main() {\nint m[2][3];\nint i, j;'));
+      expect(
+          code,
+          contains('printf("Ingrese m[%d][%d]: ", i, j);\n'
+              'scanf("%d", &m[i][j]);\n'
+              'm[1][2] = m[i][j] * 2;\n'
+              'printf("Valor: %d\\n", m[1][2]);'));
+    });
+
+    test('con valores iniciales y más de dos dimensiones', () {
+      final code = program([
+        'int a = 5, b = 6',
+        'int m[2][2] = {{1, 2}, {a, b}}, total = 0',
+        'float cubo[2][2][2]',
+        'cubo[0][1][0] = 1.5',
+        'total = m[1][0] + m[1][1]',
+        'Mostrar total, cubo[0][1][0]',
+      ]).code();
+      expect(code, contains('int m[2][2] = {{1, 2}, {a, b}};'));
+      expect(code, contains('float cubo[2][2][2];'));
+      expect('int a, b, total;'.allMatches(code).length, 1);
+      expect(code, contains('printf("%d %f\\n", total, cubo[0][1][0]);'));
+    });
+
+    test('las variables que siguen a un arreglo con valores se declaran', () {
+      final code = program([
+        'int a = 1, b = 2', 'int v[2] = {a, b}, x, y', 'x = v[0]', //
+        'y = v[1]', 'Mostrar x, y',
+      ]).code();
+      expect(code, contains('int a, b, x, y;'));
+      expect(code, contains('int v[2] = {a, b};'));
+    });
+
+    test('el tipo sale de los elementos', () {
+      final code = program([
+        'int v[2], i = 0', 'float f[2][2]', 'v[0] = 1', 'f[0][1] = 2.5', //
+        'Mostrar v[0] + f[0][1], f[v[i]][0], v[0]',
+      ]).code();
+      expect(code,
+          contains('printf("%f %f %d\\n", v[0] + f[0][1], f[v[i]][0], v[0]);'));
+    });
+
+    test('una matriz de char es una lista de textos', () {
+      final code = program([
+        'char nombres[3][20], letra', 'Leer nombres[0]', //
+        'nombres[1] = "Ana"', "nombres[2][0] = 'Z'", 'letra = nombres[0][0]',
+        'Mostrar nombres[0], nombres[1], nombres[2][0], letra',
+      ]).code();
+      expect(code, contains('char nombres[3][20];'));
+      expect(code, contains('scanf("%s", nombres[0]);'));
+      expect(code, contains('strcpy(nombres[1], "Ana");'));
+      expect(code, contains("nombres[2][0] = 'Z';"));
+      expect(
+          code,
+          contains('printf("%s %s %c %c\\n", nombres[0], nombres[1], '
+              'nombres[2][0], letra);'));
+    });
+
+    test('una lista de cadenas reserva memoria para cada texto', () {
+      final code = program([
+        'cadena dias[2]', 'Leer dias[0]', 'dias[1] = "Lunes"', //
+        'Mostrar dias[0], dias[1]',
+      ]).code();
+      expect(code, contains('char dias[2][100];'));
+      expect(code, contains('scanf("%s", dias[0]);'));
+      expect(code, contains('strcpy(dias[1], "Lunes");'));
+      expect(code, contains('printf("%s %s\\n", dias[0], dias[1]);'));
+    });
+
+    test('se pueden enviar a una función', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int m[2][2] = {{1, 2}, {3, 4}}, s', //
+        'p1': 's = Traza(m)', 'd0': 'Mostrar s', 't1': 'Fin',
+        't2': 'Inicio Traza(int m[2][2])', 'p2': 'int t',
+        'p3': 't = m[0][0] + m[1][1]', 'd1': 'return t', 't3': 'Fin Traza',
+      }, 't0>p0 p0>p1 p1>d0 d0>t1 t2>p2 p2>p3 p3>d1 d1>t3')
+          .code();
+      expect(code, contains('int Traza(int m[2][2]) {'));
+      expect(code, contains('s = Traza(m);'));
+    });
+
+    test('un corchete sin cerrar sigue siendo un error', () {
+      final result = program(['int m[2][2', 'Mostrar 1']).compile();
+      expect(result.success, isFalse);
+    });
+  });
+
   group('Mensajes que piden los datos', () {
     String read(String data, {String declare = 'int x, y', String? before}) =>
         _Diagram({

@@ -13,6 +13,7 @@ import 'ast_nodes.dart';
 import 'compiler_errors.dart';
 import 'lexical_analyzer.dart';
 import 'program_flow.dart';
+import 'source_text.dart';
 import '../l10n/app_text.dart';
 
 part 'semantic/semantic_errors.dart';

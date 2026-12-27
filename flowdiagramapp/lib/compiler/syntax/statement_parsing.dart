@@ -157,11 +157,17 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
       // Check for array declaration
       bool isArray = false;
       int? arraySize;
+      final innerDimensions = <int>[];
 
-      if (_match([TokenType.leftBracket])) {
-        isArray = true;
-        if (_check(TokenType.integerLiteral)) {
-          arraySize = int.parse(_advance().lexeme);
+      while (_match([TokenType.leftBracket])) {
+        final size = _check(TokenType.integerLiteral)
+            ? int.parse(_advance().lexeme)
+            : null;
+        if (isArray) {
+          innerDimensions.add(size ?? 0);
+        } else {
+          isArray = true;
+          arraySize = size;
         }
         if (!_match([TokenType.rightBracket])) {
           _addError(
@@ -169,8 +175,13 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
             tr('Se esperaba \']\''),
             _getPosition(),
           );
+          break;
         }
       }
+
+      // "cadena dias[3]" es "char dias[3][100]" (ver FlowDeclarator)
+      final isTextList = isArray && dataType == DataType.string;
+      if (isTextList) innerDimensions.add(textBufferSize);
 
       // Check for initializer (only for last variable or single variable)
       ASTNode? initializer;
@@ -179,11 +190,12 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
       }
 
       declarations.add(DeclarationStatementNode(
-        dataType: dataType,
+        dataType: isTextList ? DataType.char : dataType,
         variableName: variableName,
         initializer: initializer,
         isArray: isArray,
         arraySize: arraySize,
+        innerDimensions: innerDimensions,
         isPointer: isPointer,
         position: varPosition,
         nodeId: _currentNodeId,

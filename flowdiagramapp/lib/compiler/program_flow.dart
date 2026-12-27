@@ -148,6 +148,15 @@ class ProgramFlow {
   }
 }
 
+/// Tamaño en C de los textos que se leen del teclado.
+const int textBufferSize = 100;
+
+/// Tamaños escritos en "[2][3]"; 0 si alguno no es un número.
+List<int> arraySizes(String dimensions) => [
+      for (final match in RegExp(r'\[([^\]]*)\]').allMatches(dimensions))
+        int.tryParse(match.group(1)!.trim()) ?? 0,
+    ];
+
 /// Una variable dentro de una declaración ("*p = arr", "datos[5]", "x = 1").
 class FlowDeclarator {
   final DataType type;
@@ -169,11 +178,15 @@ class FlowDeclarator {
   bool get isPointer => stars.isNotEmpty;
   bool get isArray => dimensions.isNotEmpty;
 
-  /// Los arreglos con valores o con varias dimensiones se declaran en el lugar
-  /// donde aparecen; lo demás se declara al principio de la función.
+  /// Los arreglos con valores se declaran en el lugar donde aparecen; lo demás
+  /// se declara al principio de la función.
   bool get isInline =>
       isArray &&
-      (initializer != null || !RegExp(r'^\[\s*\d+\s*\]$').hasMatch(dimensions));
+      (initializer != null ||
+          !RegExp(r'^(\[\s*\d+\s*\]\s*)+$').hasMatch(dimensions));
+
+  /// Tamaño de cada dimensión; 0 si no es un número.
+  List<int> get sizes => arraySizes(dimensions);
 
   String get declaration => '${type.cRepresentation} $stars$name$dimensions';
 
@@ -196,11 +209,15 @@ class FlowDeclarator {
     for (final part in splitTopLevel(match.group(2)!, ',')) {
       final declarator = _declarator.firstMatch(part);
       if (declarator == null) return null;
+      final dimensions = declarator.group(3)!.trim();
+      // Una lista de textos necesita memoria para cada uno: en C,
+      // "cadena nombres[3]" es "char nombres[3][100]".
+      final isTextList = type == DataType.string && dimensions.isNotEmpty;
       declarators.add(FlowDeclarator(
-        type: type,
+        type: isTextList ? DataType.char : type,
         stars: declarator.group(1)!,
         name: declarator.group(2)!,
-        dimensions: declarator.group(3)!.trim(),
+        dimensions: isTextList ? '$dimensions[$textBufferSize]' : dimensions,
         initializer: declarator.group(4)?.trim(),
       ));
     }

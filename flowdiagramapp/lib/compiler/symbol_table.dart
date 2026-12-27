@@ -597,7 +597,7 @@ class SymbolTable {
         final typeStr = symbol.dataType.cRepresentation;
         final dims = symbol.arrayDimensions;
         if (dims != null && dims.isNotEmpty) {
-          final sizeSuffix = dims.map((d) => '[$d]').join();
+          final sizeSuffix = dims.map((d) => d > 0 ? '[$d]' : '[]').join();
           buffer.writeln('$typeStr ${symbol.name}$sizeSuffix;');
         } else {
           buffer.writeln('$typeStr ${symbol.name}[];');

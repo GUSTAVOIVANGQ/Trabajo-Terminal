@@ -46,6 +46,9 @@ class DeclarationStatementNode extends StatementNode {
   final ASTNode? initializer;
   final bool isArray;
   final int? arraySize;
+
+  /// Tamaños que siguen al primero: [3] en "int m[2][3]".
+  final List<int> innerDimensions;
   final bool isPointer;
 
   const DeclarationStatementNode({
@@ -54,10 +57,15 @@ class DeclarationStatementNode extends StatementNode {
     this.initializer,
     this.isArray = false,
     this.arraySize,
+    this.innerDimensions = const [],
     this.isPointer = false,
     required super.position,
     super.nodeId,
   });
+
+  /// Todos los tamaños; 0 si alguno no se escribió ("int v[]").
+  List<int> get arrayDimensions =>
+      isArray ? [arraySize ?? 0, ...innerDimensions] : const [];
 
   @override
   T accept<T>(ASTVisitor<T> visitor) => visitor.visitDeclarationStatement(this);

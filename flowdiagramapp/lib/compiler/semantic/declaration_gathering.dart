@@ -49,6 +49,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
           category: SymbolCategory.array,
           nodeId: nodeId,
           isInitialized: true,
+          arrayDimensions: arraySizes(parameter.suffix),
         );
         _variableTypes[parameter.name] = parameter.type;
         _arrayElementTypes[parameter.name] = parameter.type;
@@ -61,40 +62,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
   /// Extract declarations from process nodes
   /// Handles patterns like "int x", "int retorno", "float resultado", "int arr[5]"
   void _extractDeclarationFromProcess(String text, String nodeId) {
-    // First, check for array declaration pattern: "tipo nombre[N]" or "tipo nombre[N], ..."
-    final baseType = _getBaseTypeFromText(text);
-    if (baseType != null) {
-      // Check each comma-separated part for array syntax
-      final typeMatch = RegExp(r'^(?:int|float|double|char|bool)\s+(.+)$',
-              caseSensitive: false)
-          .firstMatch(text.trim());
-      if (typeMatch != null) {
-        final varsPart = typeMatch.group(1)!.trim();
-        for (final rawPart in varsPart.split(',')) {
-          final part = rawPart.trim();
-          // Detect array declaration: name[size]
-          final arrayMatch =
-              RegExp(r'^([a-zA-Z_][a-zA-Z0-9_]*)\s*\[\s*(\d+)\s*\]$')
-                  .firstMatch(part);
-          if (arrayMatch != null) {
-            final arrName = arrayMatch.group(1)!;
-            final arrSize = int.tryParse(arrayMatch.group(2)!) ?? 0;
-            if (!_symbolTable.symbolExists(arrName)) {
-              _symbolTable.declareSymbol(
-                name: arrName,
-                dataType: baseType,
-                category: SymbolCategory.array,
-                nodeId: nodeId,
-                isInitialized: false,
-                arrayDimensions: [arrSize],
-              );
-              _variableTypes[arrName] = baseType;
-              _arrayElementTypes[arrName] = baseType;
-            }
-          }
-        }
-      }
-    }
+    _declareArrays(text, nodeId);
 
     // Then handle regular (non-array) variables via token-based extraction
     final tokens = _lexer.tokenize(text, nodeId: nodeId);
@@ -118,16 +86,9 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
           continue;
         }
 
-        // Skip if the next token is '[' → this is an array name already handled above
-        final nextIdx = i + 1;
-        if (nextIdx < tokens.length &&
-            tokens[nextIdx].type == TokenType.leftBracket) {
-          // Move past the closing bracket
-          while (i < tokens.length &&
-              tokens[i].type != TokenType.rightBracket &&
-              tokens[i].type != TokenType.comma) {
-            i++;
-          }
+        // Los arreglos ya se registraron arriba
+        if (_isArrayName(tokens, i)) {
+          i = endOfDeclarator(tokens, i);
           continue;
         }
 
@@ -158,20 +119,36 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
         }
 
         // Move to next variable (after comma)
-        while (i < tokens.length && tokens[i].type != TokenType.comma) {
-          i++;
-        }
+        i = endOfDeclarator(tokens, i);
       }
     }
   }
 
-  /// Get the base DataType from a declaration text like "int arr[5]" → DataType.integer
-  DataType? _getBaseTypeFromText(String text) {
-    final m = RegExp(r'^(int|float|double|char|bool)\b', caseSensitive: false)
-        .firstMatch(text.trim());
-    if (m == null) return null;
-    return dataTypeFromName(m.group(1)!);
+  /// Registra los arreglos y matrices que declara [text], por ejemplo
+  /// "int v[5], m[2][3]".
+  void _declareArrays(String text, String nodeId) {
+    for (final statement in splitStatements(text)) {
+      for (final declarator
+          in FlowDeclarator.parse(statement) ?? const <FlowDeclarator>[]) {
+        if (!declarator.isArray) continue;
+        if (_symbolTable.symbolExists(declarator.name)) continue;
+        _symbolTable.declareSymbol(
+          name: declarator.name,
+          dataType: declarator.type,
+          category: SymbolCategory.array,
+          nodeId: nodeId,
+          isInitialized: declarator.initializer != null,
+          arrayDimensions: declarator.sizes,
+        );
+        _variableTypes[declarator.name] = declarator.type;
+        _arrayElementTypes[declarator.name] = declarator.type;
+      }
+    }
   }
+
+  bool _isArrayName(List<Token> tokens, int index) =>
+      index + 1 < tokens.length &&
+      tokens[index + 1].type == TokenType.leftBracket;
 
   /// Extract implicit declarations from data input nodes
   void _extractImplicitDeclarationsFromData(DiagramNode node) {
@@ -225,7 +202,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
             category: SymbolCategory.array,
             nodeId: nodeId,
             isInitialized: stmt.initializer != null,
-            arrayDimensions: stmt.arraySize != null ? [stmt.arraySize!] : null,
+            arrayDimensions: stmt.arrayDimensions,
           );
           _variableTypes[stmt.variableName] = stmt.dataType;
           _arrayElementTypes[stmt.variableName] = stmt.dataType;
@@ -283,10 +260,16 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
 
     if (dataType == null) return;
 
+    _declareArrays(text, nodeId);
+
     // Look for variable name
     for (int i = 1; i < tokens.length; i++) {
       final token = tokens[i];
       if (token.type == TokenType.identifier) {
+        if (_isArrayName(tokens, i)) {
+          i = endOfDeclarator(tokens, i);
+          continue;
+        }
         final varName = token.lexeme;
 
         // Check for duplicate
@@ -311,9 +294,7 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
         }
 
         // Move to next variable (after comma)
-        while (i < tokens.length && tokens[i].type != TokenType.comma) {
-          i++;
-        }
+        i = endOfDeclarator(tokens, i);
       }
     }
   }

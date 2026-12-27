@@ -590,6 +590,12 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
     return await node.expression.accept(this);
   }
 
+  /// Arreglo con valores por defecto; una matriz es una lista de filas.
+  dynamic _emptyArray(List<int> dimensions, DataType type) => dimensions.isEmpty
+      ? _defaultValue(type)
+      : List.generate(
+          dimensions.first, (_) => _emptyArray(dimensions.sublist(1), type));
+
   // ── Declaration Statement ─────────────────────────────────────────────────
 
   @override
@@ -604,7 +610,7 @@ class ASTInterpreter implements ASTVisitor<dynamic> {
       if (node.initializer != null) {
         _variables[name] = await node.initializer!.accept(this);
       } else {
-        _variables[name] = List.filled(node.arraySize!, _defaultValue(type));
+        _variables[name] = _emptyArray(node.arrayDimensions, type);
       }
     } else if (node.initializer != null) {
       final val = await node.initializer!.accept(this);

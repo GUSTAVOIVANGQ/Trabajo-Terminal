@@ -203,8 +203,13 @@ extension _SemanticTypeChecking on DiagramSemanticAnalyzer {
     } else if (expr is FunctionCallNode) {
       return _functionReturnTypes[expr.functionName];
     } else if (expr is ArrayAccessNode) {
-      if (expr.array is IdentifierNode) {
-        final arrayName = (expr.array as IdentifierNode).name;
+      // m[i][j] es el acceso [j] a la fila m[i]
+      ASTNode array = expr.array;
+      while (array is ArrayAccessNode) {
+        array = array.array;
+      }
+      if (array is IdentifierNode) {
+        final arrayName = array.name;
         return _arrayElementTypes[arrayName] ?? _variableTypes[arrayName];
       }
     }

@@ -32,6 +32,8 @@ class ExpressionTypes {
   };
 
   static final RegExp _identifier = RegExp(r'^[A-Za-z_]\w*$');
+  static final RegExp _indexed =
+      RegExp(r'^([A-Za-z_]\w*)((?:\s*\[(?:[^\[\]]|\[[^\[\]]*\])*\])+)$');
   static final RegExp _call = RegExp(r'^([A-Za-z_]\w*)\s*\((.*)\)$');
 
   DataType typeOf(String expression) {
@@ -44,19 +46,25 @@ class ExpressionTypes {
       final symbol = symbols.lookup(text);
       if (symbol == null) return DataType.integer;
       if (symbol.category == SymbolCategory.array) {
-        return symbol.dataType == DataType.char
-            ? DataType.string
-            : DataType.pointer;
+        return _partOfArray(symbol, 0);
       }
       return symbol.dataType;
     }
 
     if (RegExp(r'^&\s*[A-Za-z_]').hasMatch(text)) return DataType.pointer;
 
-    // arr[i], *p y *(p + i) tienen el tipo del elemento.
-    final element = RegExp(r'^([A-Za-z_]\w*)\s*(\[.*\])$').firstMatch(text) ??
+    // arr[i], m[i][j], *p y *(p + i) tienen el tipo del elemento.
+    final indexed = _indexed.firstMatch(text);
+    if (indexed != null) {
+      final name = indexed.group(1)!;
+      final symbol = symbols.lookup(name);
+      return symbol != null && symbol.category == SymbolCategory.array
+          ? _partOfArray(symbol, _indexCount(indexed.group(2)!))
+          : _elementType(name);
+    }
+    final pointed =
         RegExp(r'^\*\s*\(?\s*([A-Za-z_]\w*)([^()]*)\)?$').firstMatch(text);
-    if (element != null) return _elementType(element.group(1)!);
+    if (pointed != null) return _elementType(pointed.group(1)!);
 
     final call = _call.firstMatch(text);
     if (call != null && splitTopLevel(text, ' ').length == 1) {
@@ -65,6 +73,27 @@ class ExpressionTypes {
     }
 
     return _arithmeticType(text);
+  }
+
+  /// Tipo de un arreglo después de aplicarle [indexes] índices. Una fila de
+  /// char es un texto: con "char nombres[3][20]", nombres[0] se lee con %s.
+  static DataType _partOfArray(SymbolInfo array, int indexes) {
+    final left = (array.arrayDimensions?.length ?? 1) - indexes;
+    if (left <= 0) return array.dataType;
+    return left == 1 && array.dataType == DataType.char
+        ? DataType.string
+        : DataType.pointer;
+  }
+
+  /// Cuántos índices hay en "[i][v[j]]", sin contar los que van dentro de otro.
+  static int _indexCount(String indexes) {
+    var depth = 0;
+    var count = 0;
+    for (final char in indexes.split('')) {
+      if (char == '[' && depth++ == 0) count++;
+      if (char == ']') depth--;
+    }
+    return count;
   }
 
   DataType _elementType(String name) =>

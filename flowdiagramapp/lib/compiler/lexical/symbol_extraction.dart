@@ -1,5 +1,31 @@
 part of '../lexical_analyzer.dart';
 
+/// Índice de la coma o el ";" que cierra la variable que empieza en [start], o
+/// el final. No cuenta las comas de "{1, 2}", "f(a, b)" ni de los índices.
+int endOfDeclarator(List<Token> tokens, int start) {
+  const opening = {
+    TokenType.leftParen,
+    TokenType.leftBracket,
+    TokenType.leftBrace,
+  };
+  const closing = {
+    TokenType.rightParen,
+    TokenType.rightBracket,
+    TokenType.rightBrace,
+  };
+  var depth = 0;
+  for (var i = start; i < tokens.length; i++) {
+    final type = tokens[i].type;
+    if (opening.contains(type)) depth++;
+    if (closing.contains(type)) depth--;
+    if (depth <= 0 &&
+        (type == TokenType.comma || type == TokenType.semicolon)) {
+      return i;
+    }
+  }
+  return tokens.length;
+}
+
 /// Extracción de símbolos (variables y tipos) a partir de los tokens.
 extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
   /// Extract symbols from lexical result and add to symbol table
@@ -25,17 +51,17 @@ extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
           final nameToken = tokens[j];
           j++;
 
-          // Check for array brackets: name[size]
-          int? arraySize;
-          if (j < tokens.length && tokens[j].type == TokenType.leftBracket) {
+          // Check for array brackets: name[size] or name[rows][columns]
+          final dimensions = <int>[];
+          while (j < tokens.length && tokens[j].type == TokenType.leftBracket) {
             j++; // skip [
-            // Read the size token (integer literal)
-            if (j < tokens.length &&
-                tokens[j].type == TokenType.integerLiteral) {
-              arraySize =
-                  (tokens[j].value as int?) ?? int.tryParse(tokens[j].lexeme);
-              j++; // skip size
-            }
+            final hasSize =
+                j < tokens.length && tokens[j].type == TokenType.integerLiteral;
+            dimensions.add(hasSize
+                ? (tokens[j].value as int?) ??
+                    int.tryParse(tokens[j].lexeme) ??
+                    0
+                : 0);
             // Skip any remaining tokens until ]
             while (
                 j < tokens.length && tokens[j].type != TokenType.rightBracket) {
@@ -56,16 +82,12 @@ extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
             if (j < tokens.length) {
               initialValue = tokens[j].value ?? tokens[j].lexeme;
               // Skip to next comma or end
-              while (j < tokens.length &&
-                  tokens[j].type != TokenType.comma &&
-                  tokens[j].type != TokenType.semicolon) {
-                j++;
-              }
+              j = endOfDeclarator(tokens, j);
             }
           }
 
-          if (arraySize != null) {
-            // Register as an array with its dimension
+          if (dimensions.isNotEmpty) {
+            // Register as an array with its dimensions
             _symbolTable.declareSymbol(
               name: nameToken.lexeme,
               dataType: dataType,
@@ -75,7 +97,7 @@ extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
               column: nameToken.column,
               isInitialized: isInitialized,
               initialValue: initialValue,
-              arrayDimensions: [arraySize],
+              arrayDimensions: dimensions,
             );
           } else {
             // Regular scalar variable

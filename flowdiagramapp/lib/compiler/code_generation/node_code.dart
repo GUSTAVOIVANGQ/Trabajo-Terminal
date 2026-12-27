@@ -49,17 +49,27 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
     }
 
     final assignment =
-        RegExp(r'^([A-Za-z_]\w*)\s*=(?!=)\s*(.+)$').firstMatch(statement);
+        RegExp(r'^([A-Za-z_]\w*(?:\s*\[[^=]+\])?)\s*=(?!=)\s*(.+)$')
+            .firstMatch(statement);
     if (assignment != null) {
       return [_assignment(assignment.group(1)!, assignment.group(2)!)];
     }
     return ['${_toC(statement)};'];
   }
 
-  String _assignment(String name, String value) =>
-      _scope.textBuffers.contains(name)
-          ? 'strcpy($name, ${_toC(value)});'
-          : '$name = ${_toC(value)};';
+  String _assignment(String name, String value) => _isTextStorage(name)
+      ? 'strcpy($name, ${_toC(value)});'
+      : '$name = ${_toC(value)};';
+
+  /// Si [name] tiene memoria propia para un texto (char[]): en C no se le
+  /// puede asignar otro con "=".
+  bool _isTextStorage(String name) {
+    if (_scope.textBuffers.contains(name)) return true;
+    final symbol = _scope.symbols.lookup(name.split('[').first.trim());
+    return symbol?.category == SymbolCategory.array &&
+        symbol?.dataType == DataType.char &&
+        _scope.types.typeOf(name) == DataType.string;
+  }
 
   String _returnCode(String text) {
     var value = FlowKeywords.withoutDataVerb(text);

@@ -56,9 +56,6 @@ class _FunctionScope {
 
 /// Advanced code generator that uses the symbol table for type information
 class AdvancedCodeGenerator {
-  /// Tamaño de las cadenas que se leen del teclado.
-  static const int textBufferSize = 100;
-
   final CodeGenOptions options;
   final List<CompilerError> _errors = [];
   late _FlowGraph _graph;
