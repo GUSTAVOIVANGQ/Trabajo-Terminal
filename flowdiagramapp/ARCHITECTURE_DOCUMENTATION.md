@@ -177,7 +177,6 @@ lib/
 │   ├── code_optimizer.dart             # Fase 4: Optimización
 │   └── code_generator_advanced.dart    # Fase 5: Generación de Código
 ├── models/
-│   ├── code_generator.dart             # Generador de código simple (legacy)
 │   ├── diagram_validator.dart          # Validación estructural del diagrama
 │   └── ... (archivos existentes)
 └── ... (estructura existente)

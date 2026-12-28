@@ -25,7 +25,6 @@ lógica y se eliminó el código que la app no usaba.
 | `widgets/flow_diagram_canvas_final.dart` | `widgets/flow_diagram_canvas/`: rutas de conexión, detección de toques, pintor (auxiliares, nodos, conexiones) |
 | `widgets/compiler_results_dialog.dart` | `widgets/compiler_results/`: pestañas y widgets compartidos |
 | `services/template_definitions.dart` | `services/templates/`: plantillas por nivel del temario y de rendimiento |
-| `models/code_generator.dart` | `models/code_generator/`: switch, ciclos, subprocesos, formato de sentencias |
 | `models/diagram_validator.dart` | `models/validation/`: reglas ISO 5807, símbolos, terminales y conexiones, flujo |
 | `compiler/lexical_analyzer.dart` | `compiler/lexical/` |
 | `compiler/syntax_analyzer.dart` | `compiler/syntax/` |

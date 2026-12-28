@@ -238,7 +238,7 @@ Other ISO 5807 symbols use a generic text editor dialog.
 |------|---------|
 | `lib/models/diagram_node.dart` | NodeType enum, shape paths, extension methods |
 | `lib/models/diagram_validator.dart` | Validation rules for all symbol types |
-| `lib/models/code_generator.dart` | C code generation for basic symbols |
+| `lib/compiler/code_generator_advanced.dart` | C code generation |
 | `lib/widgets/node_palette.dart` | Symbol selection UI |
 | `lib/widgets/flow_diagram_canvas_final.dart` | Canvas rendering with dashed stroke support |
 | `lib/widgets/node_editor_dialog.dart` | Dialog router for node editing |

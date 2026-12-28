@@ -640,6 +640,76 @@ void main() {
     });
   });
 
+  group('Conceptos de la paleta', () {
+    test('switch con un nodo por caso y un ciclo dentro', () {
+      final code = _Diagram(
+        {
+          't0': 'Inicio', 'p0': 'int op = 1', 'q': 'switch(op)', //
+          'q1': 'case 1', 'h': 'for(int i = 0; i < 3; i++)',
+          'p1': 'printf("%d", i);', 'q2': 'case 2',
+          'p2': 'printf("Opcion 2");', 't1': 'Fin',
+        },
+        't0>p0 p0>q q>q1 q1>h h>p1 p1>h h>t1 q>q2 q2>p2 p2>t1',
+        metadata: const {
+          'q': {'structureType': 'switch', 'role': 'switch-header'},
+          'q1': {'structureType': 'switch', 'role': 'switch-case'},
+          'q2': {'structureType': 'switch', 'role': 'switch-case'},
+        },
+      ).code();
+      expect(
+          code,
+          contains('switch (op) {\ncase 1:\n'
+              'for (int i = 0; i < 3; i++) {\nprintf("%d", i);\n}\nbreak;\n'
+              'case 2:\nprintf("Opcion 2");\nbreak;\n}'));
+    });
+
+    test('while en un nodo de preparación', () {
+      final code = _Diagram(
+        {
+          't0': 'Inicio', 'p0': 'int c = 0;', 'h': 'while(c < 3)', //
+          'p1': 'c++;', 't1': 'Fin',
+        },
+        't0>p0 p0>h h>p1 p1>h:repetir h>t1:salir',
+        metadata: const {
+          'h': {'structureType': 'loop', 'loopType': 'while'},
+        },
+      ).code();
+      expect(code, contains('while (c < 3) {\nc++;\n}'));
+    });
+
+    test('varias variables en una declaración', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p1': 'int a, b, c', //
+        'p2': 'float x = 0.0, y = 1.5, z', 't1': 'Fin',
+      }, 't0>p1 p1>p2 p2>t1')
+          .code();
+      expect(code, contains('int a, b, c;\nfloat x, y, z;'));
+      expect(code, contains('x = 0.0;\ny = 1.5;'));
+    });
+
+    test('scanf, printf y llamada a una función', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p': 'int x', 'd0': 'scanf("%d", &x)', //
+        'd1': r'printf("Resultado: %d\n", x)', 's': 'miFuncion()', 't1': 'Fin',
+      }, 't0>p p>d0 d0>d1 d1>s s>t1')
+          .code();
+      expect(
+          code,
+          contains('scanf("%d", &x);\n'
+              r'printf("Resultado: %d\n", x);'
+              '\nmiFuncion();'));
+    });
+
+    test('un puntero a una variable', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int x = 1', 'p1': 'int *ptr = &x', //
+        'p2': '*ptr = 5', 't1': 'Fin',
+      }, 't0>p0 p0>p1 p1>p2 p2>t1')
+          .code();
+      expect(code, contains('int *ptr;\nx = 1;\nptr = &x;\n*ptr = 5;'));
+    });
+  });
+
   test('un flujo que no se puede expresar en C da error, no código erróneo',
       () {
     // Desde el ciclo interior se salta a la cabecera del exterior.
