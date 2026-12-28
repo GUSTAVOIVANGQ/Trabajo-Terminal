@@ -115,6 +115,8 @@ const Map<String, String> editorEnglish = {
   'Acercar (+)': 'Zoom in (+)',
   'Alejar (-)': 'Zoom out (-)',
   'Centrar diagrama': 'Center diagram',
+  'Ordenar diagrama': 'Tidy up diagram',
+  'Este diagrama no se pudo ordenar': 'This diagram could not be tidied up',
   'Elegir color': 'Choose a color',
   'Por defecto': 'Default',
   'Cuerpo del bucle\n// Incrementar {0}': 'Loop body\n// Increment {0}',
@@ -145,8 +147,8 @@ const Map<String, String> editorEnglish = {
   'Presiona aquí para validar tu diagrama y convertirlo automáticamente a código fuente funcional en lenguaje C.':
       'Tap here to check your diagram and turn it into working C source code automatically.',
   'Control de Vista': 'View Control',
-  'Usa estos botones para acercar, alejar o centrar el diagrama en la pantalla.':
-      'Use these buttons to zoom in, zoom out or center the diagram on the screen.',
+  'Usa estos botones para acercar, alejar o centrar el diagrama en la pantalla. El último ordena los nodos y las flechas.':
+      'Use these buttons to zoom in, zoom out or center the diagram on the screen. The last one tidies up the nodes and arrows.',
   'Anotación': 'Annotation',
   'La anotación agrega notas o aclaraciones al diagrama. Se conecta mediante una línea punteada al símbolo que explica.':
       'An annotation adds notes or clarifications to the diagram. It is connected by a dotted line to the symbol it explains.',

@@ -348,6 +348,37 @@ void main() {
       });
     });
 
+    testWidgets('ordenar el diagrama se puede deshacer', (tester) async {
+      await open(tester, diagram());
+      List<Object?> state() => [
+            for (final node in canvas(tester).nodes) ...[
+              node.id,
+              node.text,
+              node.position,
+              node.size
+            ],
+            ...settings(shown(tester)),
+          ];
+      final before = state();
+      final button = find.byIcon(Icons.account_tree_outlined);
+      await tester.tap(button);
+      await settle(tester);
+      final [a, b] = canvas(tester).nodes;
+      expect(
+          a.position.dx + a.size.width / 2, b.position.dx + b.size.width / 2);
+      expect(shown(tester).label, 'Sí');
+      expect(connectionCrossings(shown(tester), [a, b]), 0);
+
+      // Volver a ordenar no cambia nada: basta con deshacer una vez.
+      final after = state();
+      await tester.tap(button);
+      await settle(tester);
+      expect(state(), after);
+      await tester.tap(find.byIcon(Icons.undo));
+      await settle(tester);
+      expect(state(), before);
+    });
+
     testWidgets('al salir avisa si se movió una flecha', (tester) async {
       await open(tester, diagram());
       await dragArrow(tester, middle(shown(tester)), const Offset(0, 50));

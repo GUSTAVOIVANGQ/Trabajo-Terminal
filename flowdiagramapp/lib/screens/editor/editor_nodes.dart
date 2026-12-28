@@ -47,6 +47,56 @@ mixin _EditorNodesMixin
     });
   }
 
+  /// Acomoda todo el diagrama igual que las plantillas. Se puede deshacer.
+  void _tidyDiagram() {
+    final date = DateTime.now();
+    final current = SavedDiagram(
+      name: '',
+      createdAt: date,
+      updatedAt: date,
+      nodes: nodes,
+      connections: connections,
+    );
+    final tidy = DiagramLayout.tryTidy(current, textsOf: (node) {
+      return [
+        for (final language in FlowLanguage.values)
+          DiagramText.ofNode(node, language),
+      ];
+    });
+    if (tidy == null) {
+      _showSnackBar(tr('Este diagrama no se pudo ordenar'));
+      return;
+    }
+
+    // Las flechas entre partes separadas pueden quedar sobre algún nodo.
+    for (final connection in tidy.connections) {
+      if (connectionCrossings(connection, tidy.nodes) > 0) {
+        routeAround(connection, tidy.nodes, tidy.connections,
+            keepsSource: true);
+      }
+    }
+
+    final before = current.toMap();
+    final after = tidy.toMap();
+    final isSame = ['nodes_data', 'connections_data']
+        .every((key) => before[key] == after[key]);
+    if (!isSame) {
+      setState(() {
+        nodes
+          ..clear()
+          ..addAll(tidy.nodes);
+        connections
+          ..clear()
+          ..addAll(tidy.connections);
+        selectedNode = null;
+        selectedConnection = null;
+        _hasUnsavedChanges = true;
+      });
+      _recordHistoryState();
+    }
+    _fitDiagramAfterLayout();
+  }
+
   /// Igual que [_fitDiagram], cuando el lienzo ya tenga su tamaño nuevo.
   void _fitDiagramAfterLayout() {
     WidgetsBinding.instance.addPostFrameCallback((_) {

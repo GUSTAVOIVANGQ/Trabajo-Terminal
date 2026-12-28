@@ -59,7 +59,7 @@ void main() {
   });
 
   group('botones de zoom', () {
-    const buttons = Rect.fromLTRB(232, 530, 280, 674);
+    const buttons = Rect.fromLTRB(232, 514, 280, 674);
 
     bool covers(List<DiagramNode> nodes, DiagramView view) => nodes.any((n) =>
         (n.position * view.scale + view.pan & n.size * view.scale)
@@ -129,20 +129,22 @@ void main() {
               onZoomIn: zoomIn,
               onZoomOut: () => tapped.add('alejar'),
               onCenter: () => tapped.add('centrar'),
+              onTidy: () => tapped.add('ordenar'),
               onCancelConnection: cancel,
             ),
           ),
         );
     await tester.pumpWidget(controls(zoomIn: () => tapped.add('acercar')));
-    expect(tester.getSize(find.byType(ZoomControls)), const Size(48, 144));
+    expect(tester.getSize(find.byType(ZoomControls)), const Size(48, 160));
     await tester.tap(find.byIcon(Icons.zoom_in));
     await tester.tap(find.byIcon(Icons.zoom_out));
     await tester.tap(find.byIcon(Icons.center_focus_strong));
-    expect(tapped, ['acercar', 'alejar', 'centrar']);
+    await tester.tap(find.byIcon(Icons.account_tree_outlined));
+    expect(tapped, ['acercar', 'alejar', 'centrar', 'ordenar']);
 
     await tester.pumpWidget(controls(cancel: () => tapped.add('cancelar')));
     await tester.tap(find.byIcon(Icons.zoom_in));
     await tester.tap(find.byIcon(Icons.close));
-    expect(tapped.skip(3), ['cancelar']);
+    expect(tapped.skip(4), ['cancelar']);
   });
 }

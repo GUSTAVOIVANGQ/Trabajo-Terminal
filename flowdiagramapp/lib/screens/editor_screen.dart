@@ -25,6 +25,7 @@ import '../models/terminal_info.dart';
 import '../models/node_dialog_result.dart';
 import '../services/database_service.dart';
 import '../services/metrics_service.dart'; // Nueva importación
+import '../services/diagram_layout.dart';
 import '../services/diagram_export_service.dart'; // Importación para exportación
 import '../services/auth_service.dart'; // Importación para autenticación
 import '../services/auto_save_settings_service.dart';

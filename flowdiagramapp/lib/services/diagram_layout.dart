@@ -21,68 +21,138 @@ class DiagramLayout {
 
   DiagramLayout._(this._nodes, List<Connection> connections) {
     for (final connection in connections) {
+      // Los comentarios no son parte del flujo.
+      if (connection.source.type == NodeType.comment ||
+          connection.target.type == NodeType.comment) {
+        continue;
+      }
       _outgoing.putIfAbsent(connection.source, () => []).add(connection);
     }
   }
 
-  /// Copia de [diagram] acomodada.
-  ///
-  /// [textsOf] da los textos que puede mostrar un nodo, para dejarles espacio.
-  /// Si el flujo no se puede ordenar, conserva las posiciones originales.
+  /// Copia de [diagram] acomodada o, si su flujo no se puede ordenar, con las
+  /// posiciones originales.
   static SavedDiagram tidy(
     SavedDiagram diagram, {
     List<String> Function(DiagramNode node)? textsOf,
+  }) =>
+      tryTidy(diagram, textsOf: textsOf) ?? diagram.withAutomaticArrows();
+
+  /// Copia de [diagram] acomodada, o null si su flujo no se puede ordenar.
+  ///
+  /// [textsOf] da los textos que puede mostrar un nodo, para dejarles espacio.
+  static SavedDiagram? tryTidy(
+    SavedDiagram diagram, {
+    List<String> Function(DiagramNode node)? textsOf,
   }) {
-    final nodes = <String, DiagramNode>{};
+    final nodes = <DiagramNode>[];
     for (final node in diagram.nodes) {
-      final size = NodeSizing.fit(node, textsOf?.call(node) ?? [node.text]);
-      nodes[node.id] = node.copyWith(metadata: {
+      final fit = NodeSizing.fit(node, textsOf?.call(node) ?? [node.text]);
+      // Un nodo agrandado a mano se queda así.
+      final isLarger =
+          node.size.width >= fit.width && node.size.height >= fit.height;
+      final size = isLarger ? node.size : fit;
+      nodes.add(node.copyWith(metadata: {
         ...node.metadata,
         'customWidth': size.width,
         'customHeight': size.height,
-      });
+      }));
     }
+    final nodeById = {for (final node in nodes) node.id: node};
     final connections = [
       for (final connection in diagram.connections)
         Connection(
-          source: nodes[connection.source.id]!,
-          target: nodes[connection.target.id]!,
+          source: nodeById[connection.source.id]!,
+          target: nodeById[connection.target.id]!,
           label: connection.label,
         ),
     ];
 
-    final layout = DiagramLayout._(nodes.values.toList(), connections);
-    if (!layout._arrange(connections)) return diagram.withAutomaticArrows();
-    return diagram.copyWith(
-        nodes: nodes.values.toList(), connections: connections);
+    final layout = DiagramLayout._(nodes, connections);
+    if (!layout._arrange()) return null;
+    return diagram.copyWith(nodes: nodes, connections: connections);
   }
 
-  bool _arrange(List<Connection> connections) {
+  bool _arrange() {
     final comments = _nodes.where((n) => n.type == NodeType.comment).toList();
-    final targets = {for (final c in connections) c.target};
+    final targets = {for (final node in _nodes) ..._next(node)};
     final whole = _Part();
-
-    // Cada función empieza una columna aparte.
-    for (final start in _nodes) {
-      if (targets.contains(start) || comments.contains(start)) continue;
-      final flow = _sequence(start, const {}, ConnectionAnchor.right);
-      if (flow.exits.isNotEmpty) return false;
+    void addColumn(_Part column) {
       final left = whole.nodes.isEmpty
           ? 0.0
-          : whole.extent(1) + 2 * _gap + flow.extent(-1);
-      whole.add(flow, left, 0);
-    }
-    if (whole.nodes.length + comments.length != _nodes.length) return false;
-
-    var top = 0.0;
-    for (final comment in comments.reversed) {
-      top -= comment.size.height + _gap;
-      whole.nodes[comment] = Offset(0, top);
+          : whole.extent(1) + 2 * _gap + column.extent(-1);
+      whole.add(column, left, 0);
     }
 
+    // Cada función empieza una columna aparte. Lo que no tiene un principio,
+    // como un ciclo suelto, empieza por su nodo más alto.
+    final flowing = _nodes.where((n) => _next(n).isNotEmpty).toList();
+    final starts = [
+      ...flowing.where((n) => !targets.contains(n)),
+      ...flowing.where(targets.contains).toList()
+        ..sort((a, b) => a.position.dy.compareTo(b.position.dy)),
+    ];
+    for (final start in starts) {
+      if (whole.nodes.containsKey(start)) continue;
+      final flow =
+          _sequence(start, whole.nodes.keys.toSet(), ConnectionAnchor.right);
+      // Las flechas que van a otra columna se quedan en automático.
+      flow.exits.clear();
+      addColumn(flow);
+    }
+
+    final loose = _Part();
+    for (final node in _nodes) {
+      if (whole.nodes.containsKey(node) || comments.contains(node)) continue;
+      loose.nodes[node] =
+          Offset(0, loose.nodes.isEmpty ? 0 : loose.bottom() + _gap);
+    }
+    if (loose.nodes.isNotEmpty) addColumn(loose);
+
+    final top = _placeComments(comments, whole);
     whole.shift(_margin + whole.extent(-1), _margin - top);
+    if (whole.hasOverlaps()) return false;
     whole.apply();
     return true;
+  }
+
+  /// Pone los comentarios: los del principio, arriba de todo; los demás, a la
+  /// derecha del nodo que tenían más cerca. Devuelve dónde empieza el diagrama.
+  double _placeComments(List<DiagramNode> comments, _Part whole) {
+    final flow = whole.nodes.keys.toList();
+    double distance(DiagramNode comment, DiagramNode node) {
+      final a = comment.position & comment.size;
+      final b = node.position & node.size;
+      return Offset(math.max(0, math.max(a.left - b.right, b.left - a.right)),
+              math.max(0, math.max(a.top - b.bottom, b.top - a.bottom)))
+          .distance;
+    }
+
+    var top = 0.0;
+    final beside = <(DiagramNode, DiagramNode)>[];
+    for (final comment in comments.reversed) {
+      final isHeading = flow.isEmpty ||
+          comment.position.dy < flow.first.position.dy + flow.first.size.height;
+      if (isHeading) {
+        top -= comment.size.height + _gap;
+        whole.nodes[comment] = Offset(0, top);
+      } else {
+        final nearest = flow.reduce(
+            (a, b) => distance(comment, b) < distance(comment, a) ? b : a);
+        beside.add((comment, nearest));
+      }
+    }
+
+    beside
+        .sort((a, b) => whole.nodes[a.$2]!.dy.compareTo(whole.nodes[b.$2]!.dy));
+    var lowest = double.negativeInfinity;
+    for (final (comment, node) in beside) {
+      final y = math.max(whole.nodes[node]!.dy, lowest + _laneGap);
+      lowest = y + comment.size.height;
+      final x = whole.extent(1, y - _laneGap, lowest + _laneGap) + _gap;
+      whole.nodes[comment] = Offset(x + comment.size.width / 2, y);
+    }
+    return top;
   }
 
   // ── Construcción por partes ────────────────────────────────────────────
@@ -164,7 +234,8 @@ class DiagramLayout {
     final merge = _mergeOf(node);
     final next = outer.contains(merge) ? null : merge;
     final mergeIsBelow = merge != null && (next != null || merge == below);
-    final stops = {...outer, if (merge != null) merge};
+    // Una rama puede regresar a la propia decisión.
+    final stops = {...outer, node, if (merge != null) merge};
     final branches = [
       for (final connection in outgoing)
         if (!stops.contains(connection.target)) connection,
@@ -201,8 +272,10 @@ class DiagramLayout {
     var distance = 0.0;
     for (final branch in branches.skip(1)) {
       final aside = _sequence(branch.target, branchStops, side);
-      distance =
-          node.size.width / 2 + _laneGap + aside.extent(-_direction(side));
+      // Cada rama va más afuera que la anterior.
+      distance = part.extent(_direction(side)) +
+          _laneGap +
+          aside.extent(-_direction(side));
       part.exits.add(_Exit(branch, side));
       part.add(aside, _direction(side) * distance, node.size.height / 2 + 35);
       part.connect(branch.target);
@@ -373,6 +446,15 @@ class _Part {
       extent = math.max(extent, lane.x * direction);
     }
     return extent;
+  }
+
+  bool hasOverlaps() {
+    final boxes = [
+      for (final MapEntry(key: node, value: place) in nodes.entries)
+        place.translate(-node.size.width / 2, 0) & node.size,
+    ];
+    return boxes.indexed.any((entry) =>
+        boxes.skip(entry.$1 + 1).any((other) => other.overlaps(entry.$2)));
   }
 
   void shift(double dx, double dy) {

@@ -110,7 +110,7 @@ void main() {
       updatedAt: now,
       nodes: nodes.values.toList(),
       connections: [
-        for (final arrow in flow.split(' '))
+        for (final arrow in flow.split(' ').where((a) => a.isNotEmpty))
           Connection(
             source: nodes[arrow.split(RegExp('[>:]'))[0]]!,
             target: nodes[arrow.split(RegExp('[>:]'))[1]]!,
@@ -142,14 +142,68 @@ void main() {
     expect(_overlaps(tidy, FlowLanguage.es), isEmpty);
   });
 
-  test('si el flujo no se puede ordenar, deja las posiciones originales', () {
-    // Un ciclo al que no se llega desde ningún inicio.
+  test('ordena también diagramas a medio hacer', () {
+    final flows = {
+      'sin flechas': '',
+      'un ciclo suelto': 't1>t2 p1>p2 p2>p1',
+      'nodos sueltos': 't1>p1 p1>t2',
+      'dos caminos al mismo fin': 't1>p1 p1>t2 p2>t2',
+      'una sola rama': 't1>q1 q1>p1:Sí',
+      'tres salidas': 't1>p1 p1>p2 p1>q1 p1>t2',
+      'una rama que regresa a la decisión':
+          't1>q1 q1>p1:Sí q1>p2:No q1>t2 p1>q1 p2>q1',
+    };
+    for (final MapEntry(key: name, value: flow) in flows.entries) {
+      final original = diagram({
+        't1': 'Inicio', 'q1': 'x > 0', 'p1': 'x++', 'p2': 'x--', 't2': 'Fin', //
+      }, flow);
+      final tidy = DiagramLayout.tryTidy(original);
+      expect(tidy, isNotNull, reason: name);
+      expect(tidy!.hasSameFlowAs(original), isTrue, reason: name);
+      expect(
+          _overlaps(tidy, FlowLanguage.es)
+              .where((problem) => problem.contains('encimados')),
+          isEmpty,
+          reason: name);
+    }
+  });
+
+  test('un comentario se queda junto a su nodo', () {
     final original = diagram({
-      't1': 'Inicio', 't2': 'Fin', 'p1': 'x++', 'p2': 'x--', //
-    }, 't1>t2 p1>p2 p2>p1');
-    original.nodes.last.position = const Offset(300, 70);
+      't1': 'Inicio', 'p1': 'x = 1', 'p2': 'x = 2', 't2': 'Fin', //
+    }, 't1>p1 p1>p2 p2>t2');
+    for (final (i, node) in original.nodes.indexed) {
+      node.position = Offset(100, i * 200);
+    }
+    DiagramNode comment(String text, double y) => DiagramNode(
+        id: text, type: NodeType.comment, position: Offset(400, y), text: text);
+    original.nodes.addAll([comment('general', 0), comment('del p2', 410)]);
+
     final tidy = DiagramLayout.tidy(original);
-    expect(tidy.nodes.last.position, const Offset(300, 70));
+    final [start, _, p2, _, general, ofP2] = tidy.nodes;
+    expect(
+        general.position.dy + general.size.height, lessThan(start.position.dy));
+    expect(ofP2.position.dy, p2.position.dy);
+    expect(ofP2.position.dx, greaterThan(p2.position.dx + p2.size.width));
+    expect(_overlaps(tidy, FlowLanguage.es), isEmpty);
+  });
+
+  test('un nodo repetido no se pierde: queda a la vista', () {
+    final original =
+        diagram({'t1': 'Inicio', 'p1': 'x = 1', 't2': 'Fin'}, 't1>p1 p1>t2');
+    original.nodes.insert(1, original.nodes[1].copyWith());
+    final tidy = DiagramLayout.tidy(original);
+    expect(tidy.hasSameFlowAs(original), isTrue);
+    expect(_overlaps(tidy, FlowLanguage.es), isEmpty);
+  });
+
+  test('un nodo agrandado a mano conserva su tamaño', () {
+    final original =
+        diagram({'t1': 'Inicio', 'p1': 'x = 1', 't2': 'Fin'}, 't1>p1 p1>t2');
+    original.nodes[1].metadata
+      ..['customWidth'] = 300.0
+      ..['customHeight'] = 200.0;
+    expect(DiagramLayout.tidy(original).nodes[1].size, const Size(300, 200));
   });
 
   test('reconoce si una plantilla guardada tiene cambios', () async {

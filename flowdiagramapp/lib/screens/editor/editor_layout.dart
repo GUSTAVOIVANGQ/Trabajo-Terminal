@@ -552,7 +552,7 @@ mixin _EditorLayoutMixin
     );
   }
 
-  /// Botones flotantes de zoom, centrado y cancelación de conexión.
+  /// Botones flotantes de zoom, centrado, orden y cancelación de conexión.
   Widget _buildZoomControls() {
     return ListenableBuilder(
       listenable: _tutorialController,
@@ -577,6 +577,7 @@ mixin _EditorLayoutMixin
                 ? null
                 : () => _zoomCanvas(zoomIn: false),
             onCenter: _fitDiagram,
+            onTidy: nodes.isEmpty || isConnecting ? null : _tidyDiagram,
             onCancelConnection: isConnecting
                 ? () => setState(() {
                       connectionStart = null;

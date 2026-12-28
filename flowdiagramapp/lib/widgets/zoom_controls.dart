@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import '../l10n/app_text.dart';
 
-/// Barra compacta para acercar, alejar y centrar el diagrama.
+/// Barra compacta para acercar, alejar, centrar y ordenar el diagrama.
 class ZoomControls extends StatelessWidget {
   /// Null cuando ya no se puede acercar o alejar más.
   final VoidCallback? onZoomIn;
   final VoidCallback? onZoomOut;
   final VoidCallback onCenter;
+
+  /// Null cuando no hay nada que ordenar.
+  final VoidCallback? onTidy;
 
   /// Solo mientras se está creando una conexión.
   final VoidCallback? onCancelConnection;
@@ -16,12 +19,24 @@ class ZoomControls extends StatelessWidget {
     required this.onZoomIn,
     required this.onZoomOut,
     required this.onCenter,
+    required this.onTidy,
     this.onCancelConnection,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    // Un poco más bajos de lo normal, para tapar menos el diagrama.
+    Widget button(IconData icon, String tooltip, VoidCallback? onPressed) =>
+        IconButton(
+          onPressed: onPressed,
+          tooltip: tooltip,
+          color: colors.primary,
+          constraints: const BoxConstraints.tightFor(width: 48, height: 40),
+          style: const ButtonStyle(
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap),
+          icon: Icon(icon),
+        );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -48,24 +63,12 @@ class ZoomControls extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(
-                onPressed: onZoomIn,
-                tooltip: tr('Acercar (+)'),
-                color: colors.primary,
-                icon: const Icon(Icons.zoom_in),
-              ),
-              IconButton(
-                onPressed: onZoomOut,
-                tooltip: tr('Alejar (-)'),
-                color: colors.primary,
-                icon: const Icon(Icons.zoom_out),
-              ),
-              IconButton(
-                onPressed: onCenter,
-                tooltip: tr('Centrar diagrama'),
-                color: colors.primary,
-                icon: const Icon(Icons.center_focus_strong),
-              ),
+              button(Icons.zoom_in, tr('Acercar (+)'), onZoomIn),
+              button(Icons.zoom_out, tr('Alejar (-)'), onZoomOut),
+              button(
+                  Icons.center_focus_strong, tr('Centrar diagrama'), onCenter),
+              button(
+                  Icons.account_tree_outlined, tr('Ordenar diagrama'), onTidy),
             ],
           ),
         ),

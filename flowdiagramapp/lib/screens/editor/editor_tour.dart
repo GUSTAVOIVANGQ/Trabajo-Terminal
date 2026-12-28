@@ -169,7 +169,7 @@ mixin _EditorTourMixin on _EditorScreenStateBase {
                         fontWeight: FontWeight.bold)),
                 const SizedBox(height: 10),
                 Text(
-                    tr("Usa estos botones para acercar, alejar o centrar el diagrama en la pantalla."),
+                    tr("Usa estos botones para acercar, alejar o centrar el diagrama en la pantalla. El último ordena los nodos y las flechas."),
                     style: const TextStyle(color: Colors.white, fontSize: 16)),
               ],
             );

@@ -171,7 +171,7 @@ Future<SavedDiagram> createBusquedaSecuencialTemplate() async {
   final commentNode = DiagramNode(
     id: "comment_${baseId}_0",
     type: NodeType.comment,
-    position: const Offset(550, 150),
+    position: const Offset(550, 50),
     text:
         "/* Busca un elemento\nen un arreglo\n(búsqueda lineal).\nConcepto: Recorrido\ncon bandera de\nbúsqueda */",
   );
