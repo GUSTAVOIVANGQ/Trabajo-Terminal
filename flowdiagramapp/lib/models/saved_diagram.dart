@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../compiler/source_text.dart';
 import '../models/diagram_node.dart';
 import '../models/flow_keywords.dart';
 import 'dart:ui';
@@ -135,11 +136,12 @@ class SavedDiagram {
         List<Map<String, dynamic>>.from(jsonDecode(map['nodes_data']));
 
     final List<DiagramNode> nodes = nodesData.map((nodeData) {
+      final type = migrateNodeType(nodeData['type']);
       return DiagramNode(
         id: nodeData['id'],
-        type: migrateNodeType(nodeData['type']),
+        type: type,
         position: Offset(nodeData['x'], nodeData['y']),
-        text: nodeData['text'],
+        text: migrateNodeText(type, nodeData['text']),
         metadata: nodeData['metadata'] != null
             ? Map<String, dynamic>.from(nodeData['metadata'])
             : {}, // Cargar metadata o usar diccionario vacío
@@ -190,6 +192,11 @@ class SavedDiagram {
       };
     }).toList();
   }
+
+  /// Texto de un nodo guardado, como lo escribe esta versión: las decisiones
+  /// antiguas tenían signos de interrogación.
+  static String migrateNodeText(NodeType type, String text) =>
+      type == NodeType.decision ? conditionText(text) : text;
 
   // Migrar tipos de nodos antiguos a los nuevos (compatibilidad hacia atrás)
   static NodeType migrateNodeType(String typeString) {

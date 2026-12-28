@@ -39,7 +39,7 @@ void _demonstrateUseCases() {
   print('   - Usuario selecciona: "Comparar Dos Valores"');
   print(
       '   - Introduce: Variable1 = "edad", Operador = ">=", Variable2 = "18"');
-  print('   - Resultado: "¿edad >= 18?"');
+  print('   - Resultado: "edad >= 18"');
   print('   - Beneficio: Interfaz visual para comparaciones numéricas');
   print('');
 
@@ -47,7 +47,7 @@ void _demonstrateUseCases() {
   print('2. ✅ Verificar Igualdad:');
   print('   - Usuario selecciona: "Verificar Igualdad"');
   print('   - Introduce: Variable = "usuario", Valor = "admin"');
-  print('   - Resultado: "¿usuario == \\"admin\\"?"');
+  print('   - Resultado: "usuario == \\"admin\\""');
   print('   - Beneficio: Simplifica la verificación de igualdad');
   print('');
 
@@ -55,7 +55,7 @@ void _demonstrateUseCases() {
   print('3. 📏 Verificar Rango:');
   print('   - Usuario selecciona: "Verificar Rango"');
   print('   - Introduce: Variable = "nota", Mínimo = "0", Máximo = "100"');
-  print('   - Resultado: "¿0 < nota < 100?"');
+  print('   - Resultado: "0 < nota < 100"');
   print('   - Beneficio: Validación de rangos sin conocer sintaxis');
   print('');
 
@@ -63,7 +63,7 @@ void _demonstrateUseCases() {
   print('4. 🔍 Verificar Existencia:');
   print('   - Usuario selecciona: "Verificar Existencia"');
   print('   - Introduce: Variable = "archivo"');
-  print('   - Resultado: "¿archivo existe?"');
+  print('   - Resultado: "archivo existe"');
   print('   - Beneficio: Verificaciones de existencia simplificadas');
   print('');
 
@@ -72,7 +72,7 @@ void _demonstrateUseCases() {
   print('   - Usuario selecciona: "Condición Lógica"');
   print(
       '   - Introduce: Condición1 = "edad >= 18", Operador = "&&", Condición2 = "tiene_licencia == true"');
-  print('   - Resultado: "¿edad >= 18 && tiene_licencia == true?"');
+  print('   - Resultado: "edad >= 18 && tiene_licencia == true"');
   print('   - Beneficio: Combina múltiples condiciones de forma intuitiva');
   print('');
 
@@ -80,7 +80,7 @@ void _demonstrateUseCases() {
   print('6. ✏️ Escritura Manual:');
   print('   - Usuario selecciona: "Escribir Manualmente"');
   print('   - Introduce: "¿(temperatura > 30) || (humedad < 20)?"');
-  print('   - Resultado: "¿(temperatura > 30) || (humedad < 20)?"');
+  print('   - Resultado: "(temperatura > 30) || (humedad < 20)"');
   print('   - Beneficio: Flexibilidad para usuarios avanzados');
   print('');
 
@@ -147,25 +147,25 @@ void _demonstrateCodeGeneration() {
   print('');
 
   final Map<String, String> examples = {
-    '¿edad >= 18?': '''
+    'edad >= 18': '''
 if (edad >= 18) {
     // Código para Sí/Verdadero
 } else {
     // Código para No/Falso
 }''',
-    '¿usuario == "admin"?': '''
+    'usuario == "admin"': '''
 if (strcmp(usuario, "admin") == 0) {
     // Código para Sí
 } else {
     // Código para No
 }''',
-    '¿0 < nota < 100?': '''
+    '0 < nota < 100': '''
 if (nota > 0 && nota < 100) {
     // Código para rango válido
 } else {
     // Código para rango inválido
 }''',
-    '¿edad >= 18 && tiene_licencia == true?': '''
+    'edad >= 18 && tiene_licencia == true': '''
 if (edad >= 18 && tiene_licencia == true) {
     // Código para condición compuesta verdadera
 } else {

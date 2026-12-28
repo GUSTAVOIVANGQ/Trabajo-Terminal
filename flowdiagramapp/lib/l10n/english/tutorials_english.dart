@@ -230,8 +230,8 @@ const Map<String, String> tutorialsEnglish = {
   'Salidas: Múltiples caminos (Sí/No, Verdadero/Falso)':
       'Outputs: Multiple paths (Yes/No, True/False)',
   'Tipos de Condiciones': 'Types of Conditions',
-  'Puedes hacer diferentes tipos de preguntas:\n\n• Comparación: ¿edad > 18?\n• Igualdad: ¿nombre == "Juan"?\n• Rango: ¿10 < edad < 20?\n• Existencia: ¿variable existe?\n• Lógicas: ¿edad > 18 Y salario > 1000?':
-      'You can ask different types of questions:\n\n• Comparison: ¿age > 18?\n• Equality: ¿name == "John"?\n• Range: ¿10 < age < 20?\n• Existence: ¿variable exists?\n• Logical: ¿age > 18 AND salary > 1000?',
+  'Puedes hacer diferentes tipos de preguntas:\n\n• Comparación: edad > 18\n• Igualdad: nombre == "Juan"\n• Rango: 10 < edad < 20\n• Existencia: variable existe\n• Lógicas: edad > 18 Y salario > 1000':
+      'You can ask different types of questions:\n\n• Comparison: age > 18\n• Equality: name == "John"\n• Range: 10 < age < 20\n• Existence: variable exists\n• Logical: age > 18 AND salary > 1000',
   'Comparación: >, <, >=, <=': 'Comparison: >, <, >=, <=',
   'Igualdad: ==, !=': 'Equality: ==, !=',
   'Lógica: Y (&&), O (||), NO (!)': 'Logic: AND (&&), OR (||), NOT (!)',
@@ -241,8 +241,8 @@ const Map<String, String> tutorialsEnglish = {
   'Y (&&): Todas verdaderas': 'AND (&&): All true',
   'O (||): Al menos una verdadera': 'OR (||): At least one true',
   'NO (!): Invierte el resultado': 'NOT (!): Inverts the result',
-  '¿edad >= 18 Y salario > 1000?\n  ↙ Sí    No ↘':
-      '¿age >= 18 AND salary > 1000?\n  ↙ Yes    No ↘',
+  'edad >= 18 Y salario > 1000\n  ↙ Sí    No ↘':
+      'age >= 18 AND salary > 1000\n  ↙ Yes    No ↘',
   'Nodo de Entrada': 'Input Node',
   'Símbolo: Paralelogramo verde': 'Symbol: Green parallelogram',
   'Identifica el Nodo de Entrada': 'Identify the Input Node',

@@ -196,9 +196,9 @@ const Map<String, String> editorEnglish = {
   'edad > 18': 'age > 18',
   'Compuesta': 'Compound',
   'Verificar estado': 'Check a state',
-  '¿encontrado?': '¿found?',
+  'encontrado': 'found',
   'Texto libre': 'Free text',
-  '¿cualquier\ncondición?': '¿any\ncondition?',
+  'cualquier\ncondición': 'any\ncondition',
   'Recuerda etiquetar las salidas (Sí / No) en las flechas que salen del rombo.':
       'Remember to label the outputs (Yes / No) on the arrows that leave the diamond.',
   'Variable o valor': 'Variable or value',
@@ -215,12 +215,12 @@ const Map<String, String> editorEnglish = {
   'Variable o condición': 'Variable or condition',
   'Ej: encontrado, esPar, lista vacía': 'E.g. found, isEven, empty list',
   'Negar la condición': 'Negate the condition',
-  'Se evalúa: ¿NO {0}?': 'It checks: NOT {0}?',
-  'Se evalúa: ¿{0}?': 'It checks: {0}?',
+  'Se evalúa: NO {0}': 'It checks: NOT {0}?',
+  'Se evalúa: {0}': 'It checks: {0}?',
   'Ej: numero % 2 == 0\n    saldo > deuda':
       'E.g. number % 2 == 0\n     balance > debt',
-  'Se agregarán ¿? automáticamente si no los escribes.':
-      '¿? are added automatically if you don\'t write them.',
+  'Escribe solo la condición, sin signos ¿ ?':
+      'Write only the condition, without question marks',
   '(completa los campos)': '(fill in the fields)',
   'Sirve para inicializar variables antes de un proceso, o para definir el control de un bucle.':
       'Used to initialize variables before a process, or to set up the control of a loop.',
@@ -295,7 +295,7 @@ const Map<String, String> editorEnglish = {
   'Describe el proceso (ej: suma = a + b)':
       'Describe the process (e.g. sum = a + b)',
   'Editar Condición': 'Edit Condition',
-  '¿Condición? (ej: edad >= 18)': '¿Condition? (e.g. age >= 18)',
+  'Condición (ej: edad >= 18)': 'Condition (e.g. age >= 18)',
   'Editar Preparación': 'Edit Preparation',
   'Inicialización de bucle (ej: i = 0, contador = 1)':
       'Loop initialization (e.g. i = 0, counter = 1)',

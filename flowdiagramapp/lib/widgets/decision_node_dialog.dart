@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../compiler/source_text.dart';
 import '../models/diagram_node.dart';
 import '../models/node_dialog_result.dart';
 import '../l10n/app_text.dart';
@@ -61,8 +62,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
   }
 
   void _parseExistingText() {
-    String text =
-        widget.node.text.replaceAll('¿', '').replaceAll('?', '').trim();
+    final text = conditionText(widget.node.text);
     if (text.isEmpty) return;
 
     // Detectar condición compuesta: expr1 && expr2  ó  expr1 || expr2
@@ -146,8 +146,8 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         final l = _simpleLeftCtrl.text.trim();
         final r = _simpleRightCtrl.text.trim();
         if (l.isEmpty) return '';
-        if (r.isEmpty) return '¿$l?';
-        return '¿$l $_simpleOp $r?';
+        if (r.isEmpty) return l;
+        return '$l $_simpleOp $r';
 
       case 'compound':
         final l1 = _compLeft1Ctrl.text.trim();
@@ -157,18 +157,15 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         if (l1.isEmpty || l2.isEmpty) return '';
         final part1 = r1.isEmpty ? l1 : '$l1 $_compOp1 $r1';
         final part2 = r2.isEmpty ? l2 : '$l2 $_compOp2 $r2';
-        return '¿$part1 $_logicOp $part2?';
+        return '$part1 $_logicOp $part2';
 
       case 'check':
         final v = _checkVarCtrl.text.trim();
         if (v.isEmpty) return '';
-        return _checkNegated ? '¿!$v?' : '¿$v?';
+        return _checkNegated ? '!$v' : v;
 
       case 'free':
-        final t = _freeCtrl.text.trim();
-        if (t.isEmpty) return '';
-        if (!t.startsWith('¿') && !t.endsWith('?')) return '¿$t?';
-        return t;
+        return conditionText(_freeCtrl.text);
     }
     return '';
   }
@@ -254,7 +251,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                     child: _ModeCard(
                       label: tr('Verificar estado'),
                       icon: Icons.check_circle_outline,
-                      example: tr('¿encontrado?'),
+                      example: tr('encontrado'),
                       selected: _mode == 'check',
                       onTap: () => setState(() => _mode = 'check'),
                     ),
@@ -264,7 +261,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
                     child: _ModeCard(
                       label: tr('Texto libre'),
                       icon: Icons.edit_outlined,
-                      example: tr('¿cualquier\ncondición?'),
+                      example: tr('cualquier\ncondición'),
                       selected: _mode == 'free',
                       onTap: () => setState(() => _mode = 'free'),
                     ),
@@ -520,8 +517,8 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         title: Text(tr('Negar la condición')),
         subtitle: Text(
           _checkNegated
-              ? tr('Se evalúa: ¿NO {0}?', [_checkVarCtrl.text.trim()])
-              : tr('Se evalúa: ¿{0}?', [_checkVarCtrl.text.trim()]),
+              ? tr('Se evalúa: NO {0}', [_checkVarCtrl.text.trim()])
+              : tr('Se evalúa: {0}', [_checkVarCtrl.text.trim()]),
           style: const TextStyle(fontSize: 12),
         ),
         value: _checkNegated,
@@ -543,7 +540,7 @@ class _DecisionNodeDialogState extends State<DecisionNodeDialog> {
         decoration: InputDecoration(
           hintText: tr('Ej: numero % 2 == 0\n    saldo > deuda'),
           border: const OutlineInputBorder(),
-          helperText: tr('Se agregarán ¿? automáticamente si no los escribes.'),
+          helperText: tr('Escribe solo la condición, sin signos ¿ ?'),
         ),
         onChanged: (_) => setState(() {}),
       ),

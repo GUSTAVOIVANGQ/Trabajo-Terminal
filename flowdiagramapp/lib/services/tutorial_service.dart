@@ -336,7 +336,7 @@ class TutorialService {
         TutorialStep(
           title: tr('Tipos de Condiciones'),
           description: tr(
-              'Puedes hacer diferentes tipos de preguntas:\n\n• Comparación: ¿edad > 18?\n• Igualdad: ¿nombre == "Juan"?\n• Rango: ¿10 < edad < 20?\n• Existencia: ¿variable existe?\n• Lógicas: ¿edad > 18 Y salario > 1000?'),
+              'Puedes hacer diferentes tipos de preguntas:\n\n• Comparación: edad > 18\n• Igualdad: nombre == "Juan"\n• Rango: 10 < edad < 20\n• Existencia: variable existe\n• Lógicas: edad > 18 Y salario > 1000'),
           keyPoints: [
             tr('Comparación: >, <, >=, <='),
             tr('Igualdad: ==, !='),
@@ -352,7 +352,7 @@ class TutorialService {
             tr('O (||): Al menos una verdadera'),
             tr('NO (!): Invierte el resultado'),
           ],
-          example: tr('¿edad >= 18 Y salario > 1000?\n  ↙ Sí    No ↘'),
+          example: tr('edad >= 18 Y salario > 1000\n  ↙ Sí    No ↘'),
         ),
       ],
     );

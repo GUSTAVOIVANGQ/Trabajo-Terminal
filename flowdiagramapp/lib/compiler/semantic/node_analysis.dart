@@ -213,8 +213,7 @@ extension _SemanticNodeAnalysis on DiagramSemanticAnalyzer {
     Set<String> usedVars,
   ) {
     // Normalizar el texto del nodo de decisión (quitar signos de interrogación)
-    String text = node.text.trim();
-    text = text.replaceAll('¿', '').replaceAll('?', '').trim();
+    final text = conditionText(node.text);
 
     if (text.isEmpty) return;
 

@@ -103,6 +103,14 @@ List<String> splitStatements(String text) {
   ];
 }
 
+/// Condición de un nodo de decisión sin los signos de interrogación, que los
+/// diagramas de versiones anteriores tienen: "¿edad > 18?" es "edad > 18".
+///
+/// Los signos entre comillas son parte de la condición: `letra == '?'`.
+String conditionText(String text) =>
+    mapOutsideQuotes(text, (part) => part.replaceAll(RegExp('[¿?]'), ''))
+        .trim();
+
 /// Aplica [transform] a los tramos de [text] que están fuera de comillas.
 String mapOutsideQuotes(String text, String Function(String) transform) {
   return text.splitMapJoin(

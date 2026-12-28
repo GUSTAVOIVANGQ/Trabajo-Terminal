@@ -319,14 +319,16 @@ class DiagramExportService {
       final List<dynamic> nodesData = (data['nodes'] as List<dynamic>?) ?? [];
       final List<DiagramNode> nodes = nodesData.map((nodeData) {
         final map = nodeData as Map<String, dynamic>;
+        final type = SavedDiagram.migrateNodeType(map['type'] as String);
         return DiagramNode(
           id: map['id'] as String,
-          type: SavedDiagram.migrateNodeType(map['type'] as String),
+          type: type,
           position: Offset(
             (map['x'] as num).toDouble(),
             (map['y'] as num).toDouble(),
           ),
-          text: (map['text'] as String?) ?? '',
+          text: SavedDiagram.migrateNodeText(
+              type, (map['text'] as String?) ?? ''),
           metadata: map['metadata'] != null
               ? Map<String, dynamic>.from(
                   map['metadata'] as Map<dynamic, dynamic>)

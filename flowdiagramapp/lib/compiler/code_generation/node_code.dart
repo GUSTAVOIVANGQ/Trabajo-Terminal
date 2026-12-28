@@ -233,11 +233,10 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
 
   /// Formatea una condición para C.
   String _formatCondition(String text) {
-    var condition = _normalizeNodeText(text);
+    var condition = _normalizeNodeText(conditionText(text));
     condition = mapOutsideQuotes(
       condition,
       (part) => part
-          .replaceAll(RegExp('[¿?]'), '')
           .replaceAll(' = ', ' == ')
           .replaceAll('<>', '!=')
           .replaceAll('≤', '<=')

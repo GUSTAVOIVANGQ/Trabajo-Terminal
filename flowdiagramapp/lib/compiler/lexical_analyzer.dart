@@ -10,6 +10,7 @@ import '../l10n/app_text.dart';
 import 'token.dart';
 import 'symbol_table.dart';
 import 'compiler_errors.dart';
+import 'source_text.dart';
 
 part 'lexical/lexical_results.dart';
 part 'lexical/symbol_extraction.dart';
@@ -188,9 +189,8 @@ class DiagramLexicalAnalyzer {
   /// Para nodos de decisión, quita los signos de interrogación
   String _normalizeText(String text, NodeType nodeType) {
     if (nodeType == NodeType.decision) {
-      // Quitar signos de interrogación al inicio y al final
       // Esto permite que el compilador acepte tanto "¿b > c?" como "b > c"
-      return text.replaceAll('¿', '').replaceAll('?', '').trim();
+      return conditionText(text);
     }
     return text;
   }

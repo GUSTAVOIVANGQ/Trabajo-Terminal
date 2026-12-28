@@ -99,7 +99,7 @@ class _NodeEditorDialogState extends State<NodeEditorDialog> {
         break;
       case NodeType.decision:
         dialogTitle = tr('Editar Condición');
-        hintText = tr('¿Condición? (ej: edad >= 18)');
+        hintText = tr('Condición (ej: edad >= 18)');
         break;
       case NodeType.preparation:
         dialogTitle = tr('Editar Preparación');
