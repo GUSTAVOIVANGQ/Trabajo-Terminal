@@ -29,7 +29,7 @@ class DatabaseService {
 
     final db = await openDatabase(
       path,
-      version: 4,
+      version: 5,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onOpen: (db) async {
@@ -79,6 +79,50 @@ class DatabaseService {
         {'user_id': UserModel.guestUid},
         where: "is_template = 0 AND substr(user_id, 1, 6) = 'guest_'",
       );
+    }
+    if (oldVersion < 5) {
+      await _refreshTemplates(db);
+    }
+  }
+
+  /// Reemplaza las plantillas guardadas por las de esta versión.
+  ///
+  /// Al cambiar una plantilla hay que subir la versión de la base de datos y
+  /// llamar a este método, para que llegue a quien ya tiene la aplicación.
+  Future<void> _refreshTemplates(Database db) async {
+    // Antes, guardar una plantilla abierta la sobrescribía: lo que alguien
+    // haya cambiado en ella pasa a ser un diagrama suyo.
+    final saved = await db.query(
+      'diagrams',
+      where: 'is_template = 1 AND user_id IS NOT NULL',
+    );
+    for (final row in saved) {
+      if (!await _wasChangedByUser(row)) continue;
+      final owner = row['user_id'] as String;
+      await db.update(
+        'diagrams',
+        {
+          'is_template': 0,
+          'user_id': owner.startsWith('guest_') ? UserModel.guestUid : owner,
+        },
+        where: 'id = ?',
+        whereArgs: [row['id']],
+      );
+    }
+
+    await db.delete('diagrams', where: 'is_template = 1');
+    await _loadTemplates(db);
+  }
+
+  Future<bool> _wasChangedByUser(Map<String, dynamic> row) async {
+    final original =
+        await TemplateDefinitions.getTemplateByName(row['name'] as String);
+    if (original == null) return true;
+    try {
+      return !SavedDiagram.fromMap(row).hasSameFlowAs(original);
+    } catch (_) {
+      // Si no se puede leer, se conserva.
+      return true;
     }
   }
 
@@ -142,32 +186,19 @@ class DatabaseService {
       }
     }
 
-    // Cargar plantillas faltantes, y SIEMPRE reemplazar las de benchmark (BM-*)
-    // para reflejar cambios en template_definitions.dart sin reiniciar la BD.
+    // Cargar las que falten. Las que ya están se actualizan con la versión
+    // de la base de datos: ver [_refreshTemplates].
     for (final templateName in expectedTemplates) {
-      final isBenchmark = templateName.startsWith('BM-');
-      if (!existingNames.contains(templateName) || isBenchmark) {
-        print(
-            '${isBenchmark ? "Actualizando" : "Cargando"} plantilla: $templateName');
-        final template =
-            await TemplateDefinitions.getTemplateByName(templateName);
-
-        if (template != null) {
-          if (isBenchmark && existingNames.contains(templateName)) {
-            // Eliminar la versión vieja del benchmark antes de reinsertar
-            await db.delete(
-              'diagrams',
-              where: 'name = ? AND is_template = ?',
-              whereArgs: [templateName, 1],
-            );
-          }
-          await db.insert(
-            'diagrams',
-            template.withAutomaticArrows().toMap(),
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
-        }
-      }
+      if (existingNames.contains(templateName)) continue;
+      print('Cargando plantilla: $templateName');
+      final template =
+          await TemplateDefinitions.getTemplateByName(templateName);
+      if (template == null) continue;
+      await db.insert(
+        'diagrams',
+        template.toMap(),
+        conflictAlgorithm: ConflictAlgorithm.replace,
+      );
     }
   }
 
@@ -178,7 +209,7 @@ class DatabaseService {
     for (final template in templates) {
       await db.insert(
         'diagrams',
-        template.withAutomaticArrows().toMap(),
+        template.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
       print('Plantilla cargada: ${template.name}');

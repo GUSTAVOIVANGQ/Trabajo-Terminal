@@ -202,8 +202,7 @@ class _FlowDiagramCanvasState extends _FlowDiagramCanvasStateBase
             } else if (hit.type == _HandleType.target) {
               _handleDragStartValue = handleConn.targetOffset;
             } else {
-              final kind = _getMidSegmentKind(
-                  pts[0], pts[1], handleConn.source, handleConn.target);
+              final kind = _getMidSegmentKind(handleConn, pts[0], pts[1]);
               if (kind == _MidSegmentKind.horizontal) {
                 _handleDragStartValue =
                     handleConn.midPointOffset ?? ((pts[0].dy + pts[1].dy) / 2);
@@ -349,8 +348,7 @@ class _FlowDiagramCanvasState extends _FlowDiagramCanvasStateBase
                 conn.targetOffset = _handleDragStartValue + adjustedDelta.dy;
               }
             } else {
-              final kind =
-                  _getMidSegmentKind(start, end, conn.source, conn.target);
+              final kind = _getMidSegmentKind(conn, start, end);
               if (kind == _MidSegmentKind.horizontal) {
                 conn.midPointOffset = _handleDragStartValue + adjustedDelta.dy;
               } else if (kind == _MidSegmentKind.vertical) {

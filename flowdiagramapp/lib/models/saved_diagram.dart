@@ -77,8 +77,8 @@ class SavedDiagram {
 
   /// El mismo diagrama con el trazado automático en todas sus flechas.
   ///
-  /// Las plantillas se guardan así: sus retornos de bucle con flecha cuadrada
-  /// pasarían por encima de los nodos.
+  /// Para los que no se pueden acomodar: con flechas cuadradas, los retornos de
+  /// bucle pasarían por encima de los nodos.
   SavedDiagram withAutomaticArrows() => copyWith(
         connections: [
           for (final connection in connections)
@@ -89,6 +89,25 @@ class SavedDiagram {
             ),
         ],
       );
+
+  /// Si tiene los mismos nodos, con el mismo texto, unidos de la misma forma.
+  bool hasSameFlowAs(SavedDiagram other) {
+    List<String> flow(SavedDiagram diagram) {
+      final index = {
+        for (final (i, node) in diagram.nodes.indexed) node.id: i,
+      };
+      return [
+        for (final node in diagram.nodes) '${node.type.name} ${node.text}',
+        for (final c in diagram.connections)
+          '${index[c.source.id]} ${index[c.target.id]} ${c.label}',
+      ];
+    }
+
+    final own = flow(this);
+    final others = flow(other);
+    return own.length == others.length &&
+        own.indexed.every((entry) => others[entry.$1] == entry.$2);
+  }
 
   /// Indica si ya existe en la base de datos.
   bool get isStored => id != null;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/saved_diagram.dart';
 import '../models/diagram_node.dart';
+import 'template_translator.dart';
 
 part 'templates/basic_templates.dart';
 part 'templates/decision_templates.dart';
@@ -54,6 +55,12 @@ class TemplateDefinitions {
 
   /// Obtiene una plantilla por su nombre
   static Future<SavedDiagram?> getTemplateByName(String name) async {
+    final template = await _define(name);
+    return template == null ? null : TemplateTranslator.tidy(template);
+  }
+
+  /// La plantilla como está escrita, sin acomodar.
+  static Future<SavedDiagram?> _define(String name) async {
     switch (name) {
       case '01. Hola Mundo':
         return createHolaMundoTemplate();

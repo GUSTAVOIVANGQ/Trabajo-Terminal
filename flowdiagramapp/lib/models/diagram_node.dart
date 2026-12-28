@@ -673,12 +673,16 @@ class DiagramNode {
     return Offset(position.dx + size.width / 2, position.dy + size.height);
   }
 
+  /// Lo que los lados inclinados de un paralelogramo se meten a media altura.
+  double get _sideInset => type == NodeType.data ? size.width * 0.075 : 0;
+
   Offset getLeftPoint() {
-    return Offset(position.dx, position.dy + size.height / 2);
+    return Offset(position.dx + _sideInset, position.dy + size.height / 2);
   }
 
   Offset getRightPoint() {
-    return Offset(position.dx + size.width, position.dy + size.height / 2);
+    return Offset(
+        position.dx + size.width - _sideInset, position.dy + size.height / 2);
   }
 
   // Encontrar el punto más cercano para una conexión

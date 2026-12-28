@@ -3,6 +3,7 @@ import '../models/diagram_node.dart';
 import '../models/diagram_text.dart';
 import '../models/flow_keywords.dart';
 import '../models/saved_diagram.dart';
+import 'diagram_layout.dart';
 
 part 'templates/english_templates.dart';
 
@@ -30,6 +31,19 @@ class TemplateTranslator {
   static const Map<FlowLanguage, _TemplateTranslation> _translations = {
     FlowLanguage.en: _englishTemplates,
   };
+
+  /// La plantilla acomodada, con espacio para sus textos en cada idioma.
+  static SavedDiagram tidy(SavedDiagram template) {
+    final versions = [
+      for (final language in FlowLanguage.values)
+        {
+          for (final node in translate(template, language).nodes)
+            node.id: DiagramText.ofNode(node, language),
+        },
+    ];
+    return DiagramLayout.tidy(template,
+        textsOf: (node) => [for (final texts in versions) texts[node.id]!]);
+  }
 
   static SavedDiagram translate(SavedDiagram template, FlowLanguage language) {
     final translation = _translations[language];

@@ -141,11 +141,7 @@ mixin _CanvasHitTestMixin on _FlowDiagramCanvasStateBase {
         }
       } else {
         // Usar la ruta ortogonal con midPointOffset si existe
-        final seed =
-            connection.source.id.hashCode ^ connection.target.id.hashCode;
-        final route = _getOrthogonalRoute(
-            start, end, connection.source, connection.target,
-            seed: seed, midOffset: connection.midPointOffset);
+        final route = _routeOf(connection, start, end);
 
         Offset currentStart = start;
         bool hit = false;
@@ -201,9 +197,7 @@ mixin _CanvasHitTestMixin on _FlowDiagramCanvasStateBase {
     final start = pts[0];
     final end = pts[1];
 
-    final seed = sel.source.id.hashCode ^ sel.target.id.hashCode;
-    final route = _getOrthogonalRoute(start, end, sel.source, sel.target,
-        seed: seed, midOffset: sel.midPointOffset);
+    final route = _routeOf(sel, start, end);
 
     if (route.isEmpty) return null;
 
@@ -213,7 +207,7 @@ mixin _CanvasHitTestMixin on _FlowDiagramCanvasStateBase {
     for (int i = 0; i < route.length; i++) {
       final wp = route[i];
       final len = (wp - prev).distance;
-      if (len > 10) {
+      if (len > 10 && _hasHandle(route, i)) {
         final center = (prev + wp) / 2;
         if ((scaledPos - center).distance <= hitRadius) {
           _HandleType type = _HandleType.mid;

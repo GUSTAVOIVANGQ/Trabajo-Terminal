@@ -556,7 +556,6 @@ Future<SavedDiagram> createBenchmark75Template() async {
     Connection(source: nd(71), target: nd(73), label: 'No'),
     Connection(source: nd(72), target: nd(73), label: ''),
     Connection(source: nd(73), target: nd(6), label: '', isLoopBack: true),
-    Connection(source: nd(75), target: nd(75), label: ''),
   ]);
 
   return SavedDiagram(
@@ -627,10 +626,10 @@ Future<SavedDiagram> createBenchmark100Template() async {
       {'processType': 'initialization'});
   addNode(11, NodeType.preparation, const Offset(300, 820),
       'j = 0; j < numMaterias; j++');
-  addNode(12, NodeType.data, const Offset(300, 920), 'Leer promAlumno',
+  addNode(12, NodeType.data, const Offset(300, 920), 'Leer promMateria',
       {'isOutput': false});
   addNode(13, NodeType.decision, const Offset(300, 1020),
-      'promAlumno >= 0 && promAlumno <= 10');
+      'promMateria >= 0 && promMateria <= 10');
   addNode(14, NodeType.data, const Offset(500, 1020),
       'Escribir "Calificación inválida"', {'isOutput': true});
 
@@ -759,8 +758,12 @@ Future<SavedDiagram> createBenchmark100Template() async {
       'Escribir "Grupo homogéneo"', {'isOutput': true});
   addNode(62, NodeType.data, const Offset(100, 4540),
       'Escribir "Grupo heterogéneo"', {'isOutput': true});
-  addNode(63, NodeType.process, const Offset(300, 4660),
-      'int hist0, hist1, hist2, hist3, hist4', {'processType': 'declaration'});
+  addNode(
+      63,
+      NodeType.process,
+      const Offset(300, 4660),
+      'int hist0 = 0, hist1 = 0, hist2 = 0, hist3 = 0, hist4 = 0',
+      {'processType': 'declaration'});
   addNode(64, NodeType.preparation, const Offset(300, 4750),
       'i = 0; i < numAlumnos; i++');
   addNode(65, NodeType.decision, const Offset(300, 4850), 'promAlumno >= 9');

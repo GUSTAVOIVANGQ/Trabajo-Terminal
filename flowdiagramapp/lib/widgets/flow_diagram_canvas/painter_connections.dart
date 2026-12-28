@@ -47,11 +47,7 @@ extension _PainterConnections on FlowDiagramPainter {
 
       penultimatePoint = point4;
     } else {
-      final seed =
-          connection.source.id.hashCode ^ connection.target.id.hashCode;
-      final route = _getOrthogonalRoute(
-          start, end, connection.source, connection.target,
-          seed: seed, midOffset: connection.midPointOffset);
+      final route = _routeOf(connection, start, end);
 
       for (final p in route) {
         path.lineTo(p.dx, p.dy);
@@ -133,10 +129,7 @@ extension _PainterConnections on FlowDiagramPainter {
   /// Dibuja handles rectangulares sobre los segmentos ajustables de la flecha.
   void _drawSegmentHandles(Canvas canvas, Connection connection, Offset start,
       Offset end, Color color) {
-    final seed = connection.source.id.hashCode ^ connection.target.id.hashCode;
-    final route = _getOrthogonalRoute(
-        start, end, connection.source, connection.target,
-        seed: seed, midOffset: connection.midPointOffset);
+    final route = _routeOf(connection, start, end);
 
     if (route.isEmpty) return;
 
@@ -144,7 +137,7 @@ extension _PainterConnections on FlowDiagramPainter {
     for (int i = 0; i < route.length; i++) {
       final wp = route[i];
       final len = (wp - prev).distance;
-      if (len > 10) {
+      if (len > 10 && _hasHandle(route, i)) {
         final center = (prev + wp) / 2;
         final isHorizontal = (prev.dy - wp.dy).abs() < 2.0;
 
@@ -247,22 +240,6 @@ extension _PainterConnections on FlowDiagramPainter {
 
   void _drawConnectionLabel(
       Canvas canvas, Connection connection, Offset start, Offset end) {
-    // Calcular el punto medio según el tipo de conexión
-    Offset midpoint;
-
-    if (connection.isLoopBack) {
-      // Para flechas cuadradas, colocar la etiqueta en el lado izquierdo (parte vertical)
-      final offset = 40.0;
-      final midY = (start.dy + end.dy) / 2;
-      midpoint = Offset(start.dx - offset, midY);
-    } else {
-      // Para flechas rectas, usar el punto medio normal
-      midpoint = Offset(
-        (start.dx + end.dx) / 2,
-        (start.dy + end.dy) / 2,
-      );
-    }
-
     final textSpan = TextSpan(
       text: DiagramText.ofLabel(
           connection.label, DiagramLanguageService().language),
@@ -280,19 +257,13 @@ extension _PainterConnections on FlowDiagramPainter {
 
     textPainter.layout();
 
-    // Desplazamiento pequeño para que no esté directamente sobre la línea
-    // Para flechas cuadradas, colocar a la izquierda de la línea vertical
     final offset = connection.isLoopBack
+        // A la izquierda de la línea vertical de las flechas cuadradas.
         ? Offset(
-            midpoint.dx -
-                textPainter.width -
-                8, // A la izquierda de la línea vertical
-            midpoint.dy - textPainter.height / 2,
+            start.dx - 40 - textPainter.width - 8,
+            (start.dy + end.dy) / 2 - textPainter.height / 2,
           )
-        : Offset(
-            midpoint.dx - textPainter.width / 2,
-            midpoint.dy - textPainter.height - 5,
-          );
+        : connectionLabelPosition(connection, textPainter.size);
 
     // Dibujar un rectángulo de fondo
     final rect = Rect.fromLTWH(

@@ -23,13 +23,18 @@ class DiagramView {
   /// Lo más que se aleja el zoom para esquivar los botones.
   static const double _maxExtraZoomOut = 0.75;
 
+  /// Lo más que se baja un diagrama largo para esquivar los botones, como
+  /// parte del alto del lienzo.
+  static const double _maxDrop = 0.2;
+
   /// Vista que centra [nodes] en un lienzo de tamaño [canvas].
   ///
   /// Muestra el diagrama completo si se puede leer; si es demasiado largo,
   /// ajusta el ancho y empieza por arriba. Nunca amplía más del 100 %.
   ///
   /// Si algún nodo quedara debajo de los [buttons], mueve el diagrama a un
-  /// lado y, si no basta, aleja un poco el zoom.
+  /// lado; si no basta, baja los que no caben a lo alto y, al final, aleja un
+  /// poco el zoom.
   factory DiagramView.fit(List<DiagramNode> nodes, Size canvas,
       {double minScale = 0.2, Rect buttons = Rect.zero}) {
     if (nodes.isEmpty || canvas.isEmpty) return initial;
@@ -43,14 +48,15 @@ class DiagramView {
     final fitHeight = math.max(height / bounds.height, readableScale);
     final scale = math.min(fitWidth, fitHeight).clamp(minScale, 1.0).toDouble();
 
-    DiagramView at(double scale, double left) {
-      final fitsInHeight = bounds.height * scale <= height + 0.01;
+    bool fitsInHeight(double scale) => bounds.height * scale <= height + 0.01;
+
+    DiagramView at(double scale, double left, [double drop = 0]) {
       return DiagramView(
         Offset(
           left - bounds.left * scale,
-          fitsInHeight
+          fitsInHeight(scale)
               ? canvas.height / 2 - bounds.center.dy * scale
-              : _margin - bounds.top * scale,
+              : _margin + drop - bounds.top * scale,
         ),
         scale,
       );
@@ -67,9 +73,12 @@ class DiagramView {
 
     final smallest = math.max(minScale, scale * _maxExtraZoomOut);
     for (var s = scale; s >= smallest; s -= 0.01) {
-      for (var left = centered(s); left > _margin - 4; left -= 4) {
-        final view = at(s, math.max(left, _margin));
-        if (isClear(view)) return view;
+      final maxDrop = fitsInHeight(s) ? 0.0 : canvas.height * _maxDrop;
+      for (var drop = 0.0; drop <= maxDrop; drop += 4) {
+        for (var left = centered(s); left > _margin - 4; left -= 4) {
+          final view = at(s, math.max(left, _margin), drop);
+          if (isClear(view)) return view;
+        }
       }
     }
     return best;
