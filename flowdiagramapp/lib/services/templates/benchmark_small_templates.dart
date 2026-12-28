@@ -32,7 +32,8 @@ Future<SavedDiagram> createBenchmark10Template() async {
     id: 'bm10_proc_${baseId}_3',
     type: NodeType.process,
     position: const Offset(250, 140),
-    text: 'int arr[10], bajo, alto, medio, objetivo',
+    text: 'int arr[10] = {3, 8, 12, 19, 25, 31, 44, 58, 67, 90}\n'
+        'int bajo, alto, medio, objetivo',
     metadata: {'processType': 'declaration'},
   );
   // Nodo 4: inicializar índices

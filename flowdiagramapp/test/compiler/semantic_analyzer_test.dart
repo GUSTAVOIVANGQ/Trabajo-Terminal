@@ -435,7 +435,35 @@ void main() {
       analyzer = DiagramSemanticAnalyzer();
     });
 
-    test('Detect undeclared variable in input', () {
+    List<String> undeclaredIn(String input) {
+      DiagramNode node(String id, NodeType type, String text) => DiagramNode(
+          id: id, type: type, position: const Offset(0, 0), text: text);
+      final result = analyzer.analyzeDiagram([
+        node('start', NodeType.terminal, 'Inicio'),
+        node('decl', NodeType.process, 'int datos[3], m[2][2], k = 0'),
+        node('input', NodeType.data, input),
+        node('end', NodeType.terminal, 'Fin'),
+      ], []);
+      return [
+        for (final error in result.errors)
+          if (error.code == CompilerErrorCode.undeclaredVariable) error.message,
+      ];
+    }
+
+    test('Undeclared index in input is an error', () {
+      for (final input in [
+        'Leer datos[pos]',
+        'Leer m[k][pos]',
+        'Leer(datos[pos])',
+        'scanf("%d", &datos[pos])',
+      ]) {
+        expect(undeclaredIn(input), [contains('pos')], reason: input);
+      }
+      expect(undeclaredIn('Leer datos[k]'), isEmpty);
+      expect(undeclaredIn('scanf("%d", &m[k][1])'), isEmpty);
+    });
+
+    test('Undeclared variable in input is declared as int', () {
       final nodes = [
         DiagramNode(
           id: 'start',
@@ -461,10 +489,11 @@ void main() {
       final result = analyzer.analyzeDiagram(nodes, []);
 
       expect(
-          result.errors.any((e) =>
-              e.code == CompilerErrorCode.undeclaredVariable &&
-              e.message.contains('undeclared')),
-          true);
+          result.errors
+              .where((e) => e.code == CompilerErrorCode.undeclaredVariable),
+          isEmpty);
+      expect(
+          result.symbolTable.lookup('undeclared')?.dataType, DataType.integer);
     });
 
     test('Detect undeclared variable in output', () {

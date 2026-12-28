@@ -314,10 +314,17 @@ void main() {
       // Verificar que las declaraciones múltiples se generan correctamente
       expect(code.contains('int a, b, c;'), isTrue,
           reason: 'Debe generar "int a, b, c;"');
-      expect(code.contains('float x = 0.0, y = 1.5, z;'), isTrue,
-          reason: 'Debe generar "float x = 0.0, y = 1.5, z;"');
-      expect(code.contains('double resultado = 0;'), isTrue,
-          reason: 'Debe generar "double resultado = 0;"');
+      // Se declara al principio y se le da valor en el lugar del nodo.
+      for (final line in [
+        'float x, y, z;',
+        'x = 0.0;',
+        'y = 1.5;',
+        'double resultado;',
+        'resultado = 0;',
+      ]) {
+        expect(code, contains(line));
+      }
+      expect(code, isNot(contains(RegExp(r'\bz ='))));
     });
 
     test('Plantilla P15 - Bubble Sort con bucles anidados y isLoopBack', () {
@@ -518,7 +525,8 @@ void main() {
       // Must NOT have the broken collapsed form in actual code (not in comments)
       // The comment may contain the collapsed text, that's fine.
       // Verify there's no line that has the broken pattern as actual code:
-      final codeLines = code.split('\n')
+      final codeLines = code
+          .split('\n')
           .where((line) => !line.trim().startsWith('//'))
           .join('\n');
       expect(
@@ -529,7 +537,8 @@ void main() {
       );
     });
 
-    test('Salida de variable tipo arreglo genera printf con formato correcto', () {
+    test('Salida de variable tipo arreglo genera printf con formato correcto',
+        () {
       // Test para verificar que "Escribir arr[i]" genera printf("%d\n", arr[i])
       // y NO printf("arr[i]\n")
       final startNode = DiagramNode(

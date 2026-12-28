@@ -29,7 +29,7 @@ class DatabaseService {
 
     final db = await openDatabase(
       path,
-      version: 5,
+      version: 6,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
       onOpen: (db) async {
@@ -80,7 +80,7 @@ class DatabaseService {
         where: "is_template = 0 AND substr(user_id, 1, 6) = 'guest_'",
       );
     }
-    if (oldVersion < 5) {
+    if (oldVersion < 6) {
       await _refreshTemplates(db);
     }
   }

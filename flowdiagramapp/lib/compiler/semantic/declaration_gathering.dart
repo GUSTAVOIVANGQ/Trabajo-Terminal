@@ -150,13 +150,29 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
       index + 1 < tokens.length &&
       tokens[index + 1].type == TokenType.leftBracket;
 
+  /// Identificadores de [tokens] que están entre corchetes.
+  Set<Token> _indexTokens(List<Token> tokens) {
+    final indexes = Set<Token>.identity();
+    var depth = 0;
+    for (final token in tokens) {
+      if (token.type == TokenType.leftBracket) depth++;
+      if (token.type == TokenType.rightBracket) depth--;
+      if (depth > 0 && token.type == TokenType.identifier) indexes.add(token);
+    }
+    return indexes;
+  }
+
   /// Extract implicit declarations from data input nodes
   void _extractImplicitDeclarationsFromData(DiagramNode node) {
     final nodeId = node.id;
     final tokens = _lexer.tokenizeNode(node);
     if (tokens.isEmpty) return;
 
+    final indexes = _indexTokens(tokens);
     for (int i = 0; i < tokens.length; i++) {
+      // El índice de "Leer v[i]" se usa, no se lee.
+      if (indexes.contains(tokens[i])) continue;
+
       // Skip the first keyword if it's an action keyword
       if (i == 0 &&
           (tokens[i].type == TokenType.kwLeer ||

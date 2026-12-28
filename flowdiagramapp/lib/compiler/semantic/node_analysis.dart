@@ -342,6 +342,17 @@ extension _SemanticNodeAnalysis on DiagramSemanticAnalyzer {
       return;
     }
 
+    // El índice de "Leer v[i]" se usa, no se lee.
+    final indexes = isInput ? _indexTokens(tokens) : const <Token>{};
+    for (final varName in indexes.map((token) => token.lexeme).toSet()) {
+      if (!_symbolTable.symbolExists(varName)) {
+        errors.add(SemanticError.undeclaredVariable(varName, nodeId: node.id));
+      } else {
+        usedVars.add(varName);
+        _symbolTable.markAsUsed(varName);
+      }
+    }
+
     // Extract variables
     List<String> extractedVars = [];
 
@@ -360,7 +371,9 @@ extension _SemanticNodeAnalysis on DiagramSemanticAnalyzer {
           continue;
         }
 
-        if (inParens && token.type == TokenType.identifier) {
+        if (inParens &&
+            token.type == TokenType.identifier &&
+            !indexes.contains(token)) {
           extractedVars.add(token.lexeme);
         }
       }
@@ -368,7 +381,8 @@ extension _SemanticNodeAnalysis on DiagramSemanticAnalyzer {
       // For simple format like "Leer nombre" or "Mostrar nombre"
       for (int i = 0; i < tokens.length; i++) {
         // Skip keywords
-        if (tokens[i].type == TokenType.identifier) {
+        if (tokens[i].type == TokenType.identifier &&
+            !indexes.contains(tokens[i])) {
           extractedVars.add(tokens[i].lexeme);
         }
       }
