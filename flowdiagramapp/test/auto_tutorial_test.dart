@@ -20,9 +20,12 @@ void main() {
   FlowDiagramCanvas canvas(WidgetTester tester) =>
       tester.widget(find.byType(FlowDiagramCanvas));
 
-  AutoTutorialController controller(WidgetTester tester) => tester
-      .widget<AutoTutorialControlBar>(find.byType(AutoTutorialControlBar))
-      .controller;
+  late AutoTutorialController tutorial;
+
+  /// El globo, que se redibuja con el controlador del tutorial.
+  final balloon = find.byWidgetPredicate((widget) =>
+      widget is ListenableBuilder &&
+      widget.listenable is AutoTutorialController);
 
   Future<void> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(1080, 2340);
@@ -31,8 +34,12 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       home: EditorScreen(autoTutorial: AutoTutorialScripts.all().first),
     ));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
+    for (var i = 0; balloon.evaluate().isEmpty; i++) {
+      if (i > 20) fail('El tutorial no empezó');
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    tutorial = tester.widget<ListenableBuilder>(balloon).listenable
+        as AutoTutorialController;
   }
 
   /// Deja correr el tutorial hasta que haya [count] nodos y flechas.
@@ -60,15 +67,15 @@ void main() {
         ['tut_start>tut_output', 'tut_output>tut_end']);
   }
 
-  /// El globo y la barra muestran el paso [step].
+  /// El tutorial va en el paso [step] y el globo lo muestra.
   void expectStep(WidgetTester tester, int step) {
-    final state = controller(tester).state;
+    final state = tutorial.state;
     expect(state.currentStepIndex + 1, step);
     expect(find.text('$step / ${state.totalSteps}'), findsOneWidget);
   }
 
   Future<void> close(WidgetTester tester) async {
-    controller(tester).close();
+    tutorial.close();
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
   }
@@ -77,9 +84,9 @@ void main() {
     await open(tester);
     for (var count = 1; count <= 5; count++) {
       await waitFor(tester, count);
-      controller(tester).pause();
+      tutorial.pause();
       await tester.pump(const Duration(seconds: 3));
-      controller(tester).resume();
+      tutorial.resume();
     }
     await tester.pump(const Duration(seconds: 2));
 
@@ -89,13 +96,13 @@ void main() {
 
   testWidgets('pausar antes de que haga algo no lo pierde', (tester) async {
     await open(tester);
-    while (controller(tester).state.currentStep?.nodeId != 'tut_start') {
+    while (tutorial.state.currentStep?.nodeId != 'tut_start') {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    controller(tester).pause();
+    tutorial.pause();
     await tester.pump(const Duration(seconds: 3));
     expect(canvas(tester).nodes, isEmpty);
-    controller(tester).resume();
+    tutorial.resume();
     await tester.pump(const Duration(seconds: 1));
     expect(canvas(tester).nodes.single.id, 'tut_start');
     await settle(tester);
@@ -105,7 +112,7 @@ void main() {
   testWidgets('saltar pasos rápido arma el diagrama completo', (tester) async {
     await open(tester);
     for (var step = 1; step < 14; step++) {
-      controller(tester).skipToNext();
+      tutorial.skipToNext();
       await tester.pump(const Duration(milliseconds: 50));
     }
     expectWhole(tester);
@@ -116,12 +123,12 @@ void main() {
 
   testWidgets('saltar un paso en pausa también lo hace', (tester) async {
     await open(tester);
-    while (controller(tester).state.currentStep?.nodeId != 'tut_start') {
-      controller(tester).skipToNext();
+    while (tutorial.state.currentStep?.nodeId != 'tut_start') {
+      tutorial.skipToNext();
     }
-    controller(tester).pause();
-    controller(tester).skipToNext();
-    expect(controller(tester).state.isPaused, isFalse);
+    tutorial.pause();
+    tutorial.skipToNext();
+    expect(tutorial.state.isPaused, isFalse);
     await tester.pump();
     expect(canvas(tester).nodes.single.id, 'tut_start');
     await settle(tester);
@@ -142,12 +149,15 @@ void main() {
 
   testWidgets('saltar hasta el final cierra el tutorial', (tester) async {
     await open(tester);
-    final tutorial = controller(tester);
     final steps = tutorial.state.totalSteps;
     for (var step = 1; step < steps; step++) {
       tutorial.skipToNext();
     }
     await settle(tester);
+    // El globo primero termina de ir al paso 2 y de ahí salta al último.
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expectStep(tester, steps);
     await tester.tapAt(const Offset(20, 870));
     await settle(tester);
@@ -156,5 +166,30 @@ void main() {
     expectWhole(tester);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 2));
+  });
+
+  testWidgets('el diagrama se ve completo y el globo no lo tapa',
+      (tester) async {
+    await open(tester);
+    while (tutorial.state.currentStep?.id != 'intro_connections') {
+      if (tutorial.state.currentStepIndex > 15) fail('No está el paso');
+      tutorial.skipToNext();
+    }
+    await settle(tester);
+
+    final view = canvas(tester);
+    final area = tester.getRect(find.byType(FlowDiagramCanvas));
+    final tooltip = tester.getRect(balloon);
+    expect(view.nodes, hasLength(3));
+    for (final node in view.nodes) {
+      final shown = area.topLeft + node.position * view.scale + view.panOffset &
+          node.size * view.scale;
+      expect(area.expandToInclude(shown), area, reason: node.id);
+      expect(shown.overlaps(tooltip), isFalse, reason: node.id);
+    }
+    // Uno debajo de otro, para que las flechas salgan rectas.
+    expect({for (final n in view.nodes) (n.position & n.size).center.dx},
+        hasLength(1));
+    await close(tester);
   });
 }

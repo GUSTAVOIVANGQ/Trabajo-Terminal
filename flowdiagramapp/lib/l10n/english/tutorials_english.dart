@@ -3,7 +3,6 @@ const Map<String, String> tutorialsEnglish = {
   'Saltar tutorial': 'Skip tutorial',
   'Reanudar': 'Resume',
   'Pausar': 'Pause',
-  'Tutorial {0}/{1}': 'Tutorial {0}/{1}',
   'Básico': 'Basic',
   'Intermedio': 'Intermediate',
   'Avanzado': 'Advanced',

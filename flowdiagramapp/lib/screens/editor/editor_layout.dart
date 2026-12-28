@@ -554,39 +554,31 @@ mixin _EditorLayoutMixin
 
   /// Botones flotantes de zoom, centrado, orden y cancelación de conexión.
   Widget _buildZoomControls() {
-    return ListenableBuilder(
-      listenable: _tutorialController,
-      builder: (context, _) {
-        final isToolbarVisible = (!isConnecting &&
-            (selectedNode != null || selectedConnection != null));
-        final isTutorialVisible = _tutorialController.state.isActive;
-        final bottomPadding = isTutorialVisible
-            ? 140.0
-            : (isToolbarVisible ? _selectionToolbarSpace : 0.0);
+    final isToolbarVisible =
+        !isConnecting && (selectedNode != null || selectedConnection != null);
 
-        return AnimatedPadding(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          padding: EdgeInsets.only(bottom: bottomPadding),
-          child: ZoomControls(
-            key: _editorZoomKey,
-            onZoomIn: currentScale >= _maxZoomScale
-                ? null
-                : () => _zoomCanvas(zoomIn: true),
-            onZoomOut: currentScale <= _minZoomScale
-                ? null
-                : () => _zoomCanvas(zoomIn: false),
-            onCenter: _fitDiagram,
-            onTidy: nodes.isEmpty || isConnecting ? null : _tidyDiagram,
-            onCancelConnection: isConnecting
-                ? () => setState(() {
-                      connectionStart = null;
-                      isConnecting = false;
-                    })
-                : null,
-          ),
-        );
-      },
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
+      padding: EdgeInsets.only(
+          bottom: isToolbarVisible ? _selectionToolbarSpace : 0),
+      child: ZoomControls(
+        key: _editorZoomKey,
+        onZoomIn: currentScale >= _maxZoomScale
+            ? null
+            : () => _zoomCanvas(zoomIn: true),
+        onZoomOut: currentScale <= _minZoomScale
+            ? null
+            : () => _zoomCanvas(zoomIn: false),
+        onCenter: _fitDiagram,
+        onTidy: nodes.isEmpty || isConnecting ? null : _tidyDiagram,
+        onCancelConnection: isConnecting
+            ? () => setState(() {
+                  connectionStart = null;
+                  isConnecting = false;
+                })
+            : null,
+      ),
     );
   }
 }

@@ -228,6 +228,7 @@ class _EditorScreenState extends _EditorScreenStateBase
       WidgetsBinding.instance.addPostFrameCallback((_) {
         Future.delayed(const Duration(milliseconds: 400), () {
           if (mounted) {
+            _fitTutorialDiagram(widget.autoTutorial!);
             _tutorialController.startTutorial(widget.autoTutorial!, context);
           }
         });
@@ -326,26 +327,6 @@ class _EditorScreenState extends _EditorScreenStateBase
                       // ── Toolbar de conexión seleccionada ──
                       if (selectedConnection != null && !isConnecting)
                         _buildSelectedConnectionToolbar(),
-
-                      // ── Barra de control del tutorial automático ──
-                      ListenableBuilder(
-                        listenable: _tutorialController,
-                        builder: (ctx, _) {
-                          if (!_tutorialController.state.isActive) {
-                            return const SizedBox.shrink();
-                          }
-                          return Positioned(
-                            bottom: 100 + MediaQuery.of(context).padding.bottom,
-                            left: 0,
-                            right: 0,
-                            child: Center(
-                              child: AutoTutorialControlBar(
-                                controller: _tutorialController,
-                              ),
-                            ),
-                          );
-                        },
-                      ),
                     ],
                   ),
                 ),

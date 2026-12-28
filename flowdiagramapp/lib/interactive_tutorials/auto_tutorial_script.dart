@@ -210,7 +210,7 @@ class AutoTutorialScripts {
           nodeType: AutoTutorialNodeType.dataOutput,
           nodeId: 'tut_output',
           nodeContent: tr('printf("Hola Mundo\\n")'),
-          nodePosition: const Offset(180, 270),
+          nodePosition: const Offset(160, 260),
           tooltipPosition: AutoTooltipPosition.bottom,
         ),
 

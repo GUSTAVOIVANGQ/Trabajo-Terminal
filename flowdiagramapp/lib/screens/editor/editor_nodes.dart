@@ -523,23 +523,63 @@ mixin _EditorNodesMixin
   // Métodos del tutorial automático
   // ─────────────────────────────────────────────────────────────────────────
 
-  /// Agrega un nodo con ID fijo para que el script pueda referenciarlo.
+  /// Acomoda la vista para que el diagrama que va a armar [tutorial] se vea
+  /// completo en la mitad de arriba: el globo ocupa la de abajo.
+  void _fitTutorialDiagram(AutoTutorialDefinition tutorial) {
+    final canvas = _canvasKey.currentContext?.findRenderObject();
+    if (canvas is! RenderBox) return;
+
+    final view = DiagramView.fit(
+      [
+        for (final step in tutorial.steps)
+          if (step.autoAction == AutoTutorialAutoAction.addNode)
+            _tutorialNode(
+              type: step.nodeType!,
+              nodeId: step.nodeId!,
+              position: step.nodePosition!,
+              content: step.nodeContent,
+            ),
+      ],
+      Size(
+        canvas.size.width,
+        MediaQuery.of(context).size.height / 2 -
+            canvas.localToGlobal(Offset.zero).dy,
+      ),
+      minScale: _minZoomScale,
+    );
+    setState(() {
+      panOffset = view.pan;
+      currentScale = view.scale;
+    });
+  }
+
+  /// Nodo con ID fijo para que el script pueda referenciarlo.
+  DiagramNode _tutorialNode({
+    required AutoTutorialNodeType type,
+    required String nodeId,
+    required Offset position,
+    String? content,
+  }) =>
+      DiagramNode(
+        id: nodeId,
+        type: _mapAutoNodeType(type),
+        position: position,
+        text: content ?? _defaultTextForAutoType(type),
+      );
+
   Future<void> _addTutorialNode({
     required AutoTutorialNodeType type,
     required String nodeId,
     required Offset position,
     String? content,
   }) async {
-    final nodeType = _mapAutoNodeType(type);
-    final text = content ?? _defaultTextForAutoType(type);
-    final node = DiagramNode(
-      id: nodeId,
-      type: nodeType,
-      position: position,
-      text: text,
-    );
     setState(() {
-      nodes.add(node);
+      nodes.add(_tutorialNode(
+        type: type,
+        nodeId: nodeId,
+        position: position,
+        content: content,
+      ));
       _hasUnsavedChanges = true;
     });
     _recordHistoryState();
