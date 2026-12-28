@@ -348,7 +348,7 @@ void main() {
       });
     });
 
-    group('aviso de modo conexión', () {
+    group('modo conexión', () {
       final notice = find.text('Modo conexión: Toca otro nodo para conectar');
 
       /// Un inicio y un fin sueltos en una pantalla de teléfono.
@@ -401,7 +401,7 @@ void main() {
         expect(notice, findsNothing);
       }
 
-      testWidgets('no tapa el nodo de arriba ni mueve los botones',
+      testWidgets('el aviso no tapa el nodo de arriba ni mueve los botones',
           (tester) async {
         await openPhone(tester);
         await tester.tapAt(onScreen(tester, 'inicio').center);
@@ -415,7 +415,61 @@ void main() {
         await expectConnects(tester, target.topCenter + const Offset(0, 8));
       });
 
-      testWidgets('se puede tocar un nodo que está debajo', (tester) async {
+      testWidgets('arrastrar mueve el diagrama aunque se empiece en un nodo',
+          (tester) async {
+        await openPhone(tester);
+        await startConnecting(tester);
+        for (final id in ['fin', 'inicio']) {
+          final before = onScreen(tester, id);
+          final positions = [for (final n in canvas(tester).nodes) n.position];
+          await tester.dragFrom(before.center, const Offset(30, 120));
+          await settle(tester);
+          expect(onScreen(tester, id).top, greaterThan(before.top + 50));
+          expect([for (final n in canvas(tester).nodes) n.position], positions);
+          expect(canvas(tester).connections, isEmpty);
+          expect(notice, findsOneWidget);
+        }
+        await tester.dragFrom(
+            onScreen(tester, 'fin').center, const Offset(0, -160));
+        await settle(tester);
+        await expectConnects(tester, onScreen(tester, 'fin').center);
+      });
+
+      testWidgets('se puede acercar y alejar con botones y con dos dedos',
+          (tester) async {
+        await openPhone(tester);
+        await startConnecting(tester);
+        double scale() => canvas(tester).scale;
+        final initial = scale();
+        await tester.tap(find.byIcon(Icons.zoom_out));
+        await settle(tester);
+        final small = scale();
+        expect(small, lessThan(initial));
+        await tester.tap(find.byIcon(Icons.zoom_in));
+        await settle(tester);
+        expect(scale(), closeTo(initial, 0.001));
+
+        final target = onScreen(tester, 'fin').center;
+        final one = await tester.startGesture(target - const Offset(20, 0));
+        final two =
+            await tester.startGesture(target + const Offset(20, 0), pointer: 9);
+        for (var i = 0; i < 6; i++) {
+          await one.moveBy(const Offset(-10, 0));
+          await two.moveBy(const Offset(10, 0));
+          await tester.pump(const Duration(milliseconds: 16));
+        }
+        await one.up();
+        await two.up();
+        await settle(tester);
+        expect(scale(), greaterThan(initial));
+        expect(canvas(tester).connections, isEmpty);
+        await tester.tap(find.byIcon(Icons.center_focus_strong));
+        await settle(tester);
+        await expectConnects(tester, onScreen(tester, 'fin').center);
+      });
+
+      testWidgets('se puede tocar un nodo que está debajo del aviso',
+          (tester) async {
         await openPhone(tester);
         await startConnecting(tester);
         final under = tester.getCenter(notice);

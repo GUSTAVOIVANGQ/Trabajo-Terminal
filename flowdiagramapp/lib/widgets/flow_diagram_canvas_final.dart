@@ -21,6 +21,10 @@ class FlowDiagramCanvas extends StatefulWidget {
   final Offset panOffset;
   final double scale;
   final bool showPageBoundary;
+
+  /// Si se está eligiendo el destino de una flecha: arrastrar solo mueve el
+  /// diagrama, para no unir ni mover nodos sin querer.
+  final bool isConnecting;
   final Function(DragUpdateDetails) onPanUpdate;
   final Function(ScaleStartDetails)? onScaleStart;
   final Function(ScaleUpdateDetails) onScaleUpdate;
@@ -49,6 +53,7 @@ class FlowDiagramCanvas extends StatefulWidget {
     required this.panOffset,
     required this.scale,
     this.showPageBoundary = false,
+    this.isConnecting = false,
     required this.onPanUpdate,
     this.onScaleStart,
     required this.onScaleUpdate,
@@ -147,6 +152,14 @@ class _FlowDiagramCanvasState extends _FlowDiagramCanvasStateBase
       },
       onScaleStart: (details) {
         print('onScaleStart en ${details.localFocalPoint}');
+
+        if (widget.isConnecting) {
+          setState(() {
+            dragStart = details.localFocalPoint;
+          });
+          widget.onScaleStart?.call(details);
+          return;
+        }
 
         // ── Detectar inicio de drag sobre resize handle de esquina ──
         final resizeCorner =

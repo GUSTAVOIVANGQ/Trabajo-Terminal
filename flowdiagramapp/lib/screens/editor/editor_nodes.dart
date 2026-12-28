@@ -8,8 +8,6 @@ mixin _EditorNodesMixin
       isConnecting || selectedNode != null || selectedConnection != null;
 
   void _zoomCanvas({required bool zoomIn}) {
-    if (isConnecting) return;
-
     final renderObject = _canvasKey.currentContext?.findRenderObject();
     if (renderObject is! RenderBox) return;
 

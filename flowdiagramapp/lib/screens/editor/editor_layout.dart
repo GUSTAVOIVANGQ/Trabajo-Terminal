@@ -226,12 +226,11 @@ mixin _EditorLayoutMixin
       scale: currentScale,
       showPageBoundary: _showPageBoundary,
       canvasKey: _canvasKey, // Agregar el GlobalKey
+      isConnecting: isConnecting,
       onPanUpdate: (details) {
-        if (!isConnecting) {
-          setState(() {
-            panOffset += details.delta;
-          });
-        }
+        setState(() {
+          panOffset += details.delta;
+        });
       },
       onScaleStart: (details) {
         // Guardar estado inicial del zoom para cálculo correcto
@@ -240,28 +239,26 @@ mixin _EditorLayoutMixin
         _panOffsetStart = panOffset;
       },
       onScaleUpdate: (details) {
-        if (!isConnecting) {
-          setState(() {
-            // Calcular la nueva escala basada en la escala inicial
-            final newScale = (_scaleStart * details.scale)
-                .clamp(_minZoomScale, _maxZoomScale)
-                .toDouble();
+        setState(() {
+          // Calcular la nueva escala basada en la escala inicial
+          final newScale = (_scaleStart * details.scale)
+              .clamp(_minZoomScale, _maxZoomScale)
+              .toDouble();
 
-            // Calcular el punto focal en coordenadas del canvas (antes de la transformación)
-            // focalPoint = panOffset + focalPointLocal / scale
-            final focalPointCanvas =
-                (_focalPointStart - _panOffsetStart) / _scaleStart;
+          // Calcular el punto focal en coordenadas del canvas (antes de la transformación)
+          // focalPoint = panOffset + focalPointLocal / scale
+          final focalPointCanvas =
+              (_focalPointStart - _panOffsetStart) / _scaleStart;
 
-            // Calcular el nuevo panOffset para mantener el punto focal en la misma posición
-            // Queremos que: focalPointLocal = panOffset + focalPointCanvas * scale
-            // Por lo tanto: panOffset = focalPointLocal - focalPointCanvas * scale
-            final newPanOffset =
-                details.localFocalPoint - focalPointCanvas * newScale;
+          // Calcular el nuevo panOffset para mantener el punto focal en la misma posición
+          // Queremos que: focalPointLocal = panOffset + focalPointCanvas * scale
+          // Por lo tanto: panOffset = focalPointLocal - focalPointCanvas * scale
+          final newPanOffset =
+              details.localFocalPoint - focalPointCanvas * newScale;
 
-            currentScale = newScale;
-            panOffset = newPanOffset;
-          });
-        }
+          currentScale = newScale;
+          panOffset = newPanOffset;
+        });
       },
       onNodeTap: (node) {
         print('Editor recibió tap en nodo: ${node?.type}');
