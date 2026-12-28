@@ -42,6 +42,24 @@ List<String> splitTopLevel(String text, String separator) {
   return parts.map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
 }
 
+final RegExp _quoted = RegExp('"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\'');
+
+/// [code] con los textos entre comillas en blanco, sin cambiar su longitud.
+String blankTexts(String code) =>
+    code.replaceAllMapped(_quoted, (match) => ' ' * match.group(0)!.length);
+
+/// Posición donde se cierra el paréntesis, corchete o llave que se abre en
+/// [open], o -1 si no se cierra.
+int closingIndex(String text, int open) {
+  final code = blankTexts(text);
+  var depth = 0;
+  for (var i = open; i < code.length; i++) {
+    if ('([{'.contains(code[i])) depth++;
+    if (')]}'.contains(code[i]) && --depth == 0) return i;
+  }
+  return -1;
+}
+
 bool _isBalanced(String text) {
   var depth = 0;
   String? quote;
@@ -113,8 +131,5 @@ String conditionText(String text) =>
 
 /// Aplica [transform] a los tramos de [text] que están fuera de comillas.
 String mapOutsideQuotes(String text, String Function(String) transform) {
-  return text.splitMapJoin(
-    RegExp('"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\''),
-    onNonMatch: transform,
-  );
+  return text.splitMapJoin(_quoted, onNonMatch: transform);
 }

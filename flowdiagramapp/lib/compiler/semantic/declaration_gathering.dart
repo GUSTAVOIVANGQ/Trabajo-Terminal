@@ -363,6 +363,8 @@ extension _SemanticDeclarations on DiagramSemanticAnalyzer {
         return DataType.string;
       case TokenType.kwVoid:
         return DataType.void_;
+      case TokenType.kwStruct:
+        return DataType.struct_;
       default:
         return null;
     }

@@ -4,7 +4,16 @@
 /// funciones.
 
 import 'source_text.dart';
+import 'structs.dart';
 import 'symbol_table.dart';
+
+/// Un paso de un acceso que no se puede dar, y sobre qué valor se intentó.
+class AccessProblem {
+  final AccessStep step;
+  final ValueShape? owner;
+
+  const AccessProblem(this.step, this.owner);
+}
 
 class ExpressionTypes {
   final SymbolTable symbols;
@@ -15,8 +24,14 @@ class ExpressionTypes {
   /// Tipo de retorno de las funciones definidas en el diagrama.
   final Map<String, DataType> functions;
 
+  /// Estructuras del diagrama y cuál usa cada variable de la función.
+  final StructTable structs;
+  final Map<String, String> structVariables;
+
   const ExpressionTypes({
     required this.symbols,
+    this.structs = const StructTable.empty(),
+    this.structVariables = const {},
     this.pointers = const {},
     this.functions = const {},
   });
@@ -40,6 +55,11 @@ class ExpressionTypes {
     final text = expression.trim();
     if (text.startsWith('"')) return DataType.string;
     if (RegExp(r"^'(\\.|[^'\\])'$").hasMatch(text)) return DataType.char;
+
+    final path = AccessPath.parse(text);
+    if (path != null && path.hasFields) {
+      return follow(path).$1?.dataType ?? DataType.integer;
+    }
 
     if (_identifier.hasMatch(text)) {
       if (pointers.containsKey(text)) return DataType.pointer;
@@ -75,6 +95,63 @@ class ExpressionTypes {
     return _arithmeticType(text);
   }
 
+  /// Qué guarda [text] si es una variable, un elemento o un campo.
+  ValueShape? shapeOf(String text) {
+    final path = AccessPath.parse(text);
+    return path == null ? null : follow(path).$1;
+  }
+
+  /// Sigue los índices y campos de [path]. Devuelve lo que hay al final, o el
+  /// paso que no se puede dar. Un nombre desconocido no da ninguno.
+  (ValueShape?, AccessProblem?) follow(AccessPath path) {
+    var shape = _shapeOfName(path.name);
+    for (final step in path.steps) {
+      final owner = shape;
+      final field = step.field;
+      if (field == null) {
+        if (owner == null) return (null, null);
+        if (owner.dimensions == 0 && !owner.isPointer) {
+          return (null, AccessProblem(step, owner));
+        }
+        shape = ValueShape(
+          owner.type,
+          structName: owner.structName,
+          isPointer: owner.isPointer && owner.dimensions > 0,
+          dimensions: owner.dimensions > 0 ? owner.dimensions - 1 : 0,
+        );
+        continue;
+      }
+      final canStep = owner != null &&
+          owner.dimensions == 0 &&
+          owner.isPointer == step.isArrow;
+      shape = canStep ? structs[owner.structName]?.fields[field]?.shape : null;
+      if (shape == null) return (null, AccessProblem(step, owner));
+    }
+    return (shape, null);
+  }
+
+  ValueShape? _shapeOfName(String name) {
+    final struct = structVariables[name];
+    final pointed = pointers[name];
+    if (pointed != null) {
+      return ValueShape(pointed, structName: struct, isPointer: true);
+    }
+    final symbol = symbols.lookup(name);
+    if (symbol == null) return null;
+    return ValueShape(
+      symbol.dataType,
+      structName: struct,
+      dimensions: symbol.category == SymbolCategory.array
+          ? symbol.arrayDimensions?.length ?? 1
+          : 0,
+    );
+  }
+
+  /// Tipo con el que se declara la variable [name].
+  String typeNameOf(String name) => structVariables.containsKey(name)
+      ? 'struct ${structVariables[name]}'
+      : (symbols.lookup(name)?.dataType ?? DataType.integer).cRepresentation;
+
   /// Tipo de un arreglo después de aplicarle [indexes] índices. Una fila de
   /// char es un texto: con "char nombres[3][20]", nombres[0] se lee con %s.
   static DataType _partOfArray(SymbolInfo array, int indexes) {
@@ -106,7 +183,22 @@ class ExpressionTypes {
     return null;
   }
 
-  DataType _arithmeticType(String expression) {
+  /// [expression] con el tipo de cada campo en su lugar: "a.x + 1" es
+  /// "int + 1".
+  String _withFieldTypes(String expression) {
+    var code = AccessPath.prepare(expression);
+    for (final path in AccessPath.allIn(code).reversed) {
+      if (!path.hasFields) continue;
+      final type = follow(path).$1?.dataType;
+      final isReal = type == DataType.float || type == DataType.double_;
+      code = code.replaceRange(
+          path.start, path.end, isReal ? type!.cRepresentation : 'int');
+    }
+    return code;
+  }
+
+  DataType _arithmeticType(String text) {
+    final expression = _withFieldTypes(text);
     // Una comparación siempre da un entero.
     if (RegExp(r'==|!=|<=|>=|&&|\|\||[<>!]').hasMatch(expression)) {
       return DataType.integer;

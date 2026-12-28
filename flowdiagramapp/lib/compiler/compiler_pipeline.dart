@@ -22,6 +22,7 @@ import 'code_generator_advanced.dart';
 import 'ast_nodes.dart';
 import 'compiler_errors.dart';
 import 'program_flow.dart';
+import 'structs.dart';
 import '../l10n/app_text.dart';
 
 /// Options for the compiler pipeline
@@ -695,7 +696,7 @@ class DiagramCompilerPipeline {
     final returnTypes = AdvancedCodeGenerator.inferReturnTypes([
       for (final flow in flows.skip(1))
         FlowUnit(flow, analyze(flow, assumed).symbolTable),
-    ]);
+    ], structs: StructTable.of(nodes));
     final results = [for (final flow in flows) analyze(flow, returnTypes)];
     for (var i = 0; i < flows.length; i++) {
       units.add(FlowUnit(flows[i], results[i].symbolTable));

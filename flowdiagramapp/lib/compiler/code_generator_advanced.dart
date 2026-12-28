@@ -13,12 +13,14 @@ import 'compiler_errors.dart';
 import 'expression_types.dart';
 import 'program_flow.dart';
 import 'source_text.dart';
+import 'structs.dart';
 import '../l10n/app_text.dart';
 
 part 'code_generation/codegen_options.dart';
 part 'code_generation/flow_analysis.dart';
 part 'code_generation/function_checks.dart';
 part 'code_generation/array_checks.dart';
+part 'code_generation/struct_checks.dart';
 part 'code_generation/node_code.dart';
 part 'code_generation/input_prompts.dart';
 part 'code_generation/control_flow_code.dart';
@@ -61,6 +63,7 @@ class AdvancedCodeGenerator {
   final List<CompilerError> _errors = [];
   late _FlowGraph _graph;
   late _FunctionScope _scope;
+  late StructTable _structs;
   int _emittedNodes = 0;
 
   AdvancedCodeGenerator({this.options = CodeGenOptions.defaults});
@@ -83,6 +86,14 @@ class AdvancedCodeGenerator {
     _emittedNodes = 0;
     _graph = _FlowGraph(connections);
 
+    _structs = StructTable.of({
+      for (final unit in units)
+        for (final node in unit.flow.nodes) node.id: node,
+    }.values);
+    for (final problem in _structs.problems) {
+      _reportError(problem.node, problem.message);
+    }
+
     final scopes = _createScopes(units);
     final functions = scopes.skip(1).toList();
     _checkFunctions(functions);
@@ -92,6 +103,7 @@ class AdvancedCodeGenerator {
     for (final scope in scopes) {
       _checkCalls(scope, functionsByName);
       _checkArrays(scope);
+      _checkStructs(scope);
     }
     final body = StringBuffer();
 
@@ -111,6 +123,7 @@ class AdvancedCodeGenerator {
     final buffer = StringBuffer();
     _generateHeader(buffer);
     _generateIncludes(buffer, body.toString());
+    buffer.write(_structs.code);
     buffer.write(body);
     stopwatch.stop();
 
@@ -131,7 +144,10 @@ class AdvancedCodeGenerator {
 
   /// Tipo que devuelve cada función de [functions]: el elegido por el usuario
   /// o, si no eligió, el que se deduce de sus "return".
-  static Map<String, DataType> inferReturnTypes(List<FlowUnit> functions) {
+  static Map<String, DataType> inferReturnTypes(
+    List<FlowUnit> functions, {
+    StructTable structs = const StructTable.empty(),
+  }) {
     final returnTypes = <String, DataType>{
       for (final unit in functions)
         unit.flow.functionName!: unit.flow.returnType ?? DataType.integer,
@@ -141,29 +157,32 @@ class AdvancedCodeGenerator {
     for (var pass = 0; pass < functions.length; pass++) {
       for (final unit in functions) {
         returnTypes[unit.flow.functionName!] = unit.flow.returnType ??
-            _returnTypeOf(unit.flow, _typesOf(unit, returnTypes));
+            _returnTypeOf(unit.flow, _typesOf(unit, returnTypes, structs));
       }
     }
     return returnTypes;
   }
 
-  static ExpressionTypes _typesOf(
-          FlowUnit unit, Map<String, DataType> returnTypes) =>
+  static ExpressionTypes _typesOf(FlowUnit unit,
+          Map<String, DataType> returnTypes, StructTable structs) =>
       ExpressionTypes(
         symbols: unit.symbolTable,
         pointers: _pointersOf(unit.flow),
         functions: returnTypes,
+        structs: structs,
+        structVariables: _structVariablesOf(unit.flow),
       );
 
   List<_FunctionScope> _createScopes(List<FlowUnit> units) {
-    final returnTypes = inferReturnTypes(units.skip(1).toList());
+    final returnTypes =
+        inferReturnTypes(units.skip(1).toList(), structs: _structs);
     return [
       for (final unit in units)
         _FunctionScope(
           flow: unit.flow,
           symbols: unit.symbolTable,
           returnType: returnTypes[unit.flow.functionName] ?? DataType.integer,
-          types: _typesOf(unit, returnTypes),
+          types: _typesOf(unit, returnTypes, _structs),
           textBuffers: _textBuffersOf(unit),
         ),
     ];
@@ -187,6 +206,15 @@ class AdvancedCodeGenerator {
           if (declarator.isPointer) declarator.name: declarator.type,
       };
 
+  static Map<String, String> _structVariablesOf(ProgramFlow flow) => {
+        for (final parameter in flow.parameters)
+          if (parameter.structName != null)
+            parameter.name: parameter.structName!,
+        for (final declarator in _declaratorsOf(flow))
+          if (declarator.structName != null)
+            declarator.name: declarator.structName!,
+      };
+
   Set<String> _textBuffersOf(FlowUnit unit) {
     final parameters = unit.flow.parameters.map((p) => p.name).toSet();
     final names = <String>{};
@@ -194,7 +222,8 @@ class AdvancedCodeGenerator {
       if (node.type != NodeType.data || dataActionOf(node) != DataVerb.read) {
         continue;
       }
-      for (final match in RegExp(r'[A-Za-z_]\w*').allMatches(node.text)) {
+      for (final match
+          in RegExp(r'(?<![\w.])(?<!->)[A-Za-z_]\w*').allMatches(node.text)) {
         final name = match.group(0)!;
         final symbol = unit.symbolTable.lookup(name);
         if (symbol?.dataType == DataType.string && !parameters.contains(name)) {
@@ -229,9 +258,13 @@ class AdvancedCodeGenerator {
     if (scope.flow.isMain) return 'int main()';
     final parameters =
         scope.flow.parameters.map((p) => p.declaration).join(', ');
-    final type = scope.returnType == DataType.pointer
-        ? 'int*'
-        : scope.returnType.cRepresentation;
+    final struct = scope.flow.returnType == null
+        ? _StructChecks._returnedStruct(scope)
+        : null;
+    final type = struct ??
+        (scope.returnType == DataType.pointer
+            ? 'int*'
+            : scope.returnType.cRepresentation);
     return '$type ${scope.flow.functionName}($parameters)';
   }
 
@@ -268,14 +301,15 @@ class AdvancedCodeGenerator {
   /// Declaraciones de las variables al principio de la función.
   List<String> _declarations(_FunctionScope scope) {
     final declarators = _declaratorsOf(scope.flow).toList();
-    final pointers = {
-      for (final d in declarators.where((d) => d.isPointer && !d.isInline))
-        d.name: d,
+    // La tabla de símbolos no guarda a qué apuntan ni qué estructura son.
+    final written = {
+      for (final d in declarators)
+        if ((d.isPointer || d.structName != null) && !d.isInline) d.name: d,
     };
     final declaredElsewhere = {
       for (final parameter in scope.flow.parameters) parameter.name,
       for (final d in declarators.where((d) => d.isInline)) d.name,
-      ...pointers.keys,
+      ...written.keys,
       ...scope.textBuffers,
       for (final node in scope.flow.nodes)
         if (node.type == NodeType.preparation)
@@ -288,7 +322,7 @@ class AdvancedCodeGenerator {
           .generateCDeclarations(excludeVars: declaredElsewhere)
           .split('\n')
           .where((line) => line.trim().isNotEmpty),
-      for (final pointer in pointers.values) '${pointer.declaration};',
+      for (final variable in written.values) '${variable.declaration};',
       // "static": un texto que se devuelve debe seguir existiendo al salir.
       for (final name in scope.textBuffers)
         '${scope.returnType == DataType.string ? 'static ' : ''}'

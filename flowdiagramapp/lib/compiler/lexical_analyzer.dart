@@ -27,6 +27,7 @@ class DiagramLexicalAnalyzer {
     'bool': TokenType.kwBool,
     'void': TokenType.kwVoid,
     'const': TokenType.kwConst,
+    'struct': TokenType.kwStruct,
     'if': TokenType.kwIf,
     'else': TokenType.kwElse,
     'while': TokenType.kwWhile,

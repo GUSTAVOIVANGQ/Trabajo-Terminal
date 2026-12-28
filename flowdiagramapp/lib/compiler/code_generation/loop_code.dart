@@ -50,7 +50,12 @@ extension _CodeGenLoops on AdvancedCodeGenerator {
     final text = _normalizeNodeText(node.text);
 
     var parts = _forText.firstMatch(text)?.group(1);
-    if (parts == null && ';'.allMatches(text).length == 2) parts = text;
+    // Los ";" de "struct Punto { int x; int y; }" no son los de un for.
+    if (parts == null &&
+        ';'.allMatches(text).length == 2 &&
+        StructStatement.parse(text) == null) {
+      parts = text;
+    }
     if (parts != null) {
       // "int i = 0": si la variable también se usa fuera del ciclo, ya está
       // declarada al principio y aquí se crearía otra distinta.

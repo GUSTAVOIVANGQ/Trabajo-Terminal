@@ -15,6 +15,7 @@ enum DataType {
   void_, // void (underscore because 'void' is reserved in Dart)
   array, // array of any type
   pointer, // pointer to any type
+  struct_, // struct (its name is in the declaration)
   function_, // function type
   unknown, // type not yet determined
 }
@@ -69,6 +70,8 @@ extension DataTypeExtension on DataType {
         return '[]';
       case DataType.pointer:
         return '*';
+      case DataType.struct_:
+        return 'struct';
       case DataType.function_:
         return 'function';
       case DataType.unknown:
@@ -97,6 +100,8 @@ extension DataTypeExtension on DataType {
         return '{}';
       case DataType.pointer:
         return 'NULL';
+      case DataType.struct_:
+        return '{0}';
       case DataType.function_:
         return '';
       case DataType.unknown:
@@ -495,8 +500,16 @@ class SymbolTable {
     return true;
   }
 
+  static final RegExp _fieldAccess = RegExp(r'\.|->');
+
+  /// Variable de un campo: "a" en "a.x" y en "a->x".
+  static String variableOf(String name) => name.split(_fieldAccess).first;
+
   /// Look up a symbol by name (searches current scope and all parent scopes)
-  SymbolInfo? lookup(String name) {
+  ///
+  /// El campo "a.x" pertenece a la variable "a".
+  SymbolInfo? lookup(String fullName) {
+    final name = variableOf(fullName);
     Scope? scope = _currentScope;
 
     while (scope != null) {
@@ -517,8 +530,10 @@ class SymbolTable {
   }
 
   /// Check if a symbol exists (in any accessible scope)
+  ///
+  /// NULL no se declara: es la constante de C para un puntero vacío.
   bool symbolExists(String name) {
-    return lookup(name) != null;
+    return name == 'NULL' || lookup(name) != null;
   }
 
   /// Mark a symbol as used

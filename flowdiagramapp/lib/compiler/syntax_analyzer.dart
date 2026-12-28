@@ -152,7 +152,8 @@ class DiagramSyntaxAnalyzer {
 
     // Tokenize the node content (with automatic normalization for decision nodes)
     final tokens = _lexicalAnalyzer.tokenizeNode(node);
-    final significantTokens = tokens.where((t) => t.isSignificant).toList();
+    final significantTokens =
+        joinStructTokens(tokens.where((t) => t.isSignificant).toList());
 
     if (significantTokens.isEmpty) {
       return NodeSyntaxResult(

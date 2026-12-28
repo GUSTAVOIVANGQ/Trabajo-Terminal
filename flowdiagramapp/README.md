@@ -327,13 +327,13 @@ flutter run
 
 ### Resumen (suite base)
 
-- `test/compiler/` → 9 archivos → 424 pruebas
+- `test/compiler/` → 9 archivos → 459 pruebas
 
 **Detalle por archivo** (ejemplo; generado en `test_reports/resumen_conteo_tests_compiler.txt`):
 
 ```text
-TOTAL 424
-  96  test/compiler/diagram_to_c_test.dart
+TOTAL 459
+ 131  test/compiler/diagram_to_c_test.dart
   84  test/compiler/syntax_analyzer_test.dart
   53  test/compiler/code_optimizer_test.dart
   47  test/compiler/lexical_analyzer_test.dart

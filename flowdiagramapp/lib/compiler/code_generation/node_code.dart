@@ -49,7 +49,8 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
     }
 
     final assignment =
-        RegExp(r'^([A-Za-z_]\w*(?:\s*\[[^=]+\])?)\s*=(?!=)\s*(.+)$')
+        RegExp(r'^([A-Za-z_]\w*(?:\s*\[[^=]+\]|\s*(?:\.|->)\s*[A-Za-z_]\w*)*)'
+                r'\s*=(?!=)\s*(.+)$')
             .firstMatch(statement);
     if (assignment != null) {
       return [_assignment(assignment.group(1)!, assignment.group(2)!)];
@@ -57,14 +58,23 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
     return ['${_toC(statement)};'];
   }
 
-  String _assignment(String name, String value) => _isTextStorage(name)
-      ? 'strcpy($name, ${_toC(value)});'
-      : '$name = ${_toC(value)};';
+  String _assignment(String name, String value) {
+    if (_isTextStorage(name)) return 'strcpy($name, ${_toC(value)});';
+    final shape = value.startsWith('{') ? _scope.types.shapeOf(name) : null;
+    // En C, "{1, 2}" solo sirve al declarar; después hace falta el tipo.
+    return shape != null && shape.isWholeStruct
+        ? '$name = (struct ${shape.structName})${_toC(value)};'
+        : '$name = ${_toC(value)};';
+  }
 
   /// Si [name] tiene memoria propia para un texto (char[]): en C no se le
   /// puede asignar otro con "=".
   bool _isTextStorage(String name) {
     if (_scope.textBuffers.contains(name)) return true;
+    final path = AccessPath.parse(name);
+    if (path != null && path.hasFields) {
+      return _scope.types.follow(path).$1?.isText ?? false;
+    }
     final symbol = _scope.symbols.lookup(name.split('[').first.trim());
     return symbol?.category == SymbolCategory.array &&
         symbol?.dataType == DataType.char &&
@@ -138,7 +148,8 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
       }
       if (part.startsWith('&')) part = part.substring(1).trim();
       final target =
-          RegExp(r'^\*?\s*[A-Za-z_]\w*(\s*\[.+\])*').firstMatch(part);
+          RegExp(r'^\*?\s*[A-Za-z_]\w*(\s*\[.+\]|\s*(\.|->)\s*[A-Za-z_]\w*)*')
+              .firstMatch(part);
       if (target == null) {
         _reportError(
           node,

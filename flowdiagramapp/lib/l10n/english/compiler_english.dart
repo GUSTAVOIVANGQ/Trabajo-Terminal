@@ -388,4 +388,34 @@ const Map<String, String> compilerEnglish = {
       '"{0}" is a matrix: in "{1}" use {0}[row][column].',
   '"{0}" tiene {2} dimensiones: en "{1}" usa {2} índices.':
       '"{0}" has {2} dimensions: in "{1}" use {2} indexes.',
+  // Estructuras
+  'La estructura necesita un nombre, por ejemplo: struct Punto { int x; int y; }':
+      'The struct needs a name, for example: struct Point { int x; int y; }',
+  'Hay dos estructuras llamadas "{0}". Cambia el nombre de una.':
+      'There are two structs named "{0}". Rename one of them.',
+  'Falta ";" después de la estructura "{0}".':
+      'Missing ";" after the struct "{0}".',
+  'No se reconoce el campo "{0}" de la estructura "{1}". Escríbelo como en "int x;".':
+      'The field "{0}" of the struct "{1}" is not recognized. Write it as in "int x;".',
+  'La estructura "{0}" no tiene campos.': 'The struct "{0}" has no fields.',
+  'La estructura "{0}" no puede contenerse a sí misma. Usa un puntero: struct {0} *siguiente.':
+      'The struct "{0}" cannot contain itself. Use a pointer: struct {0} *next.',
+  'No existe la estructura "{0}". Agrega un proceso que la declare: struct {0} { int x; }':
+      'The struct "{0}" does not exist. Add a process that declares it: struct {0} { int x; }',
+  'No se sabe qué estructura devuelve la función "{0}". Guárdala en una variable y devuelve esa variable.':
+      'It is not clear which struct the function "{0}" returns. Store it in a variable and return that variable.',
+  '"{0}" y "{1}" son estructuras distintas: no se pueden copiar.':
+      '"{0}" and "{1}" are different structs: they cannot be copied.',
+  '"{0}" es una estructura: en "{1}" usa uno de sus campos, por ejemplo {0}.{2}.':
+      '"{0}" is a struct: in "{1}" use one of its fields, for example {0}.{2}.',
+  '"{0}" no es un arreglo, pero "{1}" lo usa con corchetes.':
+      '"{0}" is not an array, but "{1}" uses it with brackets.',
+  '"{0}" no es una estructura, pero "{1}" usa su campo "{2}".':
+      '"{0}" is not a struct, but "{1}" uses its field "{2}".',
+  '"{0}" es un puntero: en "{1}" usa {0}->{2}.':
+      '"{0}" is a pointer: in "{1}" use {0}->{2}.',
+  '"{0}" no es un puntero: en "{1}" usa {0}.{2}.':
+      '"{0}" is not a pointer: in "{1}" use {0}.{2}.',
+  '"{0}" no tiene el campo "{1}". Sus campos son: {2}.':
+      '"{0}" has no field "{1}". Its fields are: {2}.',
 };

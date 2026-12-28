@@ -68,6 +68,21 @@ String _plain(String code) => code
         line.isNotEmpty && !line.startsWith('//') && !line.startsWith('#'))
     .join('\n');
 
+/// Diagrama sin decisiones: cada texto de [steps] va después del anterior, con
+/// la letra de su tipo de nodo delante ("p:x = 1").
+_Diagram _sequence(List<String> steps) {
+  final texts = {
+    't0': 'Inicio',
+    for (final (i, step) in steps.indexed) '${step[0]}$i': step.substring(2),
+    't1': 'Fin',
+  };
+  final ids = texts.keys.toList();
+  return _Diagram(
+    texts,
+    [for (var i = 1; i < ids.length; i++) '${ids[i - 1]}>${ids[i]}'].join(' '),
+  );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -708,6 +723,188 @@ void main() {
           .code();
       expect(code, contains('int *ptr;\nx = 1;\nptr = &x;\n*ptr = 5;'));
     });
+  });
+
+  group('Punteros', () {
+    test('el de la paleta empieza en NULL', () {
+      final code = _sequence([
+        'p:int *ptr = NULL', 'p:int x = 1', 'p:ptr = &x', //
+        'd:Mostrar *ptr', 'p:float *f = NULL',
+      ]);
+      expect(
+          code.code(), contains('int *ptr;\nfloat *f;\nptr = NULL;\nx = 1;'));
+      expect(code.code(), contains(r'printf("%d\n", *ptr);'));
+      expect(code.compile().errors.all.where((e) => '$e'.contains('NULL')),
+          isEmpty);
+    });
+
+    test('se puede comparar con NULL', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int *ptr = NULL', 'q': 'ptr == NULL', //
+        'd': 'Mostrar "vacío"', 't1': 'Fin',
+      }, 't0>p0 p0>q q>d:Sí q>t1:No d>t1')
+          .code();
+      expect(code, contains('if (ptr == NULL) {'));
+    });
+  });
+
+  group('Estructuras', () {
+    const point = 'p:struct Punto { int x; int y; }';
+    const declared = 'struct Punto {\nint x;\nint y;\n};\n';
+
+    test('la de la paleta se declara fuera de main', () {
+      expect(_sequence([point]).code(), startsWith('${declared}int main() {'));
+    });
+
+    test('se declara igual en un nodo de preparación o en varios renglones',
+        () {
+      for (final text in [
+        'h:struct Punto { int x; int y; }',
+        'p:struct Punto {\n  int x;\n  int y;\n};',
+        'p:Struct Punto { int x, y; }',
+      ]) {
+        final code = _sequence([text, 'p:struct Punto a', 'p:a.x = 1']).code();
+        expect(code, startsWith(declared), reason: text);
+        expect(code, contains('{\nstruct Punto a;\na.x = 1;'), reason: text);
+      }
+    });
+
+    test('campos, copias y valores iniciales', () {
+      final code = _sequence([
+        point, 'p:struct Punto a = {1, 2}, b', 'p:a.y = a.x + 2', //
+        'p:b = a', 'p:b = {3, 4}', 'd:Mostrar "x:", b.x',
+      ]).code();
+      expect(
+          code,
+          contains('struct Punto a;\nstruct Punto b;\n'
+              'a = (struct Punto){1, 2};\na.y = a.x + 2;\nb = a;\n'
+              'b = (struct Punto){3, 4};\n'
+              r'printf("x: %d\n", b.x);'));
+    });
+
+    test('cada campo se lee y se muestra según su tipo', () {
+      final code = _sequence([
+        'p:struct Alumno { cadena nombre; float prom; char letra; }', //
+        'p:struct Alumno a', 'd:Leer a.nombre, a.prom, a.letra',
+        'd:Mostrar a.nombre, a.prom * 2, a.letra', 'p:a.nombre = "Ana"',
+      ]).code();
+      expect(code, contains('char nombre[100];'));
+      expect(code, contains('printf("Ingrese a.nombre: ");'));
+      expect(code, contains('scanf("%s", a.nombre);'));
+      expect(code, contains('scanf("%f", &a.prom);'));
+      expect(code, contains('scanf(" %c", &a.letra);'));
+      expect(code,
+          contains(r'printf("%s %f %c\n", a.nombre, a.prom * 2, a.letra);'));
+      expect(code, contains('strcpy(a.nombre, "Ana");'));
+    });
+
+    test('el tipo de un campo no se confunde con el de una variable', () {
+      final code = _sequence([
+        point, 'p:struct Punto a', 'p:float x = 1.5', 'p:a.x = 2', //
+        'd:Mostrar x, a.x, a.x + 1, x + a.x, "a.b -> c"',
+      ]).code();
+      expect(
+          code,
+          contains(r'printf("%f %d %d %f a.b -> c\n", '
+              'x, a.x, a.x + 1, x + a.x);'));
+    });
+
+    test('arreglos de estructuras y arreglos dentro de ellas', () {
+      final code = _sequence([
+        'p:struct Alumno { int notas[3]; int n; }', 'p:int i = 0', //
+        'p:struct Alumno grupo[2]', 'd:Leer grupo[i].notas[0]',
+        'p:grupo[1] = grupo[0]', 'p:grupo[1].n++', 'd:Mostrar grupo[i + 1].n',
+      ]).code();
+      expect(code, contains('struct Alumno grupo[2];'));
+      expect(code, contains('printf("Ingrese grupo[%d].notas[0]: ", i);'));
+      expect(code, contains('scanf("%d", &grupo[i].notas[0]);'));
+      expect(code, contains('grupo[1] = grupo[0];\ngrupo[1].n++;'));
+    });
+
+    test('anidadas, aunque se declaren en desorden', () {
+      final code = _sequence([
+        'p:struct Circulo { struct Punto centro; float radio; }', point, //
+        'p:struct Circulo c = {{1, 2}, 3.5}', 'd:Mostrar c.centro.x, c.radio',
+      ]).code();
+      expect(code, startsWith('${declared}struct Circulo {'));
+      expect(code, contains(r'printf("%d %f\n", c.centro.x, c.radio);'));
+    });
+
+    test('punteros a estructuras', () {
+      final code = _sequence([
+        'p:struct Nodo { float v; struct Nodo *sig; }', //
+        'p:struct Nodo a, b, *p = &a', 'p:p->sig = &b', 'p:b.sig = NULL',
+        'p:(*p).v = 1.5', 'd:Leer p->v', 'd:Mostrar a.sig->v, (*p).v',
+      ]).code();
+      expect(code, contains('struct Nodo *p;'));
+      expect(code, contains('scanf("%f", &p->v);'));
+      expect(code, contains(r'printf("%f %f\n", a.sig->v, (*p).v);'));
+    });
+
+    test('en decisiones y ciclos', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'struct Punto { int x; int y; } a = {0, 3}', //
+        'q': 'a.x < a.y y a.x != 9', 'p1': 'a.x++', 't1': 'Fin',
+      }, 't0>p0 p0>q q>p1:Sí p1>q q>t1:No')
+          .code();
+      expect(code, contains('while (a.x < a.y && a.x != 9) {\na.x++;\n}'));
+    });
+
+    test('se envían a una función y se devuelven', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'struct Punto { int x; int y; }', //
+        'p1': 'struct Punto a, b = {1, 2}', 'p2': 'a = Mueve(b, &b)',
+        'd0': 'Mostrar a.x', 't1': 'Fin',
+        't2': 'Inicio Mueve(struct Punto p, struct Punto *q)',
+        'p3': 'p.x = p.x + q->y', 'd1': 'Retornar p', 't3': 'Fin Mueve',
+      }, 't0>p0 p0>p1 p1>p2 p2>d0 d0>t1 t2>p3 p3>d1 d1>t3')
+          .code();
+      expect(
+          code,
+          startsWith('${declared}struct Punto '
+              'Mueve(struct Punto p, struct Punto *q) {\n'
+              'p.x = p.x + q->y;\nreturn p;\n}'));
+      expect(code, contains('a = Mueve(b, &b);'));
+    });
+
+    for (final MapEntry(key: steps, value: message) in {
+      ['p:struct Linea a']: 'No existe la estructura "Linea"',
+      [point, 'p:struct Punto a', 'p:a.z = 1']: 'Sus campos son: x, y.',
+      ['p:int a = 1', 'p:a.x = 1']: '"a" no es una estructura',
+      [point, 'p:b.x = 1']: 'Variable no declarada: b',
+      [point, 'd:Leer b.x']: 'Variable no declarada: b',
+      [point, 'p:struct Punto a', 'p:a = 5']: 'por ejemplo a.x.',
+      [point, 'p:struct Punto a', 'p:int n = a']: 'por ejemplo a.x.',
+      [point, 'p:struct Punto a', 'p:int n = 2 * (a + 1)']: 'por ejemplo a.x.',
+      [point, 'p:struct Punto a', 'd:Mostrar "a", a']: 'por ejemplo a.x.',
+      [point, 'p:struct Punto a', 'd:Leer a']: 'por ejemplo a.x.',
+      [point, 'p:struct Punto a', 'p:a->x = 1']: 'usa a.x.',
+      [point, 'p:struct Punto a, *p = &a', 'p:p.x = 1']: 'usa p->x.',
+      [point, 'p:struct Punto v[2]', 'p:v.x = 1']: 'usa v[posición].',
+      [point, 'p:struct Punto a', 'p:a[0] = 1']: 'struct Punto a[5]',
+      [point, 'p:struct Punto a', 'p:a.x[0] = 1']: '"a.x" no es un arreglo',
+      ['p:struct A { int n[3]; } a', 'p:int s = a.n + 1']: 'usa a.n[posición].',
+      [point, 'p:struct Punto { float x; }']:
+          'Hay dos estructuras llamadas "Punto"',
+      ['p:struct A { int x; struct A otra; }']:
+          'no puede contenerse a sí misma',
+      ['p:struct { int x; } a']: 'La estructura necesita un nombre',
+      ['p:struct A { int x, int y }']: 'No se reconoce el campo "int x, int y"',
+      ['p:struct A { }']: 'La estructura "A" no tiene campos',
+      ['p:struct A { int x; } struct A b']: 'Falta ";" después',
+      [point, 'p:struct Otro { int z; } b', 'p:struct Punto a', 'p:a = b']:
+          'son estructuras distintas',
+    }.entries) {
+      test('avisa en ${steps.last.substring(2)}', () {
+        final errors = _sequence(steps)
+            .compile()
+            .errors
+            .all
+            .where((e) => e.severity.name == 'error')
+            .map((e) => e.message);
+        expect(errors, [contains(message)]);
+      });
+    }
   });
 
   test('un flujo que no se puede expresar en C da error, no código erróneo',

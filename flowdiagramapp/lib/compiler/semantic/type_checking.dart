@@ -18,7 +18,8 @@ extension _SemanticTypeChecking on DiagramSemanticAnalyzer {
   /// Check if variable is declared
   void _checkVariableDeclared(String name, String nodeId) {
     if (!_symbolTable.symbolExists(name)) {
-      _errors.add(SemanticError.undeclaredVariable(name, nodeId: nodeId));
+      _errors.add(SemanticError.undeclaredVariable(SymbolTable.variableOf(name),
+          nodeId: nodeId));
     }
   }
 
@@ -182,8 +183,15 @@ extension _SemanticTypeChecking on DiagramSemanticAnalyzer {
   // TYPE INFERENCE
   // ============================================
 
-  /// Get the type of an expression
+  /// Get the type of an expression, or null if it is not known here.
+  ///
+  /// Los campos de las estructuras se comprueban al generar el código.
   DataType? _getExpressionType(ASTNode expr) {
+    final type = _typeOfExpression(expr);
+    return type == DataType.struct_ ? null : type;
+  }
+
+  DataType? _typeOfExpression(ASTNode expr) {
     if (expr is IntegerLiteralNode) {
       return DataType.integer;
     } else if (expr is FloatLiteralNode) {

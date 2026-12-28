@@ -11,14 +11,12 @@ class _NameUse {
 
   const _NameUse(this.name, this.indexes, {required this.canBeWhole});
 
-  static final RegExp _name = RegExp(r'(?<![\w.])[A-Za-z_]\w*');
+  static final RegExp _name = RegExp(r'(?<![\w.])(?<!->)[A-Za-z_]\w*');
   static final RegExp _unaryBefore = RegExp(r'(^|[-+*/%=<>!&|,(\[{])\s*[*&]$');
 
   /// Nombres que usa [statement], sin contar los que están entre comillas.
   static List<_NameUse> allIn(String statement) {
-    final code = statement.replaceAllMapped(
-        RegExp('"(?:\\\\.|[^"\\\\])*"|\'(?:\\\\.|[^\'\\\\])*\''),
-        (match) => ' ' * match.group(0)!.length);
+    final code = blankTexts(statement);
     return [
       for (final match in _name.allMatches(code))
         _NameUse(
@@ -58,7 +56,7 @@ class _NameUse {
 /// Sin esto, "m[0] = 3" en una matriz generaría C que no compila.
 extension _ArrayChecks on AdvancedCodeGenerator {
   static final RegExp _change = RegExp(
-      r'^([A-Za-z_]\w*(?:\s*\[.*?\])*)\s*(?:([-+*/%]?=)(?!=)\s*(.*)|\+\+|--)$');
+      r'^([A-Za-z_]\w*(?:\s*\[.*?\]|\s*(?:\.|->)\s*\w+)*)\s*(?:([-+*/%]?=)(?!=)\s*(.*)|\+\+|--)$');
   static final RegExp _addressOf = RegExp(r'(?<!&)&(?!&)');
 
   void _checkArrays(_FunctionScope scope) {
@@ -150,7 +148,7 @@ extension _ArrayChecks on AdvancedCodeGenerator {
               [
                 use.name,
                 _normalizeNodeText(node.text),
-                symbol.dataType.cRepresentation,
+                scope.types.typeNameOf(use.name),
               ]),
         );
       }

@@ -77,6 +77,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
         _check(TokenType.kwBool) ||
         _check(TokenType.kwVoid) ||
         _check(TokenType.kwConst) ||
+        _check(TokenType.kwStruct) ||
         _check(TokenType.kwEntero) ||
         _check(TokenType.kwReal) ||
         _check(TokenType.kwCaracter) ||
@@ -230,6 +231,9 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
     }
     if (_match([TokenType.kwVoid])) {
       return DataType.void_;
+    }
+    if (_match([TokenType.kwStruct])) {
+      return DataType.struct_;
     }
     if (_match([TokenType.kwConst])) {
       // const followed by another type

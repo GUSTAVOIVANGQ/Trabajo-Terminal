@@ -26,6 +26,7 @@ enum TokenType {
   kwBool, // bool
   kwVoid, // void
   kwConst, // const
+  kwStruct, // struct
   kwIf, // if
   kwElse, // else
   kwWhile, // while

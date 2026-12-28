@@ -26,12 +26,82 @@ int endOfDeclarator(List<Token> tokens, int start) {
   return tokens.length;
 }
 
+/// [tokens] con las estructuras escritas de forma que las demás fases las
+/// traten como a cualquier variable: "struct Punto" es un solo tipo, "a.x" un
+/// solo nombre, y las declaraciones "struct Punto {...}" no aparecen.
+List<Token> joinStructTokens(List<Token> tokens) {
+  final joined = <Token>[];
+  TokenType? typeAt(int i) => i < tokens.length ? tokens[i].type : null;
+  Token withLexeme(Token token, String lexeme) => Token(
+        type: token.type,
+        lexeme: lexeme,
+        line: token.line,
+        column: token.column,
+        nodeId: token.nodeId,
+      );
+
+  for (var i = 0; i < tokens.length; i++) {
+    final token = tokens[i];
+    if (token.type == TokenType.kwStruct) {
+      final hasName = typeAt(i + 1) == TokenType.identifier;
+      final afterName = hasName ? i + 2 : i + 1;
+      final type =
+          hasName ? withLexeme(token, 'struct ${tokens[i + 1].lexeme}') : token;
+      if (typeAt(afterName) == TokenType.leftBrace) {
+        final close = _closingBrace(tokens, afterName);
+        if (close > 0) {
+          final next = typeAt(close + 1);
+          if (next == TokenType.identifier || next == TokenType.opMultiply) {
+            joined.add(type);
+          }
+          i = close;
+          continue;
+        }
+      }
+      joined.add(type);
+      if (hasName) i++;
+      continue;
+    }
+
+    final isField =
+        (token.type == TokenType.dot || token.type == TokenType.arrow) &&
+            typeAt(i + 1) == TokenType.identifier &&
+            joined.isNotEmpty;
+    if (isField) {
+      final owner = joined.last;
+      if (owner.type == TokenType.identifier) {
+        joined.last = withLexeme(
+            owner, '${owner.lexeme}${token.lexeme}${tokens[i + 1].lexeme}');
+        i++;
+        continue;
+      }
+      // En "puntos[i].x" basta con comprobar "puntos[i]".
+      if (owner.type == TokenType.rightBracket ||
+          owner.type == TokenType.rightParen) {
+        i++;
+        continue;
+      }
+    }
+    joined.add(token);
+  }
+  return joined;
+}
+
+int _closingBrace(List<Token> tokens, int open) {
+  var depth = 0;
+  for (var i = open; i < tokens.length; i++) {
+    if (tokens[i].type == TokenType.leftBrace) depth++;
+    if (tokens[i].type == TokenType.rightBrace && --depth == 0) return i;
+  }
+  return -1;
+}
+
 /// Extracción de símbolos (variables y tipos) a partir de los tokens.
 extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
   /// Extract symbols from lexical result and add to symbol table
   /// Supports multiple variable declarations: int a, b, c
   void _extractSymbols(NodeLexicalResult result, DiagramNode node) {
-    final tokens = result.significantTokens;
+    final tokens = joinStructTokens(result.significantTokens);
 
     // Pattern: type identifier [= value] [, identifier [= value]]*
     // Examples: "int a", "int a, b, c", "int x = 5", "int a = 1, b = 2"
@@ -164,6 +234,7 @@ extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
         type == TokenType.kwChar ||
         type == TokenType.kwBool ||
         type == TokenType.kwVoid ||
+        type == TokenType.kwStruct ||
         type == TokenType.kwEntero ||
         type == TokenType.kwReal ||
         type == TokenType.kwCaracter ||
@@ -191,6 +262,8 @@ extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
         return DataType.string;
       case TokenType.kwVoid:
         return DataType.void_;
+      case TokenType.kwStruct:
+        return DataType.struct_;
       default:
         return DataType.unknown;
     }

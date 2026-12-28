@@ -23,6 +23,9 @@ class FlowParameter {
   /// Declaración en C, por ejemplo "int *x".
   final String declaration;
 
+  /// Nombre de la estructura en "struct Punto p", o null.
+  final String? structName;
+
   const FlowParameter({
     required this.name,
     required this.type,
@@ -31,6 +34,7 @@ class FlowParameter {
     this.isArray = false,
     this.prefix = '',
     this.suffix = '',
+    this.structName,
   });
 
   /// Interpreta "x, float y, int *z, int datos[]". Sin tipo se asume int.
@@ -45,13 +49,18 @@ class FlowParameter {
       if (typeName.isEmpty && dataTypeFromName(match.group(2)!) != null) {
         continue; // "void" o un tipo sin nombre
       }
-      final type = dataTypeFromName(typeName.split(RegExp(r'\s+')).last) ??
-          DataType.integer;
+      final structName = StructStatement.parse(typeName)?.name;
+      final type = structName != null
+          ? DataType.struct_
+          : dataTypeFromName(typeName.split(RegExp(r'\s+')).last) ??
+              DataType.integer;
       final stars = '*' * '*'.allMatches(prefix).length;
       // Los tipos que la app no modela ("unsigned int") se respetan.
-      final cType = typeName.isEmpty
-          ? 'int'
-          : (dataTypeFromName(typeName)?.cRepresentation ?? typeName);
+      final cType = structName != null
+          ? 'struct $structName'
+          : typeName.isEmpty
+              ? 'int'
+              : (dataTypeFromName(typeName)?.cRepresentation ?? typeName);
       parameters.add(FlowParameter(
         name: match.group(2)!,
         type: type,
@@ -59,6 +68,7 @@ class FlowParameter {
         isArray: match.group(3)!.isNotEmpty,
         prefix: prefix,
         suffix: match.group(3)!,
+        structName: structName,
         declaration: '$cType $stars${match.group(2)}${match.group(3)}',
       ));
     }
@@ -157,6 +167,39 @@ List<int> arraySizes(String dimensions) => [
         int.tryParse(match.group(1)!.trim()) ?? 0,
     ];
 
+/// Una sentencia que empieza con "struct": declara la estructura, variables
+/// de ese tipo o las dos cosas.
+class StructStatement {
+  final String? name;
+
+  /// Lo que hay entre las llaves, o null si solo se usa la estructura.
+  final String? body;
+
+  /// Lo que sigue: las variables que se declaran.
+  final String variables;
+
+  const StructStatement({
+    required this.name,
+    required this.body,
+    required this.variables,
+  });
+
+  static final RegExp _start = RegExp(r'^struct\b\s*([A-Za-z_]\w*)?\s*(.*)$',
+      caseSensitive: false, dotAll: true);
+
+  static StructStatement? parse(String statement) {
+    final match = _start.firstMatch(statement.trim());
+    if (match == null) return null;
+    final rest = match.group(2)!;
+    final close = rest.startsWith('{') ? closingIndex(rest, 0) : -1;
+    return StructStatement(
+      name: match.group(1),
+      body: close < 0 ? null : rest.substring(1, close).trim(),
+      variables: close < 0 ? rest : rest.substring(close + 1).trim(),
+    );
+  }
+}
+
 /// Una variable dentro de una declaración ("*p = arr", "datos[5]", "x = 1").
 class FlowDeclarator {
   final DataType type;
@@ -167,9 +210,13 @@ class FlowDeclarator {
   final String dimensions;
   final String? initializer;
 
+  /// Nombre de la estructura en "struct Punto a", o null.
+  final String? structName;
+
   const FlowDeclarator({
     required this.type,
     required this.name,
+    this.structName,
     this.stars = '',
     this.dimensions = '',
     this.initializer,
@@ -188,7 +235,10 @@ class FlowDeclarator {
   /// Tamaño de cada dimensión; 0 si no es un número.
   List<int> get sizes => arraySizes(dimensions);
 
-  String get declaration => '${type.cRepresentation} $stars$name$dimensions';
+  String get typeName =>
+      structName == null ? type.cRepresentation : 'struct $structName';
+
+  String get declaration => '$typeName $stars$name$dimensions';
 
   static final RegExp _declaration = RegExp(
     r'^(?:const\s+)?(int|float|double|char|bool|entero|real|caracter|cadena|booleano|string)\b\s*(.+)$',
@@ -201,12 +251,27 @@ class FlowDeclarator {
       dotAll: true);
 
   /// Interpreta una sentencia de declaración, o devuelve null si no lo es.
+  ///
+  /// Una estructura sin variables ("struct Punto { int x; }") da una lista
+  /// vacía.
   static List<FlowDeclarator>? parse(String statement) {
+    final struct = StructStatement.parse(statement);
+    if (struct != null) {
+      if (struct.body == null &&
+          (struct.name == null || struct.variables.isEmpty)) {
+        return null;
+      }
+      return _parseVariables(DataType.struct_, struct.variables, struct.name);
+    }
     final match = _declaration.firstMatch(statement.trim());
     if (match == null) return null;
-    final type = dataTypeFromName(match.group(1)!)!;
+    return _parseVariables(dataTypeFromName(match.group(1)!)!, match.group(2)!);
+  }
+
+  static List<FlowDeclarator>? _parseVariables(DataType type, String variables,
+      [String? structName]) {
     final declarators = <FlowDeclarator>[];
-    for (final part in splitTopLevel(match.group(2)!, ',')) {
+    for (final part in splitTopLevel(variables, ',')) {
       final declarator = _declarator.firstMatch(part);
       if (declarator == null) return null;
       final dimensions = declarator.group(3)!.trim();
@@ -217,6 +282,7 @@ class FlowDeclarator {
         type: isTextList ? DataType.char : type,
         stars: declarator.group(1)!,
         name: declarator.group(2)!,
+        structName: structName,
         dimensions: isTextList ? '$dimensions[$textBufferSize]' : dimensions,
         initializer: declarator.group(4)?.trim(),
       ));
