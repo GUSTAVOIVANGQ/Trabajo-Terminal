@@ -150,20 +150,25 @@ class AutoTutorialController extends ChangeNotifier {
           TargetContent(
             align: _mapTooltipAlign(step.tooltipPosition),
             builder: (context, controller) {
-              return _StepTooltip(
-                title: step.title,
-                description: step.description,
-                stepIndex: i,
-                totalSteps: definition.steps.length,
-                onNext: () => skipToNext(),
-                onPause: () {
-                  if (_state.isPaused) {
-                    resume();
-                  } else {
-                    pause();
-                  }
-                },
-                isPaused: _state.isPaused,
+              WidgetsBinding.instance
+                  .addPostFrameCallback((_) => _onTooltipShown(i));
+              return ListenableBuilder(
+                listenable: this,
+                builder: (context, _) => _StepTooltip(
+                  title: step.title,
+                  description: step.description,
+                  stepIndex: i,
+                  totalSteps: definition.steps.length,
+                  onNext: () => skipToNext(),
+                  onPause: () {
+                    if (_state.isPaused) {
+                      resume();
+                    } else {
+                      pause();
+                    }
+                  },
+                  isPaused: _state.isPaused,
+                ),
               );
             },
           ),
@@ -202,16 +207,25 @@ class AutoTutorialController extends ChangeNotifier {
     _advanceToNextStep();
   }
 
+  /// El globo no se mueve mientras está animándose. Si se saltaron pasos en
+  /// ese rato, lo lleva al paso actual en cuanto termina.
+  void _onTooltipShown(int stepIndex) {
+    if (_disposed || !_state.isActive) return;
+    if (stepIndex != _currentInternalStep) {
+      _coachMark?.goTo(_currentInternalStep);
+    }
+  }
+
   /// Advances to the next step: moves the coach mark and schedules the
   /// action for the new step.
   void _advanceToNextStep() {
     final tutorial = _state.activeTutorial;
     if (tutorial == null) return;
+    _finishSkippedStep(tutorial.steps[_currentInternalStep]);
 
     final nextIndex = _currentInternalStep + 1;
     if (nextIndex >= tutorial.steps.length) {
-      // We're at the last step, let coach mark finish naturally
-      _coachMark?.next();
+      _coachMark?.finish();
       return;
     }
 
@@ -222,10 +236,29 @@ class AutoTutorialController extends ChangeNotifier {
     );
     notifyListeners();
 
-    _coachMark?.next();
+    // Al tocar el fondo el globo ya va a avanzar: next() lo movería dos veces.
+    _coachMark?.goTo(nextIndex);
 
     // Schedule the action for the new step
     _scheduleStepAction(nextIndex);
+  }
+
+  /// Si se salta [step] antes de que arme su parte del diagrama, la arma ya:
+  /// los pasos siguientes la necesitan.
+  void _finishSkippedStep(AutoTutorialStep step) {
+    if (_lastActionStep == _currentInternalStep) return;
+    switch (step.autoAction) {
+      case AutoTutorialAutoAction.addNode:
+      case AutoTutorialAutoAction.connectNodes:
+      case AutoTutorialAutoAction.editNodeContent:
+        _lastActionStep = _currentInternalStep;
+        unawaited(_executeAction(step));
+      case AutoTutorialAutoAction.none:
+      case AutoTutorialAutoAction.runValidation:
+      case AutoTutorialAutoAction.viewGeneratedCode:
+      case AutoTutorialAutoAction.saveDiagram:
+        break;
+    }
   }
 
   /// Schedules the auto-action for the step at [stepIndex].
@@ -305,7 +338,7 @@ class AutoTutorialController extends ChangeNotifier {
   }
 
   Future<void> _executeAction(AutoTutorialStep step) async {
-    if (_disposed || _state.isPaused) return;
+    if (_disposed) return;
     try {
       switch (step.autoAction) {
         case AutoTutorialAutoAction.none:
