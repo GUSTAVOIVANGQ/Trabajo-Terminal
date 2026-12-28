@@ -17,6 +17,7 @@ import '../widgets/zoom_controls.dart';
 import '../models/diagram_node.dart';
 import '../models/diagram_text.dart';
 import '../models/diagram_view.dart';
+import '../models/flow_keywords.dart';
 import '../models/node_placement.dart';
 import '../models/diagram_validator.dart';
 import '../models/saved_diagram.dart';

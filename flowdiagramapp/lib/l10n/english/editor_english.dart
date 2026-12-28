@@ -54,6 +54,8 @@ const Map<String, String> editorEnglish = {
   'Editar Etiqueta': 'Edit Label',
   'Un nodo terminal de fin no puede tener conexiones de salida':
       'An end terminal node cannot have outgoing connections',
+  'Ya hay una flecha entre esos dos nodos':
+      'There is already an arrow between those two nodes',
   'Un nodo terminal de inicio no puede tener conexiones de entrada':
       'A start terminal node cannot have incoming connections',
   'No hay nodos para exportar': 'There are no nodes to export',

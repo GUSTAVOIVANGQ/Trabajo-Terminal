@@ -358,6 +358,7 @@ mixin _EditorLayoutMixin
         });
         _recordHistoryState();
       },
+      onEndpointReconnect: _reconnectEndpoint,
       onConnectionDragEnd: () {
         setState(() {
           _hasUnsavedChanges = true;

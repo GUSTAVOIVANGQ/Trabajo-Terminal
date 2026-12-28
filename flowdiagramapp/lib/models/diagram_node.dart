@@ -753,6 +753,18 @@ class Connection {
         targetOffset: targetOffset,
       );
 
+  /// Pasa un extremo al lado [anchor] de su nodo y rehace el recorrido.
+  void moveEndpoint(ConnectionAnchor anchor, {required bool isSource}) {
+    midPointOffset = null;
+    if (isSource) {
+      sourceAnchor = anchor;
+      sourceOffset = 0.0;
+    } else {
+      targetAnchor = anchor;
+      targetOffset = 0.0;
+    }
+  }
+
   /// Datos de la conexión para guardarla, sincronizarla o exportarla.
   Map<String, dynamic> toMap() => {
         'source_id': source.id,

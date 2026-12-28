@@ -33,9 +33,11 @@ class FlowDiagramCanvas extends StatefulWidget {
   final Function(DiagramNode, String)? onConnectionPointTap;
   // Se llama al terminar de mover una flecha o uno de sus extremos.
   final VoidCallback? onConnectionDragEnd;
-  // Called when the user drags a connection endpoint to a new node.
-  // Parameters: connection, newNode, isSource (true = source endpoint moved)
-  final Function(Connection, DiagramNode, bool)? onEndpointReconnect;
+  // Se llama al soltar un extremo de la flecha en otro nodo, por el lado
+  // indicado. Si no es una unión válida, basta con no cambiar nada.
+  final void Function(Connection connection, DiagramNode node,
+      {required bool isSource,
+      required ConnectionAnchor anchor})? onEndpointReconnect;
   final GlobalKey? canvasKey;
 
   const FlowDiagramCanvas({

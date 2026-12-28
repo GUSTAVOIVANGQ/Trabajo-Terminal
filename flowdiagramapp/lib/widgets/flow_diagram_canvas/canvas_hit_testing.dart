@@ -242,28 +242,30 @@ mixin _CanvasHitTestMixin on _FlowDiagramCanvasStateBase {
     return null;
   }
 
-  // ── Encuentra el nodo más cercano a la posición (en coordenadas canvas) ──
-  // Excluye los nodos source/target de la conexión que se arrastra
+  /// Nodo en el que quedaría el extremo que se arrastra si se suelta en
+  /// [canvasPos]: el que está debajo o, si no hay, el más cercano al dedo.
   DiagramNode? _findNearestNodeForEndpoint(Offset canvasPos) {
     final conn = _draggingEndpointConnection;
+    final opposite = _isDraggingSourceEndpoint ? conn?.target : conn?.source;
     DiagramNode? nearest;
-    double minDist = 80.0; // umbral máximo en px de canvas
+    var minDist = 30.0 / widget.scale;
 
-    for (final node in widget.nodes) {
-      // Excluir el nodo opuesto para evitar self-loops accidentales
-      if (conn != null) {
-        if (_isDraggingSourceEndpoint && node == conn.target) continue;
-        if (!_isDraggingSourceEndpoint && node == conn.source) continue;
-      }
-      final center =
-          node.position + Offset(node.size.width / 2, node.size.height / 2);
-      final dist = (canvasPos - center).distance;
+    // Los últimos se dibujan encima.
+    for (final node in widget.nodes.reversed) {
+      final box = node.position & node.size;
+      final dist = Offset(
+        math.max(
+            0, math.max(box.left - canvasPos.dx, canvasPos.dx - box.right)),
+        math.max(
+            0, math.max(box.top - canvasPos.dy, canvasPos.dy - box.bottom)),
+      ).distance;
       if (dist < minDist) {
         minDist = dist;
         nearest = node;
       }
     }
-    return nearest;
+    // Una flecha no puede unir un nodo consigo mismo.
+    return nearest == opposite ? null : nearest;
   }
 
   // ── Convierte posición de pantalla a coordenadas canvas ──
@@ -300,27 +302,14 @@ mixin _CanvasHitTestMixin on _FlowDiagramCanvasStateBase {
 
     if (hovNode != null && _endpointHoveredAnchor != null) {
       final anchor = _anchorFromString(_endpointHoveredAnchor!);
-      setState(() {
-        if (_isDraggingSourceEndpoint) {
-          // Reconectar source: creamos una nueva conexión con source cambiado
-          // No podemos cambiar source (final), así que notificamos al padre
-          // Aquí marcamos los campos que sí podemos cambiar
-          conn.sourceAnchor = anchor;
-          conn.midPointOffset = null;
-          conn.sourceOffset = 0.0;
-        } else {
-          conn.targetAnchor = anchor;
-          conn.midPointOffset = null;
-          conn.targetOffset = 0.0;
-        }
-      });
-      // Notificar al padre para reconexión completa (cambio de nodo)
-      if (_isDraggingSourceEndpoint && hovNode != conn.source) {
-        widget.onEndpointReconnect?.call(conn, hovNode, true);
-      } else if (!_isDraggingSourceEndpoint && hovNode != conn.target) {
-        widget.onEndpointReconnect?.call(conn, hovNode, false);
+      final isSource = _isDraggingSourceEndpoint;
+      if (hovNode != (isSource ? conn.source : conn.target)) {
+        widget.onEndpointReconnect
+            ?.call(conn, hovNode, isSource: isSource, anchor: anchor);
+      } else {
+        setState(() => conn.moveEndpoint(anchor, isSource: isSource));
+        widget.onConnectionDragEnd?.call();
       }
-      widget.onConnectionDragEnd?.call();
     }
     // Si no hay nodo, la flecha vuelve al estado original (no cambia nada)
 

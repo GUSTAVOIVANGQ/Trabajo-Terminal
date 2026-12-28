@@ -125,9 +125,9 @@ void main() {
     }
 
     /// Selecciona la flecha y arrastra desde un punto del diagrama.
-    Future<void> dragArrow(
-        WidgetTester tester, Offset from, Offset delta) async {
-      canvas(tester).onConnectionTap!(shown(tester));
+    Future<void> dragArrow(WidgetTester tester, Offset from, Offset delta,
+        [Connection? arrow]) async {
+      canvas(tester).onConnectionTap!(arrow ?? shown(tester));
       await settle(tester);
       final view = canvas(tester);
       final origin = tester.getTopLeft(find.byType(FlowDiagramCanvas));
@@ -183,6 +183,169 @@ void main() {
       await tester.tap(find.byIcon(Icons.undo));
       await settle(tester);
       expect(settings(shown(tester)), before);
+    });
+
+    group('arrastrar la punta a otro nodo', () {
+      /// Un inicio, una decisión con sus dos ramas y el fin.
+      SavedDiagram branches() {
+        DiagramNode node(
+                String id, NodeType type, String text, double x, double y) =>
+            DiagramNode(id: id, type: type, position: Offset(x, y), text: text);
+        final nodes = [
+          node('inicio', NodeType.terminal, 'Inicio', 200, 0),
+          node('si', NodeType.decision, 'x > 0', 200, 130),
+          node('a', NodeType.process, 'x = 1', 40, 300),
+          node('b', NodeType.process, 'x = 2', 360, 300),
+          node('fin', NodeType.terminal, 'Fin', 200, 460),
+        ];
+        DiagramNode find(String id) => nodes.firstWhere((n) => n.id == id);
+        Connection arrow(String from, String to, [String label = '']) =>
+            Connection(source: find(from), target: find(to), label: label);
+        final date = DateTime(2026);
+        return SavedDiagram(
+          name: 'prueba',
+          createdAt: date,
+          updatedAt: date,
+          nodes: nodes,
+          connections: [
+            arrow('inicio', 'si'),
+            arrow('si', 'a', 'Sí'),
+            arrow('a', 'fin'),
+            arrow('b', 'fin'),
+          ],
+        );
+      }
+
+      List<String> arrows(WidgetTester tester) => [
+            for (final c in canvas(tester).connections)
+              '${c.source.id}>${c.target.id}${c.label.isEmpty ? '' : ':${c.label}'}',
+          ];
+
+      /// Arrastra un extremo de la flecha [index] hasta [at] de otro nodo.
+      Future<void> dropOn(WidgetTester tester, int index, String id,
+          {bool isSource = false,
+          Alignment at = Alignment.center,
+          Offset outside = Offset.zero}) async {
+        final arrow = canvas(tester).connections[index];
+        final node = canvas(tester).nodes.firstWhere((n) => n.id == id);
+        final from = arrow.getConnectionPoints()[isSource ? 0 : 1];
+        final to = at.withinRect(node.position & node.size) + outside;
+        await dragArrow(tester, from, to - from, arrow);
+      }
+
+      testWidgets('la conecta con ese nodo y se puede deshacer',
+          (tester) async {
+        await open(tester, branches());
+        final before = arrows(tester);
+        await dropOn(tester, 1, 'b', at: const Alignment(-0.9, 0));
+        expect(arrows(tester), ['inicio>si', 'si>b:Sí', 'a>fin', 'b>fin']);
+        final moved = canvas(tester).connections[1];
+        expect(moved.targetAnchor, ConnectionAnchor.left);
+        expect(canvas(tester).selectedConnection, same(moved));
+
+        await tester.tap(find.byIcon(Icons.undo));
+        await settle(tester);
+        expect(arrows(tester), before);
+
+        await tester.tap(find.byIcon(Icons.redo));
+        await settle(tester);
+        expect(arrows(tester), ['inicio>si', 'si>b:Sí', 'a>fin', 'b>fin']);
+      });
+
+      testWidgets('basta con soltarla junto a la orilla', (tester) async {
+        await open(tester, branches());
+        await dropOn(tester, 1, 'b',
+            at: Alignment.centerRight, outside: const Offset(12, 0));
+        expect(arrows(tester)[1], 'si>b:Sí');
+        expect(
+            canvas(tester).connections[1].targetAnchor, ConnectionAnchor.right);
+      });
+
+      testWidgets('lejos de todo, la flecha queda como estaba', (tester) async {
+        await open(tester, branches());
+        final before = settings(canvas(tester).connections[1]);
+        await dropOn(tester, 1, 'b',
+            at: Alignment.topRight, outside: const Offset(20, -120));
+        expect(settings(canvas(tester).connections[1]), before);
+      });
+
+      testWidgets('respeta las reglas al crear flechas', (tester) async {
+        await open(tester, branches());
+        final before = arrows(tester);
+        // Nada entra al inicio.
+        await dropOn(tester, 1, 'inicio');
+        expect(arrows(tester), before);
+        // Nada sale del fin.
+        await dropOn(tester, 1, 'fin', isSource: true);
+        expect(arrows(tester), before);
+        // No une un nodo consigo mismo.
+        await dropOn(tester, 1, 'si');
+        expect(arrows(tester), before);
+        // No repite una flecha.
+        await dropOn(tester, 2, 'b', isSource: true);
+        expect(arrows(tester), before);
+        expect(find.text('Ya hay una flecha entre esos dos nodos'),
+            findsOneWidget);
+      });
+
+      testWidgets('al salir de una decisión toma la rama que falta',
+          (tester) async {
+        await open(tester, branches());
+        await dropOn(tester, 3, 'si', isSource: true);
+        expect(arrows(tester), [
+          'inicio>si', 'si>a:Sí', 'a>fin', 'si>fin:Falso', //
+        ]);
+      });
+
+      testWidgets('al dejar la decisión pierde el "Sí"', (tester) async {
+        await open(tester, branches());
+        await dropOn(tester, 1, 'b', isSource: true);
+        expect(arrows(tester)[1], 'b>a');
+      });
+
+      testWidgets('si regresa hacia arriba, rodea los nodos', (tester) async {
+        final original = branches();
+        final [_, _, a, b, _] = original.nodes;
+        original.connections[1]
+          ..sourceAnchor = ConnectionAnchor.left
+          ..targetAnchor = ConnectionAnchor.top;
+        original.connections.add(Connection(
+          source: a,
+          target: b,
+          sourceAnchor: ConnectionAnchor.bottom,
+          targetAnchor: ConnectionAnchor.left,
+        ));
+        await open(tester, original);
+        await dropOn(tester, 4, 'si', at: const Alignment(-0.9, 0));
+        final moved = canvas(tester).connections[4];
+        expect(arrows(tester)[4], 'a>si');
+        expect(moved.targetAnchor, ConnectionAnchor.left);
+        expect(connectionCrossings(moved, canvas(tester).nodes), 0);
+        // Por arriba iría encima de la que baja de la decisión.
+        expect(moved.sourceAnchor, isNot(ConnectionAnchor.top));
+      });
+
+      testWidgets('un retorno cuadrado lo es mientras regrese', (tester) async {
+        final original = branches();
+        original.connections[1].isLoopBack = true;
+        await open(tester, original);
+        await dropOn(tester, 1, 'b');
+        expect(arrows(tester)[1], 'si>b:Sí');
+        expect(canvas(tester).connections[1].isLoopBack, isFalse);
+
+        // Llevar a > b de regreso a la decisión cierra un ciclo.
+        final loop = branches();
+        final [_, si, a, b, _] = loop.nodes;
+        loop.connections.addAll([
+          Connection(source: a, target: b, isLoopBack: true),
+          Connection(source: si, target: b, label: 'No'),
+        ]);
+        await tester.pumpWidget(const SizedBox());
+        await open(tester, loop);
+        await dropOn(tester, 4, 'si');
+        expect(arrows(tester)[4], 'a>si');
+        expect(canvas(tester).connections[4].isLoopBack, isTrue);
+      });
     });
 
     testWidgets('al salir avisa si se movió una flecha', (tester) async {

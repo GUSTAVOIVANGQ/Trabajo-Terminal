@@ -18,11 +18,12 @@ _ConnectionDirection _getFaceDirection(Offset point, DiagramNode node) {
   return _ConnectionDirection.bottom;
 }
 
-/// Distancia a la que baja (o sube) al nodo una flecha que llega rodeando.
+/// Tramo recto que deja una flecha que rodea al salir o llegar por arriba o
+/// por abajo de un nodo.
 const double _laneApproach = 20.0;
 
-/// Posición del carril vertical por el que [connection] rodea los nodos para
-/// llegar desde un lado a la parte de arriba o de abajo del destino.
+/// Posición del carril vertical por el que [connection] rodea los nodos cuando
+/// une un lado de un nodo con la parte de arriba o de abajo de otro.
 ///
 /// Solo si sus dos extremos están fijos: en las demás, un ajuste anterior del
 /// tramo medio no tiene sentido cuando la flecha cambia de lado.
@@ -32,8 +33,8 @@ double? _laneOf(Connection connection, Offset start, Offset end) {
   final fixed = connection.sourceAnchor != ConnectionAnchor.auto &&
       connection.targetAnchor != ConnectionAnchor.auto;
   return fixed &&
-          isSide(_getFaceDirection(start, connection.source)) &&
-          !isSide(_getFaceDirection(end, connection.target))
+          isSide(_getFaceDirection(start, connection.source)) !=
+              isSide(_getFaceDirection(end, connection.target))
       ? connection.midPointOffset
       : null;
 }
@@ -42,9 +43,22 @@ double? _laneOf(Connection connection, Offset start, Offset end) {
 List<Offset> _routeOf(Connection connection, Offset start, Offset end) {
   final lane = _laneOf(connection, start, end);
   if (lane != null) {
-    final fromAbove =
-        _getFaceDirection(end, connection.target) == _ConnectionDirection.top;
-    final approach = end.dy + (fromAbove ? -_laneApproach : _laneApproach);
+    double outside(Offset point, _ConnectionDirection face) =>
+        point.dy +
+        (face == _ConnectionDirection.top ? -_laneApproach : _laneApproach);
+
+    final startFace = _getFaceDirection(start, connection.source);
+    if (startFace == _ConnectionDirection.top ||
+        startFace == _ConnectionDirection.bottom) {
+      final exit = outside(start, startFace);
+      return [
+        Offset(start.dx, exit),
+        Offset(lane, exit),
+        Offset(lane, end.dy),
+        end,
+      ];
+    }
+    final approach = outside(end, _getFaceDirection(end, connection.target));
     return [
       Offset(lane, start.dy),
       Offset(lane, approach),
@@ -61,6 +75,108 @@ List<Offset> _routeOf(Connection connection, Offset start, Offset end) {
 List<Offset> connectionPath(Connection connection) {
   final [start, end] = connection.getConnectionPoints();
   return [start, ..._routeOf(connection, start, end)];
+}
+
+/// Cuántas veces pasa [connection] por encima de alguno de los [nodes].
+int connectionCrossings(Connection connection, List<DiagramNode> nodes) {
+  final path = connectionPath(connection);
+  var crossings = 0;
+  for (final node in nodes) {
+    final isOwn = node == connection.source || node == connection.target;
+    // La flecha toca el borde de sus dos nodos, que en los de datos está un
+    // poco hacia adentro; a los demás no debe ni acercarse.
+    final box = isOwn
+        ? Rect.fromLTRB(node.getLeftPoint().dx, node.position.dy,
+                node.getRightPoint().dx, node.position.dy + node.size.height)
+            .deflate(1)
+        : (node.position & node.size).inflate(4);
+    for (var i = 1; i < path.length; i++) {
+      if (Rect.fromPoints(path[i - 1], path[i]).inflate(0.5).overlaps(box)) {
+        crossings++;
+      }
+    }
+  }
+  return crossings;
+}
+
+/// Cuántos tramos de [path] van encima de los de [others], a lo largo.
+int _overlaps(List<Offset> path, List<List<Offset>> others) {
+  var overlaps = 0;
+  for (var i = 1; i < path.length; i++) {
+    final own = Rect.fromPoints(path[i - 1], path[i]);
+    for (final other in others) {
+      for (var j = 1; j < other.length; j++) {
+        final shared =
+            own.inflate(2).intersect(Rect.fromPoints(other[j - 1], other[j]));
+        // Un cruce mide lo que una línea; uno a lo largo, mucho más.
+        if (shared.width >= 0 &&
+            shared.height >= 0 &&
+            math.max(shared.width, shared.height) > 8) {
+          overlaps++;
+        }
+      }
+    }
+  }
+  return overlaps;
+}
+
+/// Si [connection] pasa por encima de algún nodo o de otra flecha, busca el
+/// recorrido más corto que los rodee. Puede cambiar el lado de un extremo, pero no el del otro:
+/// el de origen si [keepsSource] y, si no, el de destino.
+void routeAround(Connection connection, List<DiagramNode> nodes,
+    List<Connection> connections,
+    {required bool keepsSource}) {
+  // Las que llegan al mismo nodo sí se pueden juntar.
+  final others = [
+    for (final other in connections)
+      if (other != connection && other.target != connection.target)
+        connectionPath(other),
+  ];
+  // Pasar sobre un nodo es peor que ir encima de otra flecha.
+  int obstacles() =>
+      connectionCrossings(connection, nodes) * 1000 +
+      _overlaps(connectionPath(connection), others);
+  if (obstacles() == 0) return;
+
+  const clearance = 20.0;
+  final boxes = [for (final node in nodes) node.position & node.size];
+  final lanes = {
+    for (final box in boxes) ...[box.left - clearance, box.right + clearance],
+  };
+  final levels = {
+    for (final box in boxes) ...[box.top - clearance, box.bottom + clearance],
+  };
+  bool isVertical(ConnectionAnchor side) =>
+      side == ConnectionAnchor.top || side == ConnectionAnchor.bottom;
+
+  var fewest = 0;
+  var shortest = 0.0;
+  (ConnectionAnchor, double?)? best;
+  for (final side in ConnectionAnchor.values) {
+    if (side == ConnectionAnchor.auto) continue;
+    connection.moveEndpoint(side, isSource: !keepsSource);
+    final middles = !isVertical(connection.sourceAnchor)
+        ? lanes
+        : (isVertical(connection.targetAnchor) ? levels : lanes);
+    for (final middle in [null, ...middles]) {
+      connection.midPointOffset = middle;
+      final found = obstacles();
+      if (best != null && found > fewest) continue;
+      final path = connectionPath(connection);
+      var length = 0.0;
+      for (var i = 1; i < path.length; i++) {
+        length += (path[i] - path[i - 1]).distance;
+      }
+      if (best == null || found < fewest || length < shortest) {
+        fewest = found;
+        shortest = length;
+        best = (side, middle);
+      }
+    }
+  }
+  connection
+    ..moveEndpoint(best!.$1, isSource: !keepsSource)
+    ..midPointOffset = best.$2;
 }
 
 /// Dónde va la etiqueta de [connection]: junto a la salida del nodo, para que
@@ -85,10 +201,13 @@ Offset connectionLabelPosition(Connection connection, Size label) {
   };
 }
 
-/// Si el tramo [index] de una [route] se puede arrastrar. El que va del carril
-/// al destino no: lo mueven los otros dos.
+/// Si el tramo [index] de una [route] se puede arrastrar. El que une el carril
+/// con un extremo no: lo mueven los otros dos.
 bool _hasHandle(List<Offset> route, int index) =>
-    route.length < 4 || index != 2;
+    route.length < 4 ||
+    index == 0 ||
+    index == route.length - 1 ||
+    route[index - 1].dx == route[index].dx;
 
 /// Ruta ortogonal. Si [midOffset] no es null, se usa como posición absoluta
 /// del segmento del medio (reemplazando el cálculo automático).

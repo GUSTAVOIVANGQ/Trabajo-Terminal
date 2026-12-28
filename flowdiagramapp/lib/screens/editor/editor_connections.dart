@@ -53,6 +53,69 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
     }
   }
 
+  /// Une un extremo de [connection] con [node] por su lado [anchor], con las
+  /// mismas reglas que al crear una flecha. Si no es válido, no cambia nada.
+  void _reconnectEndpoint(
+    Connection connection,
+    DiagramNode node, {
+    required bool isSource,
+    required ConnectionAnchor anchor,
+  }) {
+    final source = isSource ? node : connection.source;
+    final target = isSource ? connection.target : node;
+    if (connections.any((c) => c.source == source && c.target == target)) {
+      _showSnackBar(tr('Ya hay una flecha entre esos dos nodos'));
+      return;
+    }
+    if (!_isValidConnection(source, target)) return;
+
+    // Las conexiones no pueden cambiar de nodos: se reemplaza por otra igual.
+    final moved = connection.between(source, target)
+      ..moveEndpoint(anchor, isSource: isSource);
+    if (isSource) moved.label = _labelFrom(source, connection);
+
+    setState(() {
+      final index = connections.indexOf(connection);
+      connections.removeAt(index);
+      if (moved.isLoopBack) {
+        moved.isLoopBack = _isReturnToDecisionNode(source, target);
+      }
+      if (!moved.isLoopBack) {
+        routeAround(moved, nodes, connections, keepsSource: isSource);
+      }
+      connections.insert(index, moved);
+      selectedConnection = moved;
+      _hasUnsavedChanges = true;
+    });
+    _recordHistoryState();
+  }
+
+  /// Etiqueta de [connection] si saliera de [source].
+  ///
+  /// Una decisión necesita saber cuál de sus dos ramas es; en los nodos con una
+  /// sola salida, "Sí" y "No" no significan nada.
+  String _labelFrom(DiagramNode source, Connection connection) {
+    final label = connection.label;
+    final isYes = FlowKeywords.isYesLabel(label);
+    final isNo = FlowKeywords.isNoLabel(label);
+    if (source.type != NodeType.decision) {
+      final hasBranches = source.type == NodeType.preparation ||
+          source.type == NodeType.loopLimit;
+      return (isYes || isNo) && !hasBranches ? '' : label;
+    }
+
+    final others = [
+      for (final c in connections)
+        if (c.source == source && c != connection) c.label,
+    ];
+    final hasYes = others.any(FlowKeywords.isYesLabel);
+    final hasNo = others.any(FlowKeywords.isNoLabel);
+    final isFree = isYes ? !hasYes : (isNo ? !hasNo : label.isNotEmpty);
+    if (isFree || (hasYes && hasNo)) return label;
+    final words = DiagramLanguageService().words;
+    return hasYes ? words.falseLabel : words.trueLabel;
+  }
+
   // Detectar si una conexión crea un ciclo (back-edge) en el grafo.
   // Detecta conexiones de retorno para ciclos while, do-while, etc.
   // Si ya existe un camino del target al source, crear esta conexión
@@ -78,7 +141,7 @@ mixin _EditorConnectionsMixin on _EditorScreenStateBase, _EditorHistoryMixin {
         connections.where((conn) => conn.source.id == from.id).toList();
 
     for (final conn in outConnections) {
-      if (_hasPathBetweenNodes(conn.target, to, Set.from(visited))) {
+      if (_hasPathBetweenNodes(conn.target, to, visited)) {
         return true;
       }
     }
