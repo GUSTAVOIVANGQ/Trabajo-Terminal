@@ -3,6 +3,10 @@ part of '../editor_screen.dart';
 /// Operaciones sobre nodos: agregar, editar, colorear, eliminar y zoom del lienzo.
 mixin _EditorNodesMixin
     on _EditorScreenStateBase, _EditorHistoryMixin, _EditorConnectionsMixin {
+  /// Si abajo está la barra de lo seleccionado o el aviso de conexión.
+  bool get _hasBottomBar =>
+      isConnecting || selectedNode != null || selectedConnection != null;
+
   void _zoomCanvas({required bool zoomIn}) {
     if (isConnecting) return;
 
@@ -32,9 +36,7 @@ mixin _EditorNodesMixin
     // El lienzo sigue por debajo de la barra de navegación del teléfono.
     final hidden = MediaQuery.of(context).padding.bottom;
     final size = Size(canvas.width, canvas.height - hidden);
-    final controls = _controlsOver(size,
-        withToolbar: !isConnecting &&
-            (selectedNode != null || selectedConnection != null));
+    final controls = _controlsOver(size, withToolbar: _hasBottomBar);
     final view = DiagramView.fit(
       nodes,
       Size(size.width, controls.bottom),
@@ -154,7 +156,7 @@ mixin _EditorNodesMixin
     if (canvas == null) return;
 
     // Lo nuevo queda seleccionado, así que aparecerá su barra.
-    final controls = _controlsOver(canvas, withToolbar: !isConnecting);
+    final controls = _controlsOver(canvas, withToolbar: true);
     final shown = view.reveal(
       NodePlacement.boundsOf(added),
       canvas: canvas,

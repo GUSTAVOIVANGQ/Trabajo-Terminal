@@ -384,26 +384,32 @@ mixin _EditorLayoutMixin
   }
 
   /// Aviso que se muestra mientras se está creando una conexión.
+  ///
+  /// Va en el lugar de la barra del nodo, que se oculta mientras tanto, y deja
+  /// pasar los toques: el nodo que se busca puede estar debajo.
   Widget _buildConnectingIndicator() {
     return Positioned(
-      top: 16,
-      left: 0,
-      right: 0,
-      child: Center(
-        child: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 8,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.blue.withOpacity(0.8),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            tr('Modo conexión: Toca otro nodo para conectar'),
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
+      bottom: 16 + MediaQuery.of(context).padding.bottom,
+      left: 16,
+      right: 16,
+      child: IgnorePointer(
+        child: Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 8,
+            ),
+            decoration: BoxDecoration(
+              color: Colors.blue.withOpacity(0.8),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              tr('Modo conexión: Toca otro nodo para conectar'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),
@@ -554,14 +560,11 @@ mixin _EditorLayoutMixin
 
   /// Botones flotantes de zoom, centrado, orden y cancelación de conexión.
   Widget _buildZoomControls() {
-    final isToolbarVisible =
-        !isConnecting && (selectedNode != null || selectedConnection != null);
-
     return AnimatedPadding(
       duration: const Duration(milliseconds: 250),
       curve: Curves.easeOutCubic,
-      padding: EdgeInsets.only(
-          bottom: isToolbarVisible ? _selectionToolbarSpace : 0),
+      padding:
+          EdgeInsets.only(bottom: _hasBottomBar ? _selectionToolbarSpace : 0),
       child: ZoomControls(
         key: _editorZoomKey,
         onZoomIn: currentScale >= _maxZoomScale

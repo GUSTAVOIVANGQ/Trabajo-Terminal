@@ -348,6 +348,91 @@ void main() {
       });
     });
 
+    group('aviso de modo conexión', () {
+      final notice = find.text('Modo conexión: Toca otro nodo para conectar');
+
+      /// Un inicio y un fin sueltos en una pantalla de teléfono.
+      Future<void> openPhone(WidgetTester tester) async {
+        tester.view.physicalSize = const Size(384, 832);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final date = DateTime(2026);
+        await open(
+          tester,
+          SavedDiagram(
+            name: 'prueba',
+            createdAt: date,
+            updatedAt: date,
+            nodes: [
+              for (final (i, id) in ['fin', 'inicio'].indexed)
+                DiagramNode(
+                    id: id,
+                    type: NodeType.terminal,
+                    position: Offset(40, 40 + 200.0 * i),
+                    text: i == 0 ? 'Fin' : 'Inicio'),
+            ],
+            connections: [],
+          ),
+        );
+      }
+
+      Rect onScreen(WidgetTester tester, String id) {
+        final view = canvas(tester);
+        final node = view.nodes.firstWhere((n) => n.id == id);
+        return tester.getTopLeft(find.byType(FlowDiagramCanvas)) +
+                view.panOffset +
+                node.position * view.scale &
+            node.size * view.scale;
+      }
+
+      Future<void> startConnecting(WidgetTester tester) async {
+        await tester.tapAt(onScreen(tester, 'inicio').center);
+        await settle(tester);
+        await tester.tap(find.byIcon(Icons.link));
+        await settle(tester);
+        expect(notice, findsOneWidget);
+      }
+
+      Future<void> expectConnects(WidgetTester tester, Offset target) async {
+        await tester.tapAt(target);
+        await settle(tester);
+        expect(shown(tester).source.id, 'inicio');
+        expect(shown(tester).target.id, 'fin');
+        expect(notice, findsNothing);
+      }
+
+      testWidgets('no tapa el nodo de arriba ni mueve los botones',
+          (tester) async {
+        await openPhone(tester);
+        await tester.tapAt(onScreen(tester, 'inicio').center);
+        await settle(tester);
+        final zoom = tester.getRect(find.byIcon(Icons.zoom_in));
+        await startConnecting(tester);
+        final target = onScreen(tester, 'fin');
+        expect(tester.getRect(notice).overlaps(target), isFalse);
+        expect(tester.getRect(find.byIcon(Icons.zoom_in)),
+            rectMoreOrLessEquals(zoom));
+        await expectConnects(tester, target.topCenter + const Offset(0, 8));
+      });
+
+      testWidgets('se puede tocar un nodo que está debajo', (tester) async {
+        await openPhone(tester);
+        await startConnecting(tester);
+        final under = tester.getCenter(notice);
+        await tester.tap(find.byIcon(Icons.close));
+        await settle(tester);
+        canvas(tester).onPanUpdate(DragUpdateDetails(
+            globalPosition: under,
+            delta: under - onScreen(tester, 'fin').center));
+        await settle(tester);
+        // El inicio quedó fuera de la vista, pero sigue seleccionado.
+        await tester.tap(find.byIcon(Icons.link));
+        await settle(tester);
+        expect(tester.getCenter(notice), under);
+        await expectConnects(tester, under);
+      });
+    });
+
     testWidgets('ordenar el diagrama se puede deshacer', (tester) async {
       await open(tester, diagram());
       List<Object?> state() => [
