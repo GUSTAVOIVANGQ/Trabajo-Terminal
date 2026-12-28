@@ -213,22 +213,34 @@ mixin _ResultsSharedWidgetsMixin on _CompilerResultsDialogStateBase {
         break;
     }
 
+    final nodeText = widget.result.nodeTextOf(error);
+    final line = error.location?.line ?? 1;
+
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
+      // Sin sombra: se vería a través del color y oscurecería el texto.
+      elevation: 0,
       color: color.withValues(alpha: 0.1),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(8),
+        side: BorderSide(color: color.withValues(alpha: 0.3)),
+      ),
       child: ListTile(
         leading: Icon(icon, color: color),
         title: Text(
           error.message,
           style: TextStyle(color: isDark ? Colors.white : Colors.black87),
         ),
-        subtitle: error.location != null
+        subtitle: nodeText != null
             ? Text(
-                tr('Nodo: {0} | Línea: {1}',
-                    [error.location!.nodeId ?? '-', error.location!.line]),
+                line > 1
+                    ? tr('En el nodo: {0} (línea {1})', [nodeText, line])
+                    : tr('En el nodo: {0}', [nodeText]),
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12,
-                  color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  color: isDark ? Colors.grey[300] : Colors.grey[800],
                 ),
               )
             : null,

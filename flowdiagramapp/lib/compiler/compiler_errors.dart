@@ -24,6 +24,15 @@ class SourceLocation {
     this.nodeName,
   });
 
+  /// La misma ubicación, con el texto del nodo en vez de su identificador.
+  SourceLocation named(String? name) => SourceLocation(
+        line: line,
+        column: column,
+        offset: offset,
+        nodeId: nodeId,
+        nodeName: name ?? nodeName,
+      );
+
   @override
   String toString() {
     if (nodeId != null) {
@@ -134,7 +143,10 @@ class CompilerError {
   }
 
   @override
-  String toString() {
+  String toString() => describe();
+
+  /// Describe el error; [nodeName] es el texto del nodo donde ocurrió.
+  String describe({String? nodeName}) {
     final buffer = StringBuffer();
 
     buffer.write('[${severity.prefix}] ');
@@ -143,7 +155,7 @@ class CompilerError {
     buffer.write(message);
 
     if (location != null) {
-      buffer.write(tr(' en {0}', [location]));
+      buffer.write(tr(' en {0}', [location!.named(nodeName)]));
     }
 
     if (problematicText != null) {

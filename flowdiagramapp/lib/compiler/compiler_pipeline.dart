@@ -128,6 +128,19 @@ class CompilationResult {
     this.messages = const [],
   });
 
+  /// Texto del nodo donde ocurrió [error], en un solo renglón.
+  String? nodeTextOf(CompilerError error) {
+    final id = error.location?.nodeId;
+    if (id == null) return null;
+    for (final node in lexicalResult?.nodeResults ?? const []) {
+      if (node.nodeId != id) continue;
+      final text =
+          node.originalText.trim().replaceAll(RegExp(r'\s*\n\s*'), '; ');
+      return text.isEmpty ? null : text;
+    }
+    return null;
+  }
+
   /// Generate a human-readable report
   String generateReport() {
     final buffer = StringBuffer();
@@ -163,7 +176,8 @@ class CompilationResult {
     if (errors.isNotEmpty) {
       buffer.writeln(tr('📋 ERRORES Y ADVERTENCIAS:'));
       for (final error in errors.all) {
-        buffer.writeln('   ${error.severity.emoji} ${error.toString()}');
+        buffer.writeln('   ${error.severity.emoji} '
+            '${error.describe(nodeName: nodeTextOf(error))}');
       }
       buffer.writeln('');
     }

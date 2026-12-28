@@ -85,7 +85,8 @@ const Map<String, String> servicesEnglish = {
   '📋 Log de Compilación': '📋 Compilation Log',
   '❌ Errores': '❌ Errors',
   '{0}: {1}ms': '{0}: {1}ms',
-  'Nodo: {0} | Línea: {1}': 'Node: {0} | Line: {1}',
+  'En el nodo: {0}': 'In node: {0}',
+  'En el nodo: {0} (línea {1})': 'In node: {0} (line {1})',
   'Código inyectado en OnlineGDB': 'Code inserted in OnlineGDB',
   'Cargando OnlineGDB…': 'Loading OnlineGDB…',
   'El código generado se insertará automáticamente':
