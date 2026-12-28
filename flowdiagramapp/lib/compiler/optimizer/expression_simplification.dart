@@ -44,6 +44,7 @@ extension _OptimizerSimplification on DiagramCodeOptimizer {
         isArray: stmt.isArray,
         arraySize: stmt.arraySize,
         innerDimensions: stmt.innerDimensions,
+        sizeExpressions: stmt.sizeExpressions,
         position: stmt.position,
         nodeId: stmt.nodeId,
       );

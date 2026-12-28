@@ -20,6 +20,7 @@ part 'code_generation/codegen_options.dart';
 part 'code_generation/flow_analysis.dart';
 part 'code_generation/function_checks.dart';
 part 'code_generation/array_checks.dart';
+part 'code_generation/array_sizes.dart';
 part 'code_generation/struct_checks.dart';
 part 'code_generation/node_code.dart';
 part 'code_generation/input_prompts.dart';
@@ -44,12 +45,16 @@ class _FunctionScope {
   /// Cadenas que se leen del teclado: necesitan memoria propia (char[]).
   final Set<String> textBuffers;
 
+  /// Arreglos que se declaran donde aparecen y no al principio.
+  final Set<String> inlineArrays;
+
   const _FunctionScope({
     required this.flow,
     required this.symbols,
     required this.returnType,
     required this.types,
     required this.textBuffers,
+    required this.inlineArrays,
   });
 
   /// Sentencia para terminar antes de llegar al final del código.
@@ -102,6 +107,7 @@ class AdvancedCodeGenerator {
     };
     for (final scope in scopes) {
       _checkCalls(scope, functionsByName);
+      _checkSizes(scope);
       _checkArrays(scope);
       _checkStructs(scope);
     }
@@ -184,6 +190,10 @@ class AdvancedCodeGenerator {
           returnType: returnTypes[unit.flow.functionName] ?? DataType.integer,
           types: _typesOf(unit, returnTypes, _structs),
           textBuffers: _textBuffersOf(unit),
+          inlineArrays: {
+            for (final declarator in _declaratorsOf(unit.flow))
+              if (declarator.isInline) declarator.name,
+          },
         ),
     ];
   }
@@ -274,6 +284,7 @@ class AdvancedCodeGenerator {
       buffer.writeln(tr('// Función: {0}', [scope.flow.functionName]));
     }
     buffer.writeln('${_signature(scope)} {');
+    final bodyStart = buffer.length;
 
     final declarations = _declarations(scope);
     if (declarations.isNotEmpty) {
@@ -285,6 +296,7 @@ class AdvancedCodeGenerator {
 
     _emitSequence(
         scope.flow.start, const _FlowContext(), buffer, options.indentation);
+    _checkArrayPlaces(scope, buffer.toString().substring(bodyStart));
 
     if (scope.flow.isMain) {
       if (!buffer
@@ -304,11 +316,13 @@ class AdvancedCodeGenerator {
     // La tabla de símbolos no guarda a qué apuntan ni qué estructura son.
     final written = {
       for (final d in declarators)
-        if ((d.isPointer || d.structName != null) && !d.isInline) d.name: d,
+        if ((d.isPointer || d.structName != null) &&
+            !scope.inlineArrays.contains(d.name))
+          d.name: d,
     };
     final declaredElsewhere = {
       for (final parameter in scope.flow.parameters) parameter.name,
-      for (final d in declarators.where((d) => d.isInline)) d.name,
+      ...scope.inlineArrays,
       ...written.keys,
       ...scope.textBuffers,
       for (final node in scope.flow.nodes)

@@ -77,6 +77,9 @@ extension _SemanticNodeAnalysis on DiagramSemanticAnalyzer {
   void _analyzeStatement(StatementNode stmt, String nodeId) {
     if (stmt is DeclarationStatementNode) {
       // Already handled in first pass
+      for (final size in stmt.sizeExpressions) {
+        _analyzeExpression(size, nodeId);
+      }
       if (stmt.initializer != null) {
         _analyzeExpression(stmt.initializer!, nodeId);
       }

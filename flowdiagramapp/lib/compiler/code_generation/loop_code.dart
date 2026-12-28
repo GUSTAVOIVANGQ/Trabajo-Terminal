@@ -19,11 +19,22 @@ extension _CodeGenLoops on AdvancedCodeGenerator {
                 node.metadata['loopType'] == 'while'));
   }
 
+  /// Si [text] son las tres partes de un for: "i = 0; i < n; i++".
+  ///
+  /// Varias declaraciones seguidas ("int n = 2; int v[n];") no lo son, ni
+  /// tampoco una estructura.
+  static bool _hasForParts(String text) {
+    final parts = text.split(';');
+    return parts.length == 3 &&
+        StructStatement.parse(text) == null &&
+        parts.skip(1).every((part) => FlowDeclarator.parse(part) == null);
+  }
+
   /// Variables que declara la cabecera de un for: "for (int i = 0; ...)".
   List<FlowDeclarator> _forDeclarators(DiagramNode node) {
     final text = _normalizeNodeText(node.text);
     final parts = _forText.firstMatch(text)?.group(1) ?? text;
-    if (';'.allMatches(parts).length != 2) return const [];
+    if (!_hasForParts(parts)) return const [];
     final declared = FlowDeclarator.parse(parts.split(';').first) ?? const [];
     return declared.every((d) => d.initializer != null) ? declared : const [];
   }
@@ -50,12 +61,7 @@ extension _CodeGenLoops on AdvancedCodeGenerator {
     final text = _normalizeNodeText(node.text);
 
     var parts = _forText.firstMatch(text)?.group(1);
-    // Los ";" de "struct Punto { int x; int y; }" no son los de un for.
-    if (parts == null &&
-        ';'.allMatches(text).length == 2 &&
-        StructStatement.parse(text) == null) {
-      parts = text;
-    }
+    if (parts == null && _hasForParts(text)) parts = text;
     if (parts != null) {
       // "int i = 0": si la variable también se usa fuera del ciclo, ya está
       // declarada al principio y aquí se crearía otra distinta.

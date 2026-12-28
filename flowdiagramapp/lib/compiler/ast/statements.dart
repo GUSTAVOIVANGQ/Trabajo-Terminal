@@ -49,6 +49,9 @@ class DeclarationStatementNode extends StatementNode {
 
   /// Tamaños que siguen al primero: [3] en "int m[2][3]".
   final List<int> innerDimensions;
+
+  /// Tamaños que no son un número: n en "int m[n][3]".
+  final List<ASTNode> sizeExpressions;
   final bool isPointer;
 
   const DeclarationStatementNode({
@@ -58,12 +61,13 @@ class DeclarationStatementNode extends StatementNode {
     this.isArray = false,
     this.arraySize,
     this.innerDimensions = const [],
+    this.sizeExpressions = const [],
     this.isPointer = false,
     required super.position,
     super.nodeId,
   });
 
-  /// Todos los tamaños; 0 si alguno no se escribió ("int v[]").
+  /// Todos los tamaños; 0 si alguno no es un número ("int v[]", "int v[n]").
   List<int> get arrayDimensions =>
       isArray ? [arraySize ?? 0, ...innerDimensions] : const [];
 
@@ -71,7 +75,8 @@ class DeclarationStatementNode extends StatementNode {
   T accept<T>(ASTVisitor<T> visitor) => visitor.visitDeclarationStatement(this);
 
   @override
-  List<ASTNode> get children => initializer != null ? [initializer!] : [];
+  List<ASTNode> get children =>
+      [...sizeExpressions, if (initializer != null) initializer!];
 
   @override
   String toTreeString([int indent = 0]) {
@@ -79,6 +84,9 @@ class DeclarationStatementNode extends StatementNode {
     final pointerStr = isPointer ? '*' : '';
     buffer.writeln(
         '${_indent(indent)}Declaration(${dataType.cRepresentation} $pointerStr$variableName)');
+    for (final size in sizeExpressions) {
+      buffer.write(size.toTreeString(indent + 1));
+    }
     if (initializer != null) {
       buffer.write(initializer!.toTreeString(indent + 1));
     }

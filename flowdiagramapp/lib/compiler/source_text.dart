@@ -60,6 +60,24 @@ int closingIndex(String text, int open) {
   return -1;
 }
 
+/// Lo que hay en los corchetes con que empieza [text]: "n" y "v[0]" en
+/// "[n][v[0]] = x".
+List<String> bracketTexts(String text) {
+  final texts = <String>[];
+  var start = 0;
+  while (true) {
+    while (start < text.length && text[start].trim().isEmpty) {
+      start++;
+    }
+    final close = start < text.length && text[start] == '['
+        ? closingIndex(text, start)
+        : -1;
+    if (close < 0) return texts;
+    texts.add(text.substring(start + 1, close).trim());
+    start = close + 1;
+  }
+}
+
 bool _isBalanced(String text) {
   var depth = 0;
   String? quote;

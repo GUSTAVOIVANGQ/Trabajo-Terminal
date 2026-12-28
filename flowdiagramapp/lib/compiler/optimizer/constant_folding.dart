@@ -33,6 +33,7 @@ extension _OptimizerConstantFolding on DiagramCodeOptimizer {
             isArray: decl.isArray,
             arraySize: decl.arraySize,
             innerDimensions: decl.innerDimensions,
+            sizeExpressions: decl.sizeExpressions,
             position: decl.position,
             nodeId: decl.nodeId,
           );
@@ -64,6 +65,7 @@ extension _OptimizerConstantFolding on DiagramCodeOptimizer {
         isArray: stmt.isArray,
         arraySize: stmt.arraySize,
         innerDimensions: stmt.innerDimensions,
+        sizeExpressions: stmt.sizeExpressions,
         position: stmt.position,
         nodeId: stmt.nodeId,
       );

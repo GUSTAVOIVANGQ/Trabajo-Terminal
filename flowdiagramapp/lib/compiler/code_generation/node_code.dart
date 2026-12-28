@@ -39,7 +39,8 @@ extension _CodeGenNodeCode on AdvancedCodeGenerator {
     if (declarators != null) {
       return [
         for (final declarator in declarators)
-          if (declarator.isInline)
+          if (declarator.isArray &&
+              _scope.inlineArrays.contains(declarator.name))
             declarator.initializer == null
                 ? '${declarator.declaration};'
                 : '${declarator.declaration} = ${_toC(declarator.initializer!)};'

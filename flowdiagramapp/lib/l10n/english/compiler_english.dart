@@ -418,4 +418,19 @@ const Map<String, String> compilerEnglish = {
       '"{0}" is not a pointer: in "{1}" use {0}.{2}.',
   '"{0}" no tiene el campo "{1}". Sus campos son: {2}.':
       '"{0}" has no field "{1}". Its fields are: {2}.',
+  // Tamaño de los arreglos
+  'El arreglo "{0}" necesita un tamaño mayor que cero, por ejemplo: {1}.':
+      'The array "{0}" needs a size greater than zero, for example: {1}.',
+  'El tamaño de "{0}" debe ser un número entero, pero es "{1}".':
+      'The size of "{0}" must be an integer, but it is "{1}".',
+  'Con valores iniciales, el tamaño de "{0}" debe ser un número. Escribe el número o asigna los valores después.':
+      'With initial values, the size of "{0}" must be a number. Write the number or assign the values afterwards.',
+  'La función "{0}" usa "{1}" como tamaño de "{2}". Escribe "{1}" como parámetro antes de "{2}".':
+      'The function "{0}" uses "{1}" as the size of "{2}". Write "{1}" as a parameter before "{2}".',
+  'El arreglo "{0}" se usa antes de declararse.':
+      'The array "{0}" is used before it is declared.',
+  'El arreglo "{0}" solo existe dentro de la decisión o el ciclo donde se declara. Decláralo antes.':
+      'The array "{0}" only exists inside the decision or loop where it is declared. Declare it earlier.',
+  '"{0}" todavía no tiene un valor cuando da el tamaño de "{1}". Asígnalo o léelo antes.':
+      '"{0}" does not have a value yet when it gives the size of "{1}". Assign it or read it first.',
 };

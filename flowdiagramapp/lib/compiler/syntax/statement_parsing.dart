@@ -159,11 +159,18 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
       bool isArray = false;
       int? arraySize;
       final innerDimensions = <int>[];
+      final sizeExpressions = <ASTNode>[];
 
       while (_match([TokenType.leftBracket])) {
-        final size = _check(TokenType.integerLiteral)
-            ? int.parse(_advance().lexeme)
-            : null;
+        int? size;
+        if (!_check(TokenType.rightBracket)) {
+          final expression = _parseExpression();
+          if (expression is IntegerLiteralNode) {
+            size = expression.value;
+          } else if (expression != null) {
+            sizeExpressions.add(expression);
+          }
+        }
         if (isArray) {
           innerDimensions.add(size ?? 0);
         } else {
@@ -197,6 +204,7 @@ extension _SyntaxStatementParsing on DiagramSyntaxAnalyzer {
         isArray: isArray,
         arraySize: arraySize,
         innerDimensions: innerDimensions,
+        sizeExpressions: sizeExpressions,
         isPointer: isPointer,
         position: varPosition,
         nodeId: _currentNodeId,

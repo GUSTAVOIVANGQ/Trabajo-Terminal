@@ -124,18 +124,22 @@ extension _LexerSymbolExtraction on DiagramLexicalAnalyzer {
           // Check for array brackets: name[size] or name[rows][columns]
           final dimensions = <int>[];
           while (j < tokens.length && tokens[j].type == TokenType.leftBracket) {
-            j++; // skip [
-            final hasSize =
-                j < tokens.length && tokens[j].type == TokenType.integerLiteral;
+            final open = j++;
+            final hasSize = j + 1 < tokens.length &&
+                tokens[j].type == TokenType.integerLiteral &&
+                tokens[j + 1].type == TokenType.rightBracket;
             dimensions.add(hasSize
                 ? (tokens[j].value as int?) ??
                     int.tryParse(tokens[j].lexeme) ??
                     0
                 : 0);
-            // Skip any remaining tokens until ]
-            while (
-                j < tokens.length && tokens[j].type != TokenType.rightBracket) {
-              j++;
+            // Skip any remaining tokens until its ]
+            var depth = 0;
+            for (j = open; j < tokens.length; j++) {
+              if (tokens[j].type == TokenType.leftBracket) depth++;
+              if (tokens[j].type == TokenType.rightBracket && --depth == 0) {
+                break;
+              }
             }
             if (j < tokens.length) j++; // skip ]
           }

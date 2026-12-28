@@ -163,8 +163,7 @@ const int textBufferSize = 100;
 
 /// Tamaños escritos en "[2][3]"; 0 si alguno no es un número.
 List<int> arraySizes(String dimensions) => [
-      for (final match in RegExp(r'\[([^\]]*)\]').allMatches(dimensions))
-        int.tryParse(match.group(1)!.trim()) ?? 0,
+      for (final size in bracketTexts(dimensions)) int.tryParse(size) ?? 0,
     ];
 
 /// Una sentencia que empieza con "struct": declara la estructura, variables
@@ -247,7 +246,7 @@ class FlowDeclarator {
   );
 
   static final RegExp _declarator = RegExp(
-      r'^(\**)\s*([A-Za-z_]\w*)\s*((?:\[[^\]]*\]\s*)*)(?:=(?!=)\s*(.+))?$',
+      r'^(\**)\s*([A-Za-z_]\w*)\s*((?:\[(?:[^\[\]]|\[[^\]]*\])*\]\s*)*)(?:=(?!=)\s*(.+))?$',
       dotAll: true);
 
   /// Interpreta una sentencia de declaración, o devuelve null si no lo es.

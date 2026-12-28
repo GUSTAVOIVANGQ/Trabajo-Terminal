@@ -380,6 +380,137 @@ void main() {
     });
   });
 
+  group('Arreglos con tamaño variable', () {
+    test('se declaran cuando ya se conoce el tamaño', () {
+      final code = _sequence([
+        'd:Leer n', 'p:int m[n][n], s = 1', 'p:float v[2 * n + 1]', //
+        'p:m[0][1] = s', 'p:v[n] = 1.5', 'd:Mostrar m[0][1], v[n]',
+      ]).code();
+      expect(
+          code,
+          contains('int n, s;\n'
+              'printf("Ingrese n: ");\n'
+              'scanf("%d", &n);\n'
+              'int m[n][n];\ns = 1;\n'
+              'float v[2 * n + 1];\n'
+              'm[0][1] = s;\nv[n] = 1.5;\n'
+              r'printf("%d %f\n", m[0][1], v[n]);'));
+    });
+
+    test('de textos, estructuras y punteros', () {
+      final code = _sequence([
+        'p:struct Punto { int x; }', 'p:int n = 2, x = 5', //
+        'p:cadena dias[n]', 'p:struct Punto ps[n]', 'p:int *p[n]',
+        'p:dias[0] = "Lunes"', 'p:ps[1].x = 3', 'p:p[0] = &x',
+        'd:Mostrar dias[0], ps[1].x',
+      ]).code();
+      expect(
+          code,
+          contains('char dias[n][100];\nstruct Punto ps[n];\nint *p[n];\n'
+              'strcpy(dias[0], "Lunes");\nps[1].x = 3;\n'));
+      expect(code, contains(r'printf("%s %d\n", dias[0], ps[1].x);'));
+    });
+
+    test('el tamaño puede salir de otro arreglo o de una función', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int a[2]', 'p1': 'a[0] = 3', //
+        'p2': 'int v[a[0]], w[Doble(a[0])][2]', 'p3': 'w[v[0]][1] = 1',
+        't1': 'Fin',
+        't2': 'Inicio Doble(int k)', 'd1': 'Retornar 2 * k', 't3': 'Fin Doble',
+      }, 't0>p0 p0>p1 p1>p2 p2>p3 p3>t1 t2>d1 d1>t3')
+          .code();
+      expect(code, contains('int a[2];\na[0] = 3;'));
+      expect(code, contains('int v[a[0]];\nint w[Doble(a[0])][2];'));
+    });
+
+    test('se recorren con un for y en un nodo de preparación', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'h0': 'int n = 3; int v[n];', //
+        'h1': 'int i = 0; i < n; i++', 'p1': 'v[i] = i', 'd0': 'Mostrar v[2]',
+        't1': 'Fin',
+      }, 't0>h0 h0>h1 h1>p1:Sí p1>h1 h1>d0:No d0>t1')
+          .code();
+      expect(
+          code,
+          contains('int n;\nn = 3;\nint v[n];\n'
+              'for (int i = 0; i < n; i++) {\nv[i] = i;\n}\n'));
+    });
+
+    test('se envían a una función con su tamaño', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int n = 2, s', 'p1': 'int m[n][n]', //
+        'p2': 's = Ultimo(n, m)', 't1': 'Fin',
+        't2': 'Inicio Ultimo(int k, int a[k][k])', 'p3': 'int copia[k]',
+        'p4': 'copia[0] = a[k - 1][k - 1]', 'd1': 'Retornar copia[0]',
+        't3': 'Fin Ultimo',
+      }, 't0>p0 p0>p1 p1>p2 p2>t1 t2>p3 p3>p4 p4>d1 d1>t3')
+          .code();
+      expect(code, contains('int Ultimo(int k, int a[k][k]) {\nint copia[k];'));
+    });
+
+    test('el mismo nombre en cada rama de una decisión', () {
+      final code = _Diagram({
+        't0': 'Inicio', 'p0': 'int n = 3', 'q': 'n > 2', //
+        'p1': 'int v[n]\nv[0] = 5', 'p2': 'int v[2]\nv[1] = 6', 't1': 'Fin',
+      }, 't0>p0 p0>q q>p1:Sí q>p2:No p1>t1 p2>t1')
+          .code();
+      expect(
+          code,
+          contains('int n;\nn = 3;\nif (n > 2) {\nint v[n];\nv[0] = 5;\n}\n'
+              'else {\nint v[2];\nv[1] = 6;\n}'));
+    });
+
+    List<String> errors(_Diagram diagram) => [
+          for (final error in diagram.compile().errors.all)
+            if (error.severity.name == 'error') error.message,
+        ];
+
+    for (final MapEntry(key: steps, value: message) in {
+      ['p:int v[n]']: 'Variable no declarada: n',
+      ['p:int n', 'p:int v[n]']: '"n" todavía no tiene un valor',
+      ['p:int v[n]', 'p:int n = 3']: '"n" todavía no tiene un valor',
+      ['p:int v[n]', 'd:Leer n']: '"n" todavía no tiene un valor',
+      ['p:float n = 3', 'p:int v[n]']: 'debe ser un número entero, pero es "n"',
+      ['p:int v[2.5]']: 'debe ser un número entero, pero es "2.5"',
+      ['p:int a[2]', 'p:int v[a]']: 'debe ser un número entero, pero es "a"',
+      ['p:int n = 2', 'p:int v[n] = {1, 2}']: 'Con valores iniciales',
+      ['p:int v[0]']: 'por ejemplo: int v[5].',
+      ['p:int v[]']: 'por ejemplo: int v[5].',
+      ['p:int m[][] = {{1, 2}}']: 'por ejemplo: int m[][5].',
+      ['p:int n = 2', 'p:int m[n][n]', 'p:m[0] = 1']: 'usa m[fila][columna]',
+      ['p:int n = 2', 'p:int v[n]', 'p:int v[n]']: 'ya ha sido declarada',
+      ['p:int n = 2', 'p:v[0] = 1', 'p:int v[n]']: 'se usa antes de declararse',
+    }.entries) {
+      test('avisa en ${steps.map((s) => s.substring(2)).join(' → ')}', () {
+        expect(errors(_sequence(steps)), [contains(message)]);
+      });
+    }
+
+    test('avisa si se usa fuera de la decisión donde se declara', () {
+      for (final declaration in ['int v[n]', 'int v[2] = {1, 2}']) {
+        final diagram = _Diagram({
+          't0': 'Inicio', 'p0': 'int n = 3', 'q': 'n > 2', //
+          'p1': declaration, 'p2': 'n = 1', 'd0': 'Mostrar v[0]', 't1': 'Fin',
+        }, 't0>p0 p0>q q>p1:Sí q>p2:No p1>d0 p2>d0 d0>t1');
+        expect(errors(diagram), [contains('solo existe dentro de la decisión')],
+            reason: declaration);
+      }
+    });
+
+    test('avisa si a un parámetro le falta su tamaño', () {
+      _Diagram function(String parameters) => _Diagram({
+            't0': 'Inicio', 't1': 'Fin', //
+            't2': 'Inicio Uno($parameters)', 'd1': 'Retornar a[0][0]',
+            't3': 'Fin Uno',
+          }, 't0>t1 t2>d1 d1>t3');
+      expect(errors(function('int a[k][k], int k')),
+          [contains('Escribe "k" como parámetro antes de "a"')]);
+      expect(errors(function('int a[][]')),
+          [contains('por ejemplo: int a[][5].')]);
+      expect(errors(function('int k, int a[][k]')), isEmpty);
+    });
+  });
+
   group('Índices de los arreglos', () {
     const declare = 'int v[5], m[2][2], c[2][2][2], x = 1, i = 0\n'
         'char texto[20], nombres[3][20]\ncadena dias[2]\nint *p = v';
