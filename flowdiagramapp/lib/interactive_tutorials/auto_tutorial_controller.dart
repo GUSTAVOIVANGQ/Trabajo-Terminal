@@ -54,12 +54,16 @@ class AutoTutorialController extends ChangeNotifier {
   /// Tracks the current step index internally for auto-advance logic.
   int _currentInternalStep = 0;
 
+  /// Último paso cuya acción ya se hizo. Al reanudar no se repite.
+  int _lastActionStep = -1;
+
   Future<void> startTutorial(
     AutoTutorialDefinition definition,
     BuildContext context,
   ) async {
     _cancelPendingTimers();
     _currentInternalStep = 0;
+    _lastActionStep = -1;
     _state = AutoTutorialState(
       activeTutorial: definition,
       currentStepIndex: 0,
@@ -246,26 +250,32 @@ class AutoTutorialController extends ChangeNotifier {
       return;
     }
 
+    if (_lastActionStep == stepIndex) {
+      _scheduleAdvanceAfterAction();
+      return;
+    }
+
     // Schedule the action after the specified delay
     _actionTimer = Timer(
       Duration(milliseconds: step.autoActionDelayMs),
       () async {
         if (_disposed || _state.isPaused) return;
+        _lastActionStep = stepIndex;
         await _executeAction(step);
 
-        // After executing the action, auto-advance to next step
-        if (!_disposed && !_state.isPaused) {
-          _autoAdvanceTimer = Timer(
-            const Duration(milliseconds: 1200),
-            () {
-              if (!_disposed && !_state.isPaused) {
-                _advanceToNextStep();
-              }
-            },
-          );
-        }
+        // Si mientras tanto se avanzó, el paso nuevo tiene su propio tiempo.
+        if (_currentInternalStep == stepIndex) _scheduleAdvanceAfterAction();
       },
     );
+  }
+
+  /// Deja ver el resultado de la acción antes de pasar al siguiente paso.
+  void _scheduleAdvanceAfterAction() {
+    if (_disposed || _state.isPaused) return;
+    _autoAdvanceTimer?.cancel();
+    _autoAdvanceTimer = Timer(const Duration(milliseconds: 1200), () {
+      if (!_disposed && !_state.isPaused) _advanceToNextStep();
+    });
   }
 
   void _onFinish() {
