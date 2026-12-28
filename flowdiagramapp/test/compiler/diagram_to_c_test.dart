@@ -365,6 +365,75 @@ void main() {
     });
   });
 
+  group('Índices de los arreglos', () {
+    const declare = 'int v[5], m[2][2], c[2][2][2], x = 1, i = 0\n'
+        'char texto[20], nombres[3][20]\ncadena dias[2]\nint *p = v';
+
+    List<String> errors(String text) {
+      final type = RegExp(r'^(Leer|Mostrar)').hasMatch(text)
+          ? 'd'
+          : text.endsWith('?')
+              ? 'q'
+              : 'p';
+      final result = _Diagram({
+        't0': 'Inicio', 'p0': declare, '${type}1': text, 't1': 'Fin', //
+      }, 't0>p0 p0>${type}1 ${type}1>t1')
+          .compile();
+      return [
+        for (final error in result.errors.all)
+          if (error.severity.name == 'error') error.message,
+      ];
+    }
+
+    const wrong = {
+      'm[0] = 3': 'usa m[fila][columna]',
+      'm = 3': 'usa m[fila][columna]',
+      'x = x + m[i]': 'usa m[fila][columna]',
+      'int suma = m[0] * 2': 'usa m[fila][columna]',
+      'm[0]++': 'usa m[fila][columna]',
+      'm[0][1][1] = 2': 'usa m[fila][columna]',
+      'Leer m[0]': 'usa m[fila][columna]',
+      'Mostrar m[0][0][0]': 'usa m[fila][columna]',
+      '¿m[i] > 3?': 'usa m[fila][columna]',
+      'v = 3': 'usa v[posición]',
+      'v += 3': 'usa v[posición]',
+      'x = v[m[0]]': 'usa m[fila][columna]',
+      'Leer x, v': 'usa v[posición]',
+      'v[0][1] = 2': 'usa v[posición]',
+      'c[0][1] = 2': 'usa 3 índices',
+      'Leer nombres': 'usa nombres[posición]',
+      'dias = "Lunes"': 'usa dias[posición]',
+      'x[0] = 2': '"x" no es un arreglo',
+      'Mostrar x[i]': '"x" no es un arreglo',
+    };
+    wrong.forEach((text, message) {
+      test('avisa en $text', () {
+        expect(errors(text), [contains(message)]);
+      });
+    });
+
+    for (final text in [
+      'm[0][1] = m[i][x] + v[m[0][0]]',
+      'v[x + 1] = c[0][1][i]',
+      'p = m[0]',
+      'p = v',
+      'p[2] = 4',
+      'x = *(v + i)',
+      'x = *v + 2',
+      'x = p == v',
+      'x = sizeof(m) / sizeof(m[0])',
+      'x = strlen(nombres[0])',
+      'nombres[0] = "Ana"',
+      'nombres[0][1] = \'a\'',
+      'texto = "m[0]"',
+      'Leer texto, nombres[0], dias[1], m[0][0]',
+      'Mostrar "v[0][0]", v, m[0], nombres[1], texto',
+      '¿m[0][1] > v[0] && x < 3?',
+    ]) {
+      test('acepta $text', () => expect(errors(text), isEmpty));
+    }
+  });
+
   group('Mensajes que piden los datos', () {
     String read(String data, {String declare = 'int x, y', String? before}) =>
         _Diagram({

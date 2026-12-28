@@ -232,8 +232,12 @@ class _CompilerResultsDialogState extends _CompilerResultsDialogStateBase
           bottomRight: Radius.circular(16),
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.end,
+      width: double.infinity,
+      // En varios renglones si la letra es grande y no caben juntos.
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        spacing: 12,
+        runSpacing: 8,
         children: [
           if (showInsertCode)
             OutlinedButton.icon(
@@ -259,7 +263,6 @@ class _CompilerResultsDialogState extends _CompilerResultsDialogStateBase
               icon: const Icon(Icons.description),
               label: Text(tr('Copiar Reporte')),
             ),
-          const SizedBox(width: 12),
           FilledButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(tr('Cerrar')),

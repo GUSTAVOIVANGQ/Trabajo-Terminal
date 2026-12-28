@@ -378,4 +378,14 @@ const Map<String, String> compilerEnglish = {
   'Sí': 'Yes',
   'No': 'No',
   'Ingrese {0}: ': 'Enter {0}: ',
+  '"{0}" no es un arreglo, pero "{1}" lo usa con corchetes. Decláralo con su tamaño, por ejemplo: {2} {0}[5].':
+      '"{0}" is not an array, but "{1}" uses it with brackets. Declare it with its size, for example: {2} {0}[5].',
+  '"{0}" es un arreglo: en "{1}" usa {0}[posición].':
+      '"{0}" is an array: in "{1}" use {0}[position].',
+  '"{0}" es una lista de textos: en "{1}" usa {0}[posición].':
+      '"{0}" is a list of texts: in "{1}" use {0}[position].',
+  '"{0}" es una matriz: en "{1}" usa {0}[fila][columna].':
+      '"{0}" is a matrix: in "{1}" use {0}[row][column].',
+  '"{0}" tiene {2} dimensiones: en "{1}" usa {2} índices.':
+      '"{0}" has {2} dimensions: in "{1}" use {2} indexes.',
 };

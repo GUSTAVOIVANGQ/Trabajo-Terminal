@@ -18,6 +18,7 @@ import '../l10n/app_text.dart';
 part 'code_generation/codegen_options.dart';
 part 'code_generation/flow_analysis.dart';
 part 'code_generation/function_checks.dart';
+part 'code_generation/array_checks.dart';
 part 'code_generation/node_code.dart';
 part 'code_generation/input_prompts.dart';
 part 'code_generation/control_flow_code.dart';
@@ -90,6 +91,7 @@ class AdvancedCodeGenerator {
     };
     for (final scope in scopes) {
       _checkCalls(scope, functionsByName);
+      _checkArrays(scope);
     }
     final body = StringBuffer();
 

@@ -172,6 +172,16 @@ mixin _ResultsOverviewTabMixin
             const SizedBox(height: 16),
           ],
 
+          // Primero los errores: es lo que hay que corregir.
+          if (errors.hasErrors) ...[
+            _buildSectionTitle(tr('❌ Errores'), theme),
+            const SizedBox(height: 12),
+            ...errors
+                .getBySeverity(CompilerSeverity.error)
+                .map((e) => _buildErrorCard(e, isDark)),
+            const SizedBox(height: 24),
+          ],
+
           // Metrics cards
           _buildSectionTitle(tr('📊 Métricas de Compilación'), theme),
           const SizedBox(height: 12),
@@ -283,16 +293,6 @@ mixin _ResultsOverviewTabMixin
               }).toList(),
             ),
           ),
-
-          // Errors section
-          if (errors.hasErrors) ...[
-            const SizedBox(height: 24),
-            _buildSectionTitle(tr('❌ Errores'), theme),
-            const SizedBox(height: 12),
-            ...errors
-                .getBySeverity(CompilerSeverity.error)
-                .map((e) => _buildErrorCard(e, isDark)),
-          ],
 
           // Warnings section
           if (errors.warningCount > 0) ...[
