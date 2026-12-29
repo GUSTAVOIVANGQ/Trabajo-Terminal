@@ -59,11 +59,6 @@ class ThemeSettingsScreen extends StatelessWidget {
                       ),
                       _buildFeatureItem(
                         context,
-                        Icons.bar_chart,
-                        tr('Colores de gráficos y métricas'),
-                      ),
-                      _buildFeatureItem(
-                        context,
                         Icons.text_fields,
                         tr('Colores de texto y bordes'),
                       ),

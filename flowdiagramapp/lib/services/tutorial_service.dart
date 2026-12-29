@@ -103,7 +103,7 @@ class TutorialService {
     return TutorialPage(
       id: 'welcome',
       title: tr('¡Bienvenido a FlowCode!'),
-      subtitle: tr('Aprende a crear algoritmos de forma visual'),
+      subtitle: tr('Crea algoritmos de forma visual'),
       category: TutorialCategory.welcome,
       estimatedMinutes: 3,
       steps: [
@@ -128,13 +128,13 @@ class TutorialService {
           ],
         ),
         TutorialStep(
-          title: tr('Taxonomía de Bloom - Nivel: Comprensión'),
+          title: tr('Qué cubre esta guía'),
           description: tr(
-              'Esta aplicación te ayudará a COMPRENDER los conceptos básicos de programación. Aprenderás a:\n\n• Identificar diferentes tipos de operaciones\n• Distinguir entre estructuras de control\n• Comparar diferentes enfoques algorítmicos\n• Explicar el flujo de ejecución'),
+              'Cómo representar un algoritmo con FlowCode:\n\n• Tipos de operaciones\n• Estructuras de control\n• Distintos enfoques para un mismo problema\n• El flujo de ejecución'),
           keyPoints: [
-            tr('Identificar: Reconocer símbolos y su función'),
-            tr('Distinguir: Diferenciar tipos de operaciones'),
-            tr('Comparar: Analizar diferentes soluciones'),
+            tr('Símbolos y su función'),
+            tr('Tipos de operaciones'),
+            tr('Distintas soluciones'),
           ],
         ),
         TutorialStep(
@@ -142,7 +142,7 @@ class TutorialService {
           description: tr(
               'A continuación, explorarás los conceptos básicos y cada tipo de nodo disponible. ¡Tómate tu tiempo y practica!'),
           keyPoints: [
-            tr('Aprende a tu propio ritmo'),
+            tr('Avanza a tu ritmo'),
             tr('Practica con ejemplos'),
             tr('Consulta el tutorial cuando lo necesites'),
           ],
@@ -765,7 +765,7 @@ class TutorialService {
         TutorialStep(
           title: tr('Compara Diagrama vs Código'),
           description: tr(
-              'Aprende a relacionar:\n\n• Símbolos → Estructuras de control\n• Conexiones → Flujo de ejecución\n• Decisiones → Condicionales\n• Bucles → Ciclos repetitivos'),
+              'Relación entre diagrama y código:\n\n• Símbolos → Estructuras de control\n• Conexiones → Flujo de ejecución\n• Decisiones → Condicionales\n• Bucles → Ciclos repetitivos'),
           keyPoints: [
             tr('Relación uno a uno'),
             tr('Misma lógica'),

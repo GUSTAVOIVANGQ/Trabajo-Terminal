@@ -342,7 +342,7 @@ class AuthService {
         await _firestore.collection('users').doc(authUser.uid).delete();
       } catch (_) {}
 
-      onProgress?.call(tr('Eliminando métricas...'));
+      onProgress?.call(tr('Eliminando datos de uso...'));
       try {
         await _firestore.collection('user_metrics').doc(authUser.uid).delete();
       } catch (_) {}

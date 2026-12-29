@@ -109,8 +109,8 @@ const Map<String, String> tutorialsEnglish = {
   'Puntos Clave': 'Key Points',
   'Ejemplo': 'Example',
   'Finalizar': 'Finish',
-  'Aprende a crear algoritmos de forma visual':
-      'Learn to create algorithms visually',
+  'Crea algoritmos de forma visual':
+      'Create algorithms visually',
   '¿Qué es un diagrama de flujo?': 'What is a flowchart?',
   'Un diagrama de flujo es una representación visual de un algoritmo o proceso. Utiliza símbolos estándar conectados por flechas para mostrar el orden de las operaciones.':
       'A flowchart is a visual representation of an algorithm or process. It uses standard symbols connected by arrows to show the order of the operations.',
@@ -121,20 +121,20 @@ const Map<String, String> tutorialsEnglish = {
   'Con esta aplicación podrás:\n\n• Diseñar algoritmos usando símbolos visuales\n• Generar código en lenguaje C automáticamente\n• Validar la estructura de tus diagramas\n• Guardar y cargar tus proyectos':
       'With this app you can:\n\n• Design algorithms using visual symbols\n• Generate C code automatically\n• Validate the structure of your diagrams\n• Save and load your projects',
   'Validación en tiempo real': 'Real-time validation',
-  'Taxonomía de Bloom - Nivel: Comprensión':
-      'Bloom\'s Taxonomy - Level: Understanding',
-  'Esta aplicación te ayudará a COMPRENDER los conceptos básicos de programación. Aprenderás a:\n\n• Identificar diferentes tipos de operaciones\n• Distinguir entre estructuras de control\n• Comparar diferentes enfoques algorítmicos\n• Explicar el flujo de ejecución':
-      'This app will help you UNDERSTAND the basic concepts of programming. You will learn to:\n\n• Identify different types of operations\n• Distinguish between control structures\n• Compare different algorithmic approaches\n• Explain the flow of execution',
-  'Identificar: Reconocer símbolos y su función':
-      'Identify: Recognize symbols and what they do',
-  'Distinguir: Diferenciar tipos de operaciones':
-      'Distinguish: Tell types of operations apart',
-  'Comparar: Analizar diferentes soluciones':
-      'Compare: Analyze different solutions',
+  'Qué cubre esta guía':
+      'What this guide covers',
+  'Cómo representar un algoritmo con FlowCode:\n\n• Tipos de operaciones\n• Estructuras de control\n• Distintos enfoques para un mismo problema\n• El flujo de ejecución':
+      'How to represent an algorithm with FlowCode:\n\n• Types of operations\n• Control structures\n• Different approaches to the same problem\n• The flow of execution',
+  'Símbolos y su función':
+      'Symbols and what they do',
+  'Tipos de operaciones':
+      'Types of operations',
+  'Distintas soluciones':
+      'Different solutions',
   '¿Listo para empezar?': 'Ready to start?',
   'A continuación, explorarás los conceptos básicos y cada tipo de nodo disponible. ¡Tómate tu tiempo y practica!':
       'Next, you will explore the basic concepts and each type of node available. Take your time and practice!',
-  'Aprende a tu propio ritmo': 'Learn at your own pace',
+  'Avanza a tu ritmo': 'Go at your own pace',
   'Practica con ejemplos': 'Practice with examples',
   'Consulta el tutorial cuando lo necesites':
       'Check the tutorial whenever you need it',
@@ -431,8 +431,8 @@ const Map<String, String> tutorialsEnglish = {
   'Diagrama: "Leer edad"\nCódigo:\nprintf("Ingrese edad: ");\nscanf("%d", &edad);':
       'Diagram: "Read age"\nCode:\nprintf("Enter age: ");\nscanf("%d", &age);',
   'Compara Diagrama vs Código': 'Compare Diagram and Code',
-  'Aprende a relacionar:\n\n• Símbolos → Estructuras de control\n• Conexiones → Flujo de ejecución\n• Decisiones → Condicionales\n• Bucles → Ciclos repetitivos':
-      'Learn to relate:\n\n• Symbols → Control structures\n• Connections → Flow of execution\n• Decisions → Conditionals\n• Loops → Repeated cycles',
+  'Relación entre diagrama y código:\n\n• Símbolos → Estructuras de control\n• Conexiones → Flujo de ejecución\n• Decisiones → Condicionales\n• Bucles → Ciclos repetitivos':
+      'How diagram and code relate:\n\n• Symbols → Control structures\n• Connections → Flow of execution\n• Decisions → Conditionals\n• Loops → Repeated cycles',
   'Relación uno a uno': 'One-to-one relation',
   'Misma lógica': 'Same logic',
   'Diferente representación': 'Different representation',

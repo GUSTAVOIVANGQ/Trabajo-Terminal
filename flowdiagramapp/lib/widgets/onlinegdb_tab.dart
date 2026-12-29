@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../l10n/app_text.dart';
 
@@ -94,6 +95,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
             _waitForEditor();
           },
           onPageFinished: (_) => _showEditor(),
+          onNavigationRequest: _onNavigation,
           onWebResourceError: (err) {
             if (err.isForMainFrame != true || !mounted) return;
             _editorTimer?.cancel();
@@ -105,6 +107,21 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
         ),
       )
       ..loadRequest(Uri.parse(_url));
+  }
+
+  /// Deja en la pestaña solo las páginas de OnlineGDB; lo demás (un anuncio
+  /// tocado) se abre en el navegador para no perder el editor.
+  NavigationDecision _onNavigation(NavigationRequest request) {
+    final uri = Uri.tryParse(request.url);
+    if (!request.isMainFrame || uri == null || !uri.scheme.startsWith('http')) {
+      return NavigationDecision.navigate;
+    }
+    if (uri.host == 'onlinegdb.com' || uri.host.endsWith('.onlinegdb.com')) {
+      return NavigationDecision.navigate;
+    }
+    launchUrl(uri, mode: LaunchMode.externalApplication)
+        .catchError((_) => false);
+    return NavigationDecision.prevent;
   }
 
   // ── Editor listo ─────────────────────────────────────────────────────────
@@ -147,64 +164,21 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
 
   // ── UI cleanup ────────────────────────────────────────────────────────────
 
+  /// Quita los menús del sitio para que el editor quepa en el teléfono. Los
+  /// anuncios se dejan como los muestra OnlineGDB.
   static const _hideUiJs = r'''
 (function() {
-  /* ── CSS: baseline rules ── */
   var css =
     '.navbar,.navbar-default,nav.navbar{display:none!important}' +
     'footer,.footer{display:none!important}' +
     '#left-component{display:none!important}' +
     '#right-component{left:0!important;width:100%!important}' +
-    '#ad_unit_bottom_wrapper,#ad_unit_bottom{display:none!important;height:0!important;overflow:hidden!important}' +
-    '#ad_wrapper,#sidebar_adunit_wrapper,.right-sidebar{display:none!important}' +
-    'iframe[id*="google_ads_iframe"]{display:none!important}' +
-    '[class*="adsbygoogle"],[id*="div-gpt"]{display:none!important}' +
     'body{padding-top:0!important;margin-top:0!important}' +
     '#main-content,.main-content{margin-top:0!important;padding-top:0!important}';
 
   var s = document.createElement('style');
   s.innerHTML = css;
   document.head.appendChild(s);
-
-  /* ── JS: force-hide helper ── */
-  function killAd(el) {
-    if (!el || !el.style) return;
-    el.style.setProperty('display',    'none',   'important');
-    el.style.setProperty('visibility', 'hidden', 'important');
-    el.style.setProperty('height',     '0',      'important');
-    el.style.setProperty('min-height', '0',      'important');
-    el.style.setProperty('overflow',   'hidden', 'important');
-  }
-
-  var AD_IDS = [
-    'ad_unit_bottom_wrapper',
-    'ad_unit_bottom',
-    'ad_wrapper',
-    'sidebar_adunit_wrapper'
-  ];
-
-  /* Kill all known ad slots and attach a MutationObserver to each */
-  function nuke() {
-    AD_IDS.forEach(function(id) {
-      var el = document.getElementById(id);
-      if (!el) return;
-      killAd(el);
-      if (!el._adKilled) {
-        el._adKilled = true;
-        /* React instantly when jQuery .show() writes inline style */
-        new MutationObserver(function() { killAd(el); })
-          .observe(el, { attributes: true, attributeFilter: ['style','class'] });
-      }
-    });
-    /* Google Ads iframes */
-    document.querySelectorAll('iframe[id*="google_ads_iframe"]').forEach(function(f) {
-      killAd(f); if (f.parentElement) killAd(f.parentElement);
-    });
-  }
-
-  nuke();
-  /* Poll every 500 ms — catches ads injected after page-load */
-  setInterval(nuke, 500);
 })();
 ''';
 
@@ -238,16 +212,6 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
   var attempts = 0;
   var maxAttempts = 60;
 
-  function killBottomAd() {
-    var adEl = document.getElementById('ad_unit_bottom_wrapper');
-    if (adEl) {
-      adEl.style.setProperty('display',    'none',   'important');
-      adEl.style.setProperty('height',     '0',      'important');
-      adEl.style.setProperty('min-height', '0',      'important');
-      adEl.style.setProperty('overflow',   'hidden', 'important');
-    }
-  }
-
   var timer = setInterval(function() {
     attempts++;
     try {
@@ -259,15 +223,12 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
         aceEditor.setValue(code, -1);
 
         // 2. Switch to Interactive Console
-        //    input_method_handler('interactive') calls jQuery .show() on the
-        //    bottom ad wrapper — so we immediately re-hide it after.
         if (typeof input_method_handler === 'function') {
           input_method_handler('interactive');
         } else {
           var radio = document.getElementById('input_method_interactive');
           if (radio) radio.click();
         }
-        killBottomAd();
 
         // 3. Auto-run
         var runBtn = document.getElementById('control-btn-run');

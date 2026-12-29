@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Permiso de internet (requerido para WebView y Firebase) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -12,6 +13,15 @@
     <!-- Permisos para Android 13+ (API 33+) - Permisos granulares para medios -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     
+    <!-- Sin publicidad propia: se quita el ID de publicidad que agrega
+         Firebase Analytics. -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
+        tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
+        tools:node="remove" />
+
     <application
         android:label="FlowCode"
         android:name="${applicationName}"
@@ -39,6 +49,16 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Telemetría y reportes de fallos empiezan apagados; los activa el
+             usuario desde su perfil. -->
+        <meta-data android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data android:name="firebase_crashlytics_collection_enabled"
+            android:value="false" />
+        <meta-data android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

@@ -112,7 +112,7 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                   tr('Se eliminarán permanentemente:\n'
                       '• Tu cuenta de usuario\n'
                       '• Todos tus diagramas sincronizados\n'
-                      '• Tus métricas y progreso\n'
+                      '• Tus datos de uso\n'
                       '• Todos los datos asociados'),
                 ),
                 const SizedBox(height: 16),
@@ -175,6 +175,9 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                         progressMessage = tr('Iniciando...');
                       });
 
+                      // Se lee antes: al borrar la cuenta ya no hay usuario.
+                      final userId = _authService.currentUser?.uid;
+
                       try {
                         await _authService.deleteAccountAndAllData(
                           password: passwordController.text,
@@ -188,7 +191,6 @@ mixin _ProfileAccountMixin on _ProfileScreenStateBase {
                         );
 
                         // Eliminar datos locales también
-                        final userId = _authService.currentUser?.uid;
                         if (userId != null) {
                           await _databaseService.deleteDiagramsByUser(userId);
                         }

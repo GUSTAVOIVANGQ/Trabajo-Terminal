@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import '../models/flow_keywords.dart';
 import '../services/diagram_language_service.dart';
+import 'about_screen.dart';
 import 'profile_screen.dart';
 import 'help_screen.dart';
 import 'privacy_notice_screen.dart';
@@ -100,22 +100,8 @@ class SettingsScreen extends StatelessWidget {
                   _buildListItem(
                     context,
                     icon: Icons.info_outline,
-                    title: tr('Acerca de Flowcode'),
-                    onTap: () async {
-                      final info = await PackageInfo.fromPlatform();
-                      if (!context.mounted) return;
-                      showAboutDialog(
-                        context: context,
-                        applicationName: 'Flowcode',
-                        applicationVersion: info.version,
-                        applicationIcon: const Icon(Icons.account_tree,
-                            size: 48, color: Colors.deepPurple),
-                        children: [
-                          Text(tr(
-                              'Aplicación para crear diagramas de flujo educativos.')),
-                        ],
-                      );
-                    },
+                    title: tr('Acerca de FlowCode'),
+                    destination: const AboutScreen(),
                   ),
                 ],
               ),

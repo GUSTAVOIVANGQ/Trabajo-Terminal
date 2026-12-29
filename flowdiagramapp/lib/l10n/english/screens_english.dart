@@ -132,16 +132,29 @@ const Map<String, String> screensEnglish = {
   'Privacidad': 'Privacy',
   'Soporte e información': 'Support and information',
   'Ayuda y Preguntas frecuentes': 'Help and FAQ',
-  'Acerca de Flowcode': 'About Flowcode',
-  'Aplicación para crear diagramas de flujo educativos.':
-      'App for creating educational flowcharts.',
+  'Acerca de FlowCode': 'About FlowCode',
+  'Versión {0}':
+      'Version {0}',
+  'Herramienta técnica de apoyo para diseñar diagramas de flujo ISO 5807 y generar código C.':
+      'A technical support tool to design ISO 5807 flowcharts and generate C code.',
+  'Política de privacidad':
+      'Privacy policy',
+  'Enlace copiado':
+      'Link copied',
+  'Enviar comentarios':
+      'Send feedback',
+  'Licencias de código abierto':
+      'Open source licenses',
+  'Sin compras ni suscripciones. La pestaña «Ejecutar» usa OnlineGDB, un sitio ajeno que puede mostrar anuncios.':
+      'No purchases or subscriptions. The "Run" tab uses OnlineGDB, a third-party site that may show ads.',
+  'Trabajo Terminal · ESCOM-IPN':
+      'Final project · ESCOM-IPN',
   'Configuración de Tema': 'Theme Settings',
   'Sobre los temas': 'About themes',
   'Los temas cambian la apariencia de toda la aplicación, incluyendo:':
       'Themes change how the whole app looks, including:',
   'Colores de fondo y elementos': 'Background and element colors',
   'Colores de nodos en diagramas': 'Diagram node colors',
-  'Colores de gráficos y métricas': 'Chart and metric colors',
   'Colores de texto y bordes': 'Text and border colors',
   'Consejos': 'Tips',
   'El modo "Seguir sistema" cambia automáticamente entre claro y oscuro según la configuración de tu dispositivo.':
@@ -224,28 +237,38 @@ const Map<String, String> screensEnglish = {
       'Include the steps to reproduce the problem, the expected result and a screenshot if possible.',
   'Aviso de Privacidad': 'Privacy Notice',
   'FlowCode - Aviso de Privacidad': 'FlowCode - Privacy Notice',
-  'Última actualización: abril 2026': 'Last updated: April 2026',
-  '1. Responsable del tratamiento': '1. Data controller',
-  'El equipo de desarrollo de FlowCode administra la información relacionada con el funcionamiento de la aplicación y la sincronización de diagramas.':
-      'The FlowCode development team manages the information related to the operation of the app and the syncing of diagrams.',
-  '2. Datos que se procesan': '2. Data we process',
-  'Para cuentas registradas se procesan correo electrónico, nombre visible y datos de diagramas cuando el usuario utiliza sincronización. En modo invitado la operación es local y no requiere cuenta.':
-      'For registered accounts we process the email, display name and diagram data when the user uses syncing. In guest mode everything works locally and no account is required.',
-  '3. Autenticación y seguridad': '3. Authentication and security',
-  'La autenticación se realiza con Firebase Authentication. FlowCode no almacena contraseñas en texto plano dentro de su base local.':
-      'Authentication is handled by Firebase Authentication. FlowCode does not store passwords in plain text in its local database.',
-  '4. Telemetría de uso (opcional)': '4. Usage telemetry (optional)',
-  'Si el usuario habilita el envío de telemetría, se registran eventos técnicos de uso mediante Firebase Analytics. Esta telemetría se configura de forma anónima y no se asocia al correo ni al nombre del usuario.':
-      'If the user enables telemetry, technical usage events are recorded with Firebase Analytics. This telemetry is set up anonymously and is not linked to the user\'s email or name.',
-  '5. Modo invitado': '5. Guest mode',
-  'En modo invitado no se habilita telemetría remota y la información se conserva localmente en el dispositivo, salvo que el usuario decida registrarse posteriormente.':
-      'In guest mode no remote telemetry is enabled and the information stays on the device, unless the user decides to register later.',
-  '6. Derechos y eliminación': '6. Rights and deletion',
-  'El usuario con cuenta puede solicitar la eliminación de su cuenta y datos asociados desde la pantalla de perfil. Esta acción elimina información de autenticación y datos sincronizados.':
-      'Users with an account can request the deletion of their account and associated data from the profile screen. This action deletes authentication information and synced data.',
-  '7. Cambios al aviso': '7. Changes to this notice',
-  'Este aviso puede actualizarse para reflejar cambios funcionales o normativos. Las nuevas versiones se publican dentro de la aplicación y documentación del proyecto.':
-      'This notice may be updated to reflect functional or regulatory changes. New versions are published in the app and in the project documentation.',
+  'Última actualización: diciembre 2026':
+      'Last updated: December 2026',
+  '1. Responsable':
+      '1. Data controller',
+  'Gustavo Iván García Quiroz, como Trabajo Terminal de ESCOM-IPN. Contacto: {0}.':
+      'Gustavo Iván García Quiroz, as a final project (Trabajo Terminal) at ESCOM-IPN. Contact: {0}.',
+  '2. Datos que se procesan':
+      '2. Data we process',
+  'Con cuenta se procesan correo, nombre visible, fechas de registro y último acceso, preferencias, contadores de uso y, si sincronizas, tus diagramas. La foto de perfil se queda en tu dispositivo.':
+      'With an account we process your email, display name, sign-up and last sign-in dates, preferences, usage counters and, if you sync, your diagrams. The profile photo stays on your device.',
+  '3. Servicios de terceros':
+      '3. Third-party services',
+  'Firebase (Google) guarda las cuentas y los diagramas sincronizados. La pestaña «Ejecutar» envía el código C generado a OnlineGDB, un sitio ajeno que puede mostrar publicidad y usar cookies. FlowCode no recibe ingresos por ello.':
+      'Firebase (Google) stores accounts and synced diagrams. The "Run" tab sends the generated C code to OnlineGDB, a third-party site that may show advertising and use cookies. FlowCode earns nothing from it.',
+  '4. Telemetría y reportes de fallos (opcionales)':
+      '4. Telemetry and crash reports (optional)',
+  'Están desactivados al instalar. Si los activas, Firebase Analytics registra eventos de uso y Crashlytics los fallos, sin tu correo ni tu nombre.':
+      'They are off when you install the app. If you turn them on, Firebase Analytics records usage events and Crashlytics records crashes, without your email or name.',
+  '5. Modo invitado':
+      '5. Guest mode',
+  'No requiere cuenta. Tus datos se quedan en el dispositivo y no se envía telemetría. La pestaña «Ejecutar» sí envía tu código a OnlineGDB.':
+      'No account is needed. Your data stays on the device and no telemetry is sent. The "Run" tab does send your code to OnlineGDB.',
+  '6. Derechos y eliminación':
+      '6. Rights and deletion',
+  'Elimina tu cuenta en Ajustes → Tu perfil → Eliminar cuenta, o escribe al correo de contacto.':
+      'Delete your account in Settings → Your profile → Delete account, or write to the contact address.',
+  '7. Cambios al aviso':
+      '7. Changes to this notice',
+  'Las nuevas versiones se publican en la app y en la página web de la política.':
+      'New versions are published in the app and on the policy web page.',
+  'Ver la política completa':
+      'View the full policy',
   'Entendido': 'Got it',
   'Mi Perfil': 'My Profile',
   'Usuario': 'User',
@@ -279,8 +302,8 @@ const Map<String, String> screensEnglish = {
   '⚠ Sincronización parcial: {0}': '⚠ Partial sync: {0}',
   'Error: {0}': 'Error: {0}',
   '⚠️ Esta acción es IRREVERSIBLE': '⚠️ This action is IRREVERSIBLE',
-  'Se eliminarán permanentemente:\n• Tu cuenta de usuario\n• Todos tus diagramas sincronizados\n• Tus métricas y progreso\n• Todos los datos asociados':
-      'The following will be permanently deleted:\n• Your user account\n• All your synced diagrams\n• Your metrics and progress\n• All associated data',
+  'Se eliminarán permanentemente:\n• Tu cuenta de usuario\n• Todos tus diagramas sincronizados\n• Tus datos de uso\n• Todos los datos asociados':
+      'The following will be permanently deleted:\n• Your user account\n• All your synced diagrams\n• Your usage data\n• All associated data',
   'Confirma tu contraseña': 'Confirm your password',
   'Ingresa tu contraseña actual': 'Enter your current password',
   'Ingresa tu contraseña': 'Enter your password',

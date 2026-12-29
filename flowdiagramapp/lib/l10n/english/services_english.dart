@@ -126,7 +126,7 @@ const Map<String, String> servicesEnglish = {
   'Verificando credenciales...': 'Checking credentials...',
   'Eliminando diagramas sincronizados...': 'Deleting synced diagrams...',
   'Eliminando datos de usuario...': 'Deleting user data...',
-  'Eliminando métricas...': 'Deleting metrics...',
+  'Eliminando datos de uso...': 'Deleting usage data...',
   'Eliminando cuenta de autenticación...':
       'Deleting the authentication account...',
   'Limpiando datos locales...': 'Clearing local data...',

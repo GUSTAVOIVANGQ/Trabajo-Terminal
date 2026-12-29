@@ -12,6 +12,7 @@ class _FakeSite extends WebViewPlatform {
   late PageEventCallback started;
   late PageEventCallback finished;
   late WebResourceErrorCallback failed;
+  late NavigationRequestCallback navigation;
 
   int get insertions =>
       scripts.where((script) => script.contains('int main()')).length;
@@ -60,6 +61,11 @@ class _FakeDelegate extends PlatformNavigationDelegate {
   _FakeDelegate(super.params, this.site) : super.implementation();
 
   final _FakeSite site;
+
+  @override
+  Future<void> setOnNavigationRequest(
+          NavigationRequestCallback onNavigationRequest) async =>
+      site.navigation = onNavigationRequest;
 
   @override
   Future<void> setOnPageStarted(PageEventCallback onPageStarted) async =>
@@ -171,6 +177,31 @@ void main() {
     expect(find.textContaining('net::ERR_TIMED_OUT'), findsOneWidget);
     expect(find.text('Reintentar'), findsOneWidget);
     expect(site.insertions, 0);
+  });
+
+  testWidgets('no oculta los anuncios del sitio', (tester) async {
+    site.editorReady = true;
+    await open(tester);
+    await wait(tester, 1);
+
+    final scripts = site.scripts.join();
+    for (final mark in ['ad_unit', 'ad_wrapper', 'adsbygoogle', 'google_ads']) {
+      expect(scripts, isNot(contains(mark)));
+    }
+  });
+
+  testWidgets('un anuncio tocado no saca al editor de la pestaña',
+      (tester) async {
+    await open(tester);
+    Future<NavigationDecision> go(String to, {bool mainFrame = true}) async =>
+        site.navigation(NavigationRequest(url: to, isMainFrame: mainFrame));
+
+    expect(await go(url), NavigationDecision.navigate);
+    expect(await go('https://anunciante.example/oferta'),
+        NavigationDecision.prevent);
+    // Los marcos de los anuncios cargan con normalidad.
+    expect(await go('https://anunciante.example/banner', mainFrame: false),
+        NavigationDecision.navigate);
   });
 
   testWidgets('se puede cerrar mientras carga', (tester) async {

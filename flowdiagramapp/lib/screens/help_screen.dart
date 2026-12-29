@@ -5,6 +5,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'tutorial_list_screen.dart';
+import '../app_links.dart';
 import '../widgets/gradient_scaffold.dart';
 import '../l10n/app_text.dart';
 
@@ -13,8 +14,6 @@ class HelpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const supportEmail = 'soporte.flowcode.app@gmail.com';
-
     return GradientScaffold(
       title: tr('Ayuda'),
       body: Container(
@@ -323,14 +322,7 @@ class _ContactSection extends StatelessWidget {
     required String fallbackTitle,
     required String fallbackMessage,
   }) async {
-    final emailUri = Uri(
-      scheme: 'mailto',
-      path: supportEmail,
-      queryParameters: {
-        'subject': subject,
-        'body': body,
-      },
-    );
+    final emailUri = supportMailUri(subject: subject, body: body);
 
     final opened = await launchUrl(emailUri);
     if (opened) return;
