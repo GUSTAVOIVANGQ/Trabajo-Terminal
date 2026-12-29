@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import '../models/flow_keywords.dart';
 import '../services/diagram_language_service.dart';
 import 'profile_screen.dart';
@@ -100,11 +101,13 @@ class SettingsScreen extends StatelessWidget {
                     context,
                     icon: Icons.info_outline,
                     title: tr('Acerca de Flowcode'),
-                    onTap: () {
+                    onTap: () async {
+                      final info = await PackageInfo.fromPlatform();
+                      if (!context.mounted) return;
                       showAboutDialog(
                         context: context,
                         applicationName: 'Flowcode',
-                        applicationVersion: '1.0.0',
+                        applicationVersion: info.version,
                         applicationIcon: const Icon(Icons.account_tree,
                             size: 48, color: Colors.deepPurple),
                         children: [

@@ -7,6 +7,36 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ---
 
+## [1.1.0] (código 4) - 2026-12-28
+
+Versión para Google Play. Su número sigue al de la tienda (1.0.0, código 3) y
+no al de las entradas anteriores de este archivo, que son etapas de desarrollo.
+
+Notas para Play Console:
+
+```text
+<es-419>
+• App completa en español e inglés (Ajustes > Idioma).
+• Funciones con parámetros y valor de retorno.
+• Más C: matrices, arreglos de tamaño variable, struct y punteros.
+• El programa pide cada dato con un mensaje y los errores explican qué corregir.
+• Botón Ordenar, nodos que ya no se enciman y conexiones más fáciles.
+• Corregido: los diagramas de invitado ya no desaparecen y las flechas conservan sus ajustes.
+• Ejecutar muestra el programa en cuanto el editor está listo.
+</es-419>
+<en-US>
+• Full app in Spanish and English (Settings > Language).
+• Functions with parameters and return values.
+• More C: matrices, variable-size arrays, structs and pointers.
+• Programs ask for each value with a message, and errors explain what to fix.
+• Tidy button, nodes no longer overlap, and easier connections.
+• Fixed: guest diagrams no longer disappear and arrows keep their settings.
+• Run shows the program as soon as the editor is ready.
+</en-US>
+```
+
+---
+
 ## [2.1.0] - 2026-01-22
 
 ### 🎉 Compilador Completo - FASE 5: Generación de Código Avanzada

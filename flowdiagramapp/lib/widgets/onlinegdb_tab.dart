@@ -35,6 +35,8 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
 
   bool _isLoading = true;
   bool _injected = false;
+  bool _editorShown = false;
+  Timer? _editorTimer;
   String? _loadError;
   bool _hasInternet = true;
   StreamSubscription<dynamic>? _connectivitySubscription;
@@ -71,6 +73,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
 
   @override
   void dispose() {
+    _editorTimer?.cancel();
     _connectivitySubscription?.cancel();
     super.dispose();
   }
@@ -80,20 +83,20 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onPageStarted: (_) => setState(() {
-            _isLoading = true;
-            _injected = false;
-            _loadError = null;
-          }),
-          onPageFinished: (_) async {
-            await _hideOnlineGdbUI();
-            if (widget.compilationSuccess && widget.cCode.isNotEmpty) {
-              await _injectCode();
-            }
-            setState(() => _isLoading = false);
+          onPageStarted: (_) {
+            if (!mounted) return;
+            setState(() {
+              _isLoading = true;
+              _injected = false;
+              _editorShown = false;
+              _loadError = null;
+            });
+            _waitForEditor();
           },
+          onPageFinished: (_) => _showEditor(),
           onWebResourceError: (err) {
-            if (err.isForMainFrame != true) return;
+            if (err.isForMainFrame != true || !mounted) return;
+            _editorTimer?.cancel();
             setState(() {
               _isLoading = false;
               _loadError = err.description;
@@ -102,6 +105,44 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
         ),
       )
       ..loadRequest(Uri.parse(_url));
+  }
+
+  // ── Editor listo ─────────────────────────────────────────────────────────
+
+  /// Vale 1 cuando el editor y el botón "Run" del sitio ya se pueden usar.
+  static const _editorReadyJs = '''
+(function() {
+  var editor = document.getElementById('editor_1');
+  return document.readyState !== 'loading' &&
+      typeof ace !== 'undefined' &&
+      editor && editor.classList.contains('ace_editor') &&
+      document.getElementById('control-btn-run') ? 1 : 0;
+})()
+''';
+
+  /// Muestra el editor en cuanto se puede usar. `onPageFinished` espera además
+  /// los anuncios del sitio, y si uno no responde el aviso de carga no se quita.
+  void _waitForEditor() {
+    _editorTimer?.cancel();
+    _editorTimer =
+        Timer.periodic(const Duration(milliseconds: 500), (timer) async {
+      try {
+        final ready =
+            await _controller.runJavaScriptReturningResult(_editorReadyJs);
+        if (timer.isActive && '$ready' == '1') await _showEditor();
+      } catch (_) {}
+    });
+  }
+
+  Future<void> _showEditor() async {
+    _editorTimer?.cancel();
+    if (_editorShown || !mounted) return;
+    _editorShown = true;
+    await _hideOnlineGdbUI();
+    if (widget.compilationSuccess && widget.cCode.isNotEmpty) {
+      await _injectCode();
+    }
+    if (mounted) setState(() => _isLoading = false);
   }
 
   // ── UI cleanup ────────────────────────────────────────────────────────────
@@ -240,7 +281,7 @@ class OnlineGdbTabState extends State<OnlineGdbTab>
 
     try {
       await _controller.runJavaScript(js);
-      setState(() => _injected = true);
+      if (mounted) setState(() => _injected = true);
     } catch (_) {}
   }
 
