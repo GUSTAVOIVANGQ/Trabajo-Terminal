@@ -113,25 +113,8 @@ mixin _EditorLayoutMixin
         key: EditorTutorialKeys.exportButton,
         icon: const Icon(Icons.file_download),
         tooltip: tr('Exportar diagrama'),
-        onSelected: (value) {
-          if (value == 'png') {
-            _exportDiagramAsPNG();
-          } else if (value == 'jpg') {
-            _exportDiagramAsJPG();
-          } else if (value == 'pdf') {
-            _exportDiagramAsPDF();
-          } else if (value == 'c') {
-            _exportCodeAsCFile();
-            // Opciones de compartir independiente (desactivadas: ahora
-            // el share se abre automáticamente después de cada exportación)
-            // } else if (value == 'share_img') {
-            //   _shareDiagramAsImage();
-            // } else if (value == 'share_c') {
-            //   _shareCodeAsText();
-          } else if (value == 'json') {
-            _exportProjectAsJSON();
-          }
-        },
+        onSelected: (value) =>
+            _exportDiagram(DiagramExportFormat.values.byName(value)),
         itemBuilder: (context) => [
           PopupMenuItem(
             value: 'png',
@@ -150,6 +133,16 @@ mixin _EditorLayoutMixin
                 const Icon(Icons.photo),
                 const SizedBox(width: 8),
                 Text(tr('Exportar como JPG')),
+              ],
+            ),
+          ),
+          PopupMenuItem(
+            value: 'svg',
+            child: Row(
+              children: [
+                const Icon(Icons.polyline),
+                const SizedBox(width: 8),
+                Text(tr('Exportar como SVG')),
               ],
             ),
           ),

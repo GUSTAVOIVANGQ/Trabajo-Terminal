@@ -61,6 +61,10 @@ class CompilerOptions {
   /// Default options
   static const CompilerOptions defaults = CompilerOptions();
 
+  /// Las de la app: ver el código, exportarlo y compartirlo usan estas, así que
+  /// los tres muestran siempre lo mismo.
+  static const CompilerOptions app = CompilerOptions(optimizationLevel: 2);
+
   /// Debug options (more verbose, all checks enabled)
   static const CompilerOptions debug = CompilerOptions(
     optimizationLevel: 0,

@@ -77,6 +77,34 @@ List<Offset> connectionPath(Connection connection) {
   return [start, ..._routeOf(connection, start, end)];
 }
 
+/// Lo que las flechas cuadradas se separan hacia la izquierda de sus nodos.
+const double _loopBackOffset = 40.0;
+
+/// Los puntos con los que se dibuja [connection], también si es cuadrada.
+List<Offset> paintedConnectionPath(Connection connection) {
+  if (!connection.isLoopBack) return connectionPath(connection);
+  final [start, end] = connection.getConnectionPoints();
+  final midY = (start.dy + end.dy) / 2;
+  return [
+    start,
+    Offset(start.dx - _loopBackOffset, start.dy),
+    Offset(start.dx - _loopBackOffset, midY),
+    Offset(end.dx - _loopBackOffset, midY),
+    Offset(end.dx - _loopBackOffset, end.dy),
+    end,
+  ];
+}
+
+/// Triángulo de la punta de una flecha dibujada por [path].
+List<Offset> connectionArrowHead(List<Offset> path) {
+  const size = FlowDiagramPainter.arrowSize;
+  final end = path.last;
+  final direction = (end - path[path.length - 2]).normalize();
+  final side = Offset(-direction.dy, direction.dx) * size / 2;
+  final base = end - direction * size;
+  return [end, base - side, base + side];
+}
+
 /// Cuántas veces pasa [connection] por encima de alguno de los [nodes].
 int connectionCrossings(Connection connection, List<DiagramNode> nodes) {
   final path = connectionPath(connection);
@@ -199,6 +227,17 @@ Offset connectionLabelPosition(Connection connection, Size label) {
     _ConnectionDirection.right => start + Offset(space, beside),
     _ConnectionDirection.left => start + Offset(-label.width - space, beside),
   };
+}
+
+/// Dónde se dibuja la etiqueta de [connection], también si es cuadrada.
+Offset paintedLabelPosition(Connection connection, Size label) {
+  if (!connection.isLoopBack) return connectionLabelPosition(connection, label);
+  // A la izquierda de la línea vertical de las flechas cuadradas.
+  final [start, end] = connection.getConnectionPoints();
+  return Offset(
+    start.dx - _loopBackOffset - label.width - 8,
+    (start.dy + end.dy) / 2 - label.height / 2,
+  );
 }
 
 /// Si el tramo [index] de una [route] se puede arrastrar. El que une el carril

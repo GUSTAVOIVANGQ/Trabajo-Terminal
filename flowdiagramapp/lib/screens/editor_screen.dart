@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -9,8 +8,8 @@ import '../widgets/flow_diagram_canvas_final.dart';
 import '../widgets/programming_concepts_palette.dart';
 import '../widgets/editor_side_panel.dart';
 import '../widgets/node_editor_dialog.dart';
-import '../widgets/validation_result_dialog.dart';
 import '../widgets/compiler_results_dialog.dart'; // Dialog del conversor
+import 'diagram_exporter.dart';
 import 'load_diagram_screen.dart';
 import '../widgets/save_diagram_dialog.dart';
 import '../widgets/zoom_controls.dart';
@@ -70,17 +69,8 @@ class EditorScreen extends StatefulWidget {
 }
 
 abstract class _EditorScreenStateBase extends State<EditorScreen> {
-  /// Compila el diagrama. Ver el código, exportarlo y compartirlo pasan por
-  /// aquí, así que los tres muestran siempre lo mismo.
-  CompilationResult _compileDiagram() {
-    return DiagramCompilerPipeline(
-      options: const CompilerOptions(
-        optimizationLevel: 2, // Nivel estándar de optimización
-        generateComments: true,
-        strictTypeChecking: false,
-      ),
-    ).compile(nodes, connections);
-  }
+  CompilationResult _compileDiagram() =>
+      nodes.compile(connections, options: CompilerOptions.app);
 
   final List<DiagramNode> nodes = [];
   final List<Connection> connections = [];

@@ -324,7 +324,15 @@ class DiagramNode {
   /// Obtener la forma del nodo según su tipo (ISO 5807)
   Path getPath() {
     final Path path = Path();
+    traceShape(path);
+    return path;
+  }
 
+  /// Traza en [path] la forma del nodo, desde su esquina superior izquierda.
+  ///
+  /// La exportación a SVG le pasa un [Path] que anota los trazos, porque uno
+  /// ya dibujado no se puede leer.
+  void traceShape(Path path) {
     switch (type) {
       // ============================================
       // BASIC SYMBOLS
@@ -638,8 +646,6 @@ class DiagramNode {
         path.addRect(Rect.fromLTWH(0, 0, size.width, size.height));
         break;
     }
-
-    return path;
   }
 
   /// Returns true if this node uses dashed stroke (for comment/annotation symbols)

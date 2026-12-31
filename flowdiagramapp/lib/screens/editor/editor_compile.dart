@@ -2,14 +2,6 @@ part of '../editor_screen.dart';
 
 /// Compilación del diagrama a código C y presentación de resultados.
 mixin _EditorCompileMixin on _EditorScreenStateBase {
-  // Mostrar el diálogo con los resultados de la validación
-  void _showValidationDialog(ValidationResult result) {
-    showDialog(
-      context: context,
-      builder: (context) => ValidationResultDialog(result: result),
-    );
-  }
-
   // Método para convertir con el pipeline completo (todas las fases).
   // Este método es el único punto de entrada para compilar: ejecuta primero
   // la validación estructural (Fase 0 / E-SYN) y luego el pipeline completo.

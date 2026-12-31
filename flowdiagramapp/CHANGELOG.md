@@ -7,6 +7,21 @@ y este proyecto adhiere a [Semantic Versioning](https://semver.org/lang/es/).
 
 ---
 
+## [Sin publicar]
+
+### Agregado
+
+- Exportar el diagrama como SVG: imagen vectorial con fondo transparente,
+  colores claros y texto editable.
+- Las tarjetas del inicio muestran una miniatura de cada diagrama.
+- Selector para ordenar los diagramas por nombre, modificación, creación o
+  tamaño, y las plantillas por nombre o tamaño. La app recuerda la elección.
+- Menú de tres puntos en cada tarjeta: detalles, editar nombre y descripción,
+  copiar, exportar y eliminar. En las plantillas: detalles, copiar a Mis
+  Diagramas y exportar.
+
+---
+
 ## [1.1.0] (código 4) - 2026-12-28
 
 Versión para Google Play. Su número sigue al de la tienda (1.0.0, código 3) y

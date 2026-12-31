@@ -84,6 +84,35 @@ class DiagramView {
     return best;
   }
 
+  static const double _thumbnailMargin = 8.0;
+
+  /// Por debajo de este zoom las figuras de una miniatura no se distinguen.
+  static const double _thumbnailMinScale = 0.15;
+  static const double _thumbnailMaxScale = 0.6;
+
+  /// Vista de lo que ocupa [bounds] en una miniatura de tamaño [canvas].
+  ///
+  /// Lo muestra completo si se distingue; si es demasiado largo, lo acerca y
+  /// empieza por arriba. A lo ancho siempre cabe.
+  factory DiagramView.thumbnail(Rect bounds, Size canvas) {
+    final width = math.max(canvas.width - 2 * _thumbnailMargin, 1.0);
+    final height = math.max(canvas.height - 2 * _thumbnailMargin, 1.0);
+    final scale = math.min(
+      math.min(width / bounds.width, _thumbnailMaxScale),
+      math.max(height / bounds.height, _thumbnailMinScale),
+    );
+    final fitsInHeight = bounds.height * scale <= height + 0.01;
+    return DiagramView(
+      Offset(
+        canvas.width / 2 - bounds.center.dx * scale,
+        fitsInHeight
+            ? canvas.height / 2 - bounds.center.dy * scale
+            : _thumbnailMargin - bounds.top * scale,
+      ),
+      scale,
+    );
+  }
+
   /// Parte del diagrama que se ve en un lienzo de tamaño [canvas].
   Rect visibleRect(Size canvas) => -pan / scale & canvas / scale;
 

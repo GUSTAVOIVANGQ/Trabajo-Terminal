@@ -1,17 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../models/diagram_sort.dart';
 import '../models/saved_diagram.dart';
 import '../services/database_service.dart';
 import '../services/diagram_language_service.dart';
+import '../services/diagram_sort_service.dart';
 import '../services/auth_service.dart';
 import '../services/metrics_service.dart';
 import '../services/template_translator.dart';
 import '../services/tutorial_service.dart';
+import 'diagram_exporter.dart';
 import 'editor_screen.dart';
 import 'profile_screen.dart';
 import 'tutorial_list_screen.dart';
 import 'interactive_tutorials_screen.dart';
 import 'welcome_screen.dart';
+import '../widgets/diagram_options_sheet.dart';
+import '../widgets/diagram_sort_selector.dart';
+import '../widgets/diagram_thumbnail.dart';
+import '../widgets/save_diagram_dialog.dart';
 import '../widgets/theme_selector_widget.dart';
 import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'settings_screen.dart';
@@ -30,8 +37,14 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
   final MetricsService _metricsService = MetricsService();
   final TutorialService _tutorialService = TutorialService();
   final AuthService _authService = AuthService();
+  final DiagramSortService _sortService = DiagramSortService();
+
+  /// Diagramas propios y plantillas, ya ordenados según [_sorts].
   List<SavedDiagram> _diagrams = [];
   List<SavedDiagram> _templates = [];
+  final Map<DiagramList, DiagramSort> _sorts = {
+    for (final list in DiagramList.values) list: list.defaultSort,
+  };
 
   /// Nombre original de cada plantilla, para contarla igual en las métricas
   /// sea cual sea el idioma.
@@ -75,13 +88,18 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
       final userId = _getCurrentUserId();
       final diagrams = await _databaseService.getAllDiagrams(userId: userId);
       final templates = await _databaseService.getAllTemplates();
+      final sorts = {
+        for (final list in DiagramList.values)
+          list: await _sortService.load(list),
+      };
       final language = DiagramLanguageService().language;
       setState(() {
-        _diagrams = diagrams;
-        _templates = [
+        _sorts.addAll(sorts);
+        _diagrams = _sorts[DiagramList.own]!.apply(diagrams);
+        _templates = _sorts[DiagramList.templates]!.apply([
           for (final template in templates)
             TemplateTranslator.translate(template, language),
-        ];
+        ]);
         _templateNames = {
           for (final template in templates) template.id: template.name,
         };
@@ -99,6 +117,19 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         );
       }
     }
+  }
+
+  void _changeSort(DiagramList list, DiagramSort sort) {
+    setState(() {
+      _sorts[list] = sort;
+      switch (list) {
+        case DiagramList.own:
+          _diagrams = sort.apply(_diagrams);
+        case DiagramList.templates:
+          _templates = sort.apply(_templates);
+      }
+    });
+    _sortService.save(list, sort);
   }
 
   Future<void> _checkFirstTime() async {
@@ -536,20 +567,35 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     final allItems = isHome ? _diagrams : _templates;
     final query = _searchController.text;
     final items = allItems.where((item) => item.matchesSearch(query)).toList();
-    final title = isHome ? tr('Mis Diagramas') : tr('Plantillas Disponibles');
+    final title = isHome ? tr('Mis Diagramas') : tr('Plantillas');
+    final list = isHome ? DiagramList.own : DiagramList.templates;
+    final sort = _sorts[list]!;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Text(
-            title,
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.bold,
-              color: isDark ? Colors.white : Colors.black87,
-            ),
+          padding: const EdgeInsets.only(left: 20, right: 8),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white : Colors.black87,
+                  ),
+                ),
+              ),
+              DiagramSortSelector(
+                sort: sort,
+                fields: list.fields,
+                onChanged: (sort) => _changeSort(list, sort),
+              ),
+            ],
           ),
         ),
         Expanded(
@@ -567,6 +613,8 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                   ),
                 )
               : GridView.builder(
+                  // Al cambiar el orden, la lista vuelve al principio.
+                  key: ValueKey((list, sort)),
                   padding: const EdgeInsets.fromLTRB(
                       20, 0, 20, 80), // 80 bottom padding for FABs
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
@@ -577,7 +625,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                   ),
                   itemCount: items.length,
                   itemBuilder: (context, index) {
-                    return _buildDiagramCard(items[index], canDelete: isHome);
+                    return _buildDiagramCard(items[index], sort.field);
                   },
                 ),
         ),
@@ -585,20 +633,31 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     );
   }
 
-  Widget _buildDiagramCard(SavedDiagram item, {bool canDelete = false}) {
+  /// Dato que se lee bajo el nombre: el mismo por el que se ordena.
+  String _cardDetail(SavedDiagram item, DiagramSortField field) {
+    if (field == DiagramSortField.size) return nodeCountText(item);
+    final date =
+        field == DiagramSortField.created ? item.createdAt : item.updatedAt;
+    return DateFormat('dd/MM/yy').format(date);
+  }
+
+  void _trackTemplateUse(SavedDiagram template) {
+    _metricsService.trackUserAction(
+      action: 'plantilla_usada',
+      category: 'templates',
+      metadata: {
+        'template_name': _templateNames[template.id] ?? template.name,
+        'template_id': template.id.toString(),
+      },
+    );
+  }
+
+  Widget _buildDiagramCard(SavedDiagram item, DiagramSortField sortField) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final previewColor = isDark ? const Color(0xFF334155) : Colors.grey[100]!;
     return GestureDetector(
       onTap: () async {
-        if (!canDelete) {
-          _metricsService.trackUserAction(
-            action: 'plantilla_usada',
-            category: 'templates',
-            metadata: {
-              'template_name': _templateNames[item.id] ?? item.name,
-              'template_id': item.id.toString(),
-            },
-          );
-        }
+        if (item.isTemplate) _trackTemplateUse(item);
         await Navigator.of(context).push(
           MaterialPageRoute(
               builder: (context) => EditorScreen(initialDiagram: item)),
@@ -622,40 +681,55 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Preview Area (simulated)
+            // Miniatura del diagrama
             Expanded(
               child: Container(
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF334155) : Colors.grey[100],
+                  color: previewColor,
                   borderRadius:
                       const BorderRadius.vertical(top: Radius.circular(16)),
                 ),
                 child: Stack(
                   children: [
-                    Center(
-                      child: Icon(
-                        item.isTemplate ? Icons.article : Icons.account_tree,
-                        size: 48,
-                        color: item.isTemplate
-                            ? Colors.amber[300]
-                            : const Color(0xFF9370DB).withOpacity(0.5),
-                      ),
-                    ),
-                    if (canDelete)
-                      Positioned(
-                        top: 4,
-                        right: 4,
-                        child: Material(
-                          color: Colors.transparent,
-                          child: IconButton(
-                            icon: const Icon(Icons.more_vert, size: 20),
-                            color: isDark ? Colors.grey[400] : Colors.grey[600],
-                            onPressed: () {
-                              _showDiagramOptions(item);
-                            },
+                    Positioned.fill(
+                      child: DiagramThumbnail(
+                        nodes: item.nodes,
+                        connections: item.connections,
+                        placeholder: Center(
+                          child: Icon(
+                            item.isTemplate
+                                ? Icons.article
+                                : Icons.account_tree,
+                            size: 48,
+                            color: item.isTemplate
+                                ? Colors.amber[300]
+                                : const Color(0xFF9370DB).withOpacity(0.5),
                           ),
                         ),
                       ),
+                    ),
+                    Positioned(
+                      top: 0,
+                      right: 0,
+                      child: IconButton(
+                        icon: const Icon(Icons.more_horiz, size: 20),
+                        tooltip: tr('Más opciones'),
+                        // Con fondo, para que no se pierda sobre el dibujo.
+                        style: IconButton.styleFrom(
+                          foregroundColor:
+                              isDark ? Colors.white : Colors.black87,
+                          backgroundColor:
+                              isDark ? const Color(0xFF1E293B) : Colors.white,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                          elevation: 2,
+                          shadowColor: Colors.black38,
+                          minimumSize: const Size.square(34),
+                          padding: EdgeInsets.zero,
+                        ),
+                        onPressed: () => _showDiagramOptions(item),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -678,7 +752,7 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    DateFormat('dd/MM/yy').format(item.updatedAt),
+                    _cardDetail(item, sortField),
                     style: TextStyle(
                       fontSize: 11,
                       color: isDark ? Colors.grey[400] : Colors.grey[600],
@@ -693,31 +767,98 @@ class _LoadDiagramScreenState extends State<LoadDiagramScreen> {
     );
   }
 
-  void _showDiagramOptions(SavedDiagram diagram) {
-    showModalBottomSheet(
+  Future<void> _showDiagramOptions(SavedDiagram diagram) async {
+    final action = await showDiagramOptions(context, diagram);
+    if (action == null || !mounted) return;
+    switch (action) {
+      case DiagramAction.details:
+        await showDiagramDetails(context, diagram);
+      case DiagramAction.edit:
+        await _editDiagram(diagram);
+      case DiagramAction.copy:
+        await _copyDiagram(diagram);
+      case DiagramAction.export:
+        await _exportDiagram(diagram);
+      case DiagramAction.delete:
+        await _confirmDeleteDiagram(diagram);
+    }
+  }
+
+  /// Cambia el nombre y la descripción.
+  Future<void> _editDiagram(SavedDiagram diagram) async {
+    final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+      builder: (context) => SaveDiagramDialog(
+        initialName: diagram.name,
+        initialDescription: diagram.description,
+        isUpdate: true,
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.delete, color: Colors.red),
-                title: Text(tr('Eliminar diagrama'),
-                    style: const TextStyle(color: Colors.red)),
-                onTap: () {
-                  Navigator.pop(context);
-                  _confirmDeleteDiagram(diagram);
-                },
-              ),
-            ],
-          ),
-        );
-      },
     );
+    if (result == null || !mounted) return;
+
+    final edited = diagram.copyWith(
+      name: result['name'],
+      description: result['description'],
+      // La sincronización conserva la versión más reciente.
+      updatedAt: DateTime.now(),
+    );
+    try {
+      await _databaseService.updateDiagram(edited);
+      if (!mounted) return;
+      _setDiagrams([
+        for (final d in _diagrams) d.id == diagram.id ? edited : d,
+      ]);
+    } catch (e) {
+      _showMessage(tr('Error al actualizar el diagrama: {0}', [e]));
+    }
+  }
+
+  /// Guarda una copia en Mis Diagramas, también si es una plantilla.
+  Future<void> _copyDiagram(SavedDiagram diagram) async {
+    final names = _diagrams.map((d) => d.name);
+    final copy = diagram.copyFromTemplate().copyWith(
+          name: diagram.isTemplate && !names.contains(diagram.name)
+              ? diagram.name
+              : SavedDiagram.copyName(diagram.name, names),
+          userId: _getCurrentUserId(),
+        );
+    try {
+      final id = await _databaseService.saveDiagram(copy);
+      if (diagram.isTemplate) _trackTemplateUse(diagram);
+      if (!mounted) return;
+      _setDiagrams([..._diagrams, copy.copyWith(id: id)]);
+      _showMessage(tr('"{0}" se guardó en Mis Diagramas', [copy.name]));
+    } catch (e) {
+      _showMessage(tr('Error al copiar el diagrama: {0}', [e]));
+    }
+  }
+
+  Future<void> _exportDiagram(SavedDiagram diagram) async {
+    final format = await showChoiceSheet(
+      context,
+      title: tr('Exportar diagrama'),
+      values: DiagramExportFormat.values,
+      icon: (format) => format.icon,
+      label: (format) => format.label,
+    );
+    if (format == null || !mounted) return;
+    await DiagramExporter.export(
+      context,
+      format,
+      nodes: diagram.nodes,
+      connections: diagram.connections,
+      name: diagram.name,
+      description: diagram.description,
+    );
+  }
+
+  void _setDiagrams(List<SavedDiagram> diagrams) =>
+      setState(() => _diagrams = _sorts[DiagramList.own]!.apply(diagrams));
+
+  void _showMessage(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _confirmDeleteDiagram(SavedDiagram diagram) async {

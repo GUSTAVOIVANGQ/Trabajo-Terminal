@@ -351,7 +351,7 @@ class AutoTutorialScripts {
           id: 'export',
           title: tr('Exportar ⬇️'),
           description: tr(
-              'Puedes descargar tu diagrama como imagen PNG, JPG, documento PDF o incluso como archivo de código C.'),
+              'Puedes descargar tu diagrama como imagen PNG, JPG o SVG, documento PDF o incluso como archivo de código C.'),
           spotlightTarget: EditorTutorialKeys.exportButton,
           autoAction: AutoTutorialAutoAction.none,
           autoActionDelayMs: 800,

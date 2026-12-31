@@ -598,6 +598,7 @@ class FlowDiagramPainter extends CustomPainter {
   final Offset panOffset;
   final double scale;
   final bool showPageBoundary;
+  final bool showGrid;
   final BuildContext? context;
   final ThemeData? themeOverride;
   final bool? isDarkModeOverride;
@@ -620,7 +621,6 @@ class FlowDiagramPainter extends CustomPainter {
   late final Paint draggingNodePaint;
   late final Paint connectionPaint;
   late final TextStyle nodeTextStyle;
-  late final Map<String, Color> nodeColors;
   late final bool isDarkMode;
 
   FlowDiagramPainter({
@@ -635,6 +635,7 @@ class FlowDiagramPainter extends CustomPainter {
     required this.panOffset,
     required this.scale,
     this.showPageBoundary = false,
+    this.showGrid = true,
     this.context,
     this.themeOverride,
     this.isDarkModeOverride,
@@ -658,8 +659,6 @@ class FlowDiagramPainter extends CustomPainter {
     } else {
       isDarkMode = theme.brightness == Brightness.dark;
     }
-
-    nodeColors = AppThemes.getNodeColors(isDarkMode);
 
     gridPaint = Paint()
       ..color = theme.colorScheme.outline.withOpacity(0.3)
@@ -704,7 +703,7 @@ class FlowDiagramPainter extends CustomPainter {
     canvas.scale(scale);
 
     // Dibujar cuadrícula
-    _drawGrid(canvas, size);
+    if (showGrid) _drawGrid(canvas, size);
 
     // Dibujar área de página
     if (showPageBoundary) {

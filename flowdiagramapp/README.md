@@ -174,7 +174,9 @@ FlowCode (ante llamada FlowDiagram App) es un editor visual intuitivo que permit
   - Guardar diagramas con nombre y descripción
   - Actualizar diagramas existentes
   - Cargar diagramas guardados
+  - Ordenarlos por nombre, modificación, creación o tamaño
   - Eliminar diagramas
+  - Copiarlos, exportarlos y editar su nombre desde el inicio, sin abrirlos
 - **Sistema de plantillas**:
 
   - **20 plantillas educativas** basadas en el temario de Fundamentos de Programación (ESCOM ISC 2020)
@@ -205,6 +207,7 @@ FlowCode (ante llamada FlowDiagram App) es un editor visual intuitivo que permit
 - **Formatos de exportación**:
   - PNG con alta calidad y soporte para transparencia
   - JPG con compresión optimizada y fondo blanco
+  - SVG vectorial con fondo transparente, para ampliarlo sin perder nitidez o editarlo
 - **Almacenamiento automático**:
   - Guardado directo en la carpeta de Descargas
   - Nombres únicos con timestamp

@@ -1,5 +1,30 @@
 part of '../flow_diagram_canvas_final.dart';
 
+/// Color de [node]: el que le puso el usuario o, si no, el de su tipo.
+Color paintedNodeColor(DiagramNode node, {required bool isDarkMode}) {
+  final custom = node.metadata['customColor'];
+  if (custom != null) return Color(custom as int);
+
+  final colors = AppThemes.getNodeColors(isDarkMode);
+  return switch (node.type) {
+    NodeType.terminal => colors['terminal']!,
+    NodeType.process => colors['process']!,
+    NodeType.decision => colors['decision']!,
+    NodeType.data => colors['data']!,
+    NodeType.preparation =>
+      colors['preparation'] ?? colors['loop'] ?? Colors.orange,
+    NodeType.predefinedProcess =>
+      colors['predefinedProcess'] ?? colors['subprocess'] ?? Colors.purple,
+    // Los demás símbolos ISO 5807 se distinguen por su categoría.
+    _ => switch (node.type.isoCategory) {
+        'Data' => Colors.blue.shade400,
+        'Process' => Colors.green.shade400,
+        'Special' => Colors.amber.shade400,
+        _ => Colors.grey,
+      },
+  };
+}
+
 /// Dibujo de nodos: símbolo ISO 5807, selección, puntos de conexión,
 /// manejadores de tamaño y texto.
 extension _PainterNodes on FlowDiagramPainter {
@@ -17,11 +42,7 @@ extension _PainterNodes on FlowDiagramPainter {
     // Obtener la forma del nodo según su tipo
     final path = node.getPath();
 
-    // Obtener el color específico del tipo de nodo
-    Color nodeColor = _getNodeColorByType(node.type);
-    if (node.metadata['customColor'] != null) {
-      nodeColor = Color(node.metadata['customColor'] as int);
-    }
+    final nodeColor = paintedNodeColor(node, isDarkMode: isDarkMode);
 
     // Crear paint personalizado para este nodo
     final nodeFillPaintCustom = Paint()
@@ -216,41 +237,6 @@ extension _PainterNodes on FlowDiagramPainter {
       canvas.drawRRect(shadowRect, shadowPaint);
       canvas.drawRRect(rRect, fillPaint);
       canvas.drawRRect(rRect, borderPaint);
-    }
-  }
-
-  Color _getNodeColorByType(NodeType type) {
-    switch (type) {
-      case NodeType.terminal:
-        return nodeColors['terminal']!;
-      case NodeType.process:
-        return nodeColors['process']!;
-      case NodeType.decision:
-        return nodeColors['decision']!;
-      case NodeType.data:
-        return nodeColors['data']!;
-      case NodeType.preparation:
-        return nodeColors['preparation'] ?? nodeColors['loop'] ?? Colors.orange;
-      case NodeType.predefinedProcess:
-        return nodeColors['predefinedProcess'] ??
-            nodeColors['subprocess'] ??
-            Colors.purple;
-      default:
-        // ISO 5807 symbols - return a color based on category
-        return _getISOSymbolColor(type);
-    }
-  }
-
-  Color _getISOSymbolColor(NodeType type) {
-    switch (type.isoCategory) {
-      case 'Data':
-        return Colors.blue.shade400;
-      case 'Process':
-        return Colors.green.shade400;
-      case 'Special':
-        return Colors.amber.shade400;
-      default:
-        return Colors.grey;
     }
   }
 

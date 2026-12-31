@@ -1,5 +1,6 @@
 import 'dart:convert';
 import '../compiler/source_text.dart';
+import '../l10n/app_text.dart';
 import '../models/diagram_node.dart';
 import '../models/flow_keywords.dart';
 import 'dart:ui';
@@ -59,6 +60,20 @@ class SavedDiagram {
       isTemplate: isTemplate ?? this.isTemplate,
       userId: userId ?? this.userId,
     );
+  }
+
+  static final RegExp _copySuffix = RegExp(r' \((copia|copy)( \d+)?\)$');
+
+  /// Nombre para una copia de [name] que no esté en [taken]: "X (copia)",
+  /// "X (copia 2)"… Una copia de "X (copia)" también sigue esa cuenta.
+  static String copyName(String name, Iterable<String> taken) {
+    final base = name.replaceFirst(_copySuffix, '');
+    final used = taken.toSet();
+    var copy = tr('{0} (copia)', [base]);
+    for (var i = 2; used.contains(copy); i++) {
+      copy = tr('{0} (copia {1})', [base, i]);
+    }
+    return copy;
   }
 
   /// Diagrama nuevo, aún sin guardar, con el contenido de una plantilla.

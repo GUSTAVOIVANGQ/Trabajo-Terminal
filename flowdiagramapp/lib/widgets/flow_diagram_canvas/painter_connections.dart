@@ -24,41 +24,8 @@ extension _PainterConnections on FlowDiagramPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = isSelected ? 2.5 : 1.5;
 
-    // Construir la ruta con midPointOffset
-    final path = Path();
-    path.moveTo(start.dx, start.dy);
-
-    Offset penultimatePoint = start;
-
-    if (connection.isLoopBack) {
-      final offset = 40.0;
-      final midY = (start.dy + end.dy) / 2;
-
-      final point1 = Offset(start.dx - offset, start.dy);
-      final point2 = Offset(start.dx - offset, midY);
-      final point3 = Offset(end.dx - offset, midY);
-      final point4 = Offset(end.dx - offset, end.dy);
-
-      path.lineTo(point1.dx, point1.dy);
-      path.lineTo(point2.dx, point2.dy);
-      path.lineTo(point3.dx, point3.dy);
-      path.lineTo(point4.dx, point4.dy);
-      path.lineTo(end.dx, end.dy);
-
-      penultimatePoint = point4;
-    } else {
-      final route = _routeOf(connection, start, end);
-
-      for (final p in route) {
-        path.lineTo(p.dx, p.dy);
-      }
-
-      if (route.isNotEmpty) {
-        penultimatePoint = route.length > 1 ? route[route.length - 2] : start;
-      } else {
-        path.lineTo(end.dx, end.dy);
-      }
-    }
+    final route = paintedConnectionPath(connection);
+    final path = Path()..addPolygon(route, false);
 
     // ── Sombreado de selección (halo azul semitransparente) ──
     if (isSelected) {
@@ -73,11 +40,14 @@ extension _PainterConnections on FlowDiagramPainter {
     canvas.drawPath(path, linePaint);
 
     // Flecha
-    _drawArrow(canvas, penultimatePoint, end, color: connColor);
+    canvas.drawPath(
+      Path()..addPolygon(connectionArrowHead(route), true),
+      Paint()..color = connColor,
+    );
 
     // Etiqueta
     if (connection.label.isNotEmpty) {
-      _drawConnectionLabel(canvas, connection, start, end);
+      _drawConnectionLabel(canvas, connection);
     }
 
     // ── Handles rectangulares del segmento medio (solo si seleccionada) ──
@@ -216,30 +186,7 @@ extension _PainterConnections on FlowDiagramPainter {
     }
   }
 
-  void _drawArrow(Canvas canvas, Offset start, Offset end, {Color? color}) {
-    final direction = (end - start).normalize();
-    final perpendicular = Offset(-direction.dy, direction.dx);
-
-    final arrowBase = end - direction * FlowDiagramPainter.arrowSize;
-    final arrowLeft =
-        arrowBase - perpendicular * FlowDiagramPainter.arrowSize / 2;
-    final arrowRight =
-        arrowBase + perpendicular * FlowDiagramPainter.arrowSize / 2;
-
-    final arrowPath = Path()
-      ..moveTo(end.dx, end.dy)
-      ..lineTo(arrowLeft.dx, arrowLeft.dy)
-      ..lineTo(arrowRight.dx, arrowRight.dy)
-      ..close();
-
-    canvas.drawPath(
-      arrowPath,
-      Paint()..color = color ?? (isDarkMode ? Colors.white : Colors.black),
-    );
-  }
-
-  void _drawConnectionLabel(
-      Canvas canvas, Connection connection, Offset start, Offset end) {
+  void _drawConnectionLabel(Canvas canvas, Connection connection) {
     final textSpan = TextSpan(
       text: DiagramText.ofLabel(
           connection.label, DiagramLanguageService().language),
@@ -257,13 +204,7 @@ extension _PainterConnections on FlowDiagramPainter {
 
     textPainter.layout();
 
-    final offset = connection.isLoopBack
-        // A la izquierda de la línea vertical de las flechas cuadradas.
-        ? Offset(
-            start.dx - 40 - textPainter.width - 8,
-            (start.dy + end.dy) / 2 - textPainter.height / 2,
-          )
-        : connectionLabelPosition(connection, textPainter.size);
+    final offset = paintedLabelPosition(connection, textPainter.size);
 
     // Dibujar un rectángulo de fondo
     final rect = Rect.fromLTWH(

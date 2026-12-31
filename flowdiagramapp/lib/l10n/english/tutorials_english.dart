@@ -65,8 +65,8 @@ const Map<String, String> tutorialsEnglish = {
   'Abre la lista de diagramas guardados en la base de datos para continuar editándolos.':
       'Opens the list of saved diagrams so you can keep editing them.',
   'Exportar ⬇️': 'Export ⬇️',
-  'Puedes descargar tu diagrama como imagen PNG, JPG, documento PDF o incluso como archivo de código C.':
-      'You can download your diagram as a PNG or JPG image, a PDF document or even as a C code file.',
+  'Puedes descargar tu diagrama como imagen PNG, JPG o SVG, documento PDF o incluso como archivo de código C.':
+      'You can download your diagram as a PNG, JPG or SVG image, a PDF document or even as a C code file.',
   '¿Cómo funciona el compilador?': 'How does the compiler work?',
   '5 fases: Análisis léxico → Sintáctico → Semántico → Representación intermedia → Generación de código C.':
       '5 phases: Lexical analysis → Syntactic → Semantic → Intermediate representation → C code generation.',

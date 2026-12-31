@@ -16,6 +16,8 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import '../models/diagram_node.dart';
 import '../models/saved_diagram.dart';
+import 'diagram_language_service.dart';
+import 'diagram_svg_writer.dart';
 import '../widgets/flow_diagram_canvas_final.dart';
 import '../l10n/app_text.dart';
 
@@ -131,6 +133,25 @@ class DiagramExportService {
     } catch (e) {
       throw Exception(tr('Error al exportar JPG: {0}', [e]));
     }
+  }
+
+  /// Exporta el diagrama como imagen vectorial SVG, con fondo transparente.
+  static Future<String> exportDiagramToSVG({
+    required List<DiagramNode> nodes,
+    required List<Connection> connections,
+    required String diagramName,
+  }) {
+    final String svg = DiagramSvgWriter.write(
+      nodes: nodes,
+      connections: connections,
+      title: diagramName,
+      language: DiagramLanguageService().language,
+    );
+
+    final String timestamp =
+        DateFormat('yyyyMMdd_HHmmss').format(DateTime.now());
+    final String cleanName = _sanitizeFileName(diagramName);
+    return _saveToDownloads(utf8.encode(svg), '${cleanName}_$timestamp.svg');
   }
 
   /// Exporta el diagrama completo a PDF y permite guardarlo o compartirlo.
